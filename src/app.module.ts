@@ -3,6 +3,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { DeclaracionJuradaModule } from './declaracion-jurada/declaracion-jurada.module';
 
 @Module({
   imports: [
@@ -26,9 +27,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           // entities: [Student],
           entities: [__dirname + '/../**/*.entity.js'],
           synchronize: config.get<string>('TYPEORM_SYNC') === 'true',
+          logging: env === 'development'
         };
       },
     }),
+    DeclaracionJuradaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

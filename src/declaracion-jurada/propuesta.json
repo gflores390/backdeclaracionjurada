@@ -1,0 +1,58 @@
+{
+    "declaracionJurada": "DECLARACIÓN JURADA DE DOBLE PERCEPCIÓN, COMPATIBILIDAD DE HORARIOS Y REMUNERACIÓN MÁXIMA PERMITIDA – GESTION 2025",
+    "datosPersonales": {
+        "nombres_y_apellidos": "VICTORIA HUMEREZ ESCOBAR",
+        "fecha_de_nacimiento": "28-08-1998",
+        "tipo_de_documento": "CI",
+        "numero_documento": "12435445",
+        "departamento_documento": "LP",
+        "zona": "16 DE JULIO",
+        "urbanizacion": "",
+        "avenida": "LA PAZ",
+        "calle": "BOLIVIA",
+        "numero_domicilio": "",
+        "numero_telefono_domicilio": "2226484",
+        "numero_celular": "72011356",
+        "correo_electronico": "posgrado@gmail.com"
+    },
+    "actividadDocenteEnUpea": {
+        "dependencia_decanatura_area": "",
+        "carrera_o_instituto": "",
+        "materia_o_cargo": "",
+        "categoria_docente_administrativo": "",
+        "carga_horaria": "",
+        "dias": "",
+        "horas_horarios": "",
+        "total_ganado_bs": "",
+        "bono_de_antiguedad": "",
+        "total_ganado_total_bs": ""
+    },
+    "actividadExtraUniversitaria": {
+        "nombre_institucion": "",
+        "nivel_o_cargo_ocupacional": "",
+        "actividad_publica_o_privada": "",
+        "tiempo": "",
+        "renta_solo_titular": ""
+    },
+    "actividadAdministrativa": {
+        "nombre_institucion": "",
+        "nivel_o_cargo_ocupacional": "",
+        "actividad_publica_o_privada": "",
+        "modalidad_de_contrato": "",
+        "dias_y_horario_de_funciones": "",
+        "carga_horaria": "",
+        "total_ganado_bs": ""
+    },
+    "profesionalJubilado": {
+        "nombre_institucion": "",
+        "nivel_o_cargo": "",
+        "fecha_de_jubilacion": "",
+        "monto_solo_titular": ""
+    },
+    "otraInformacion": {
+        "descripcion_adecuacion_salarial": "",
+        "institucion": "",
+        "documento_de_respaldo": "",
+        "monto_descuento": ""
+    }
+}
