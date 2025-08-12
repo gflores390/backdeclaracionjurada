@@ -40,11 +40,11 @@ class DatosPersonales {
     @Column(type => Direccion)
     direccion: Direccion;
     @Column()
-    TelefonoDomicilio: string;
+    telefonoDomicilio: string;
     @Column()
-    Celular: string;
+    celular: string;
     @Column({ unique: true })
-    CorreoElectronico: string;
+    correoElectronico: string;
 };
 
 class Data {
@@ -68,7 +68,9 @@ class Data {
 class ActividadDocenteAdministrativa {
     @Column(type => Data)
     data: Data;
+    @Column()
     bonoDeAntiguedad: string;
+    @Column()
     totalGanadoTotalBs: string;
 }
 
@@ -154,5 +156,7 @@ export class DeclaracionJurada {
     profesionalJubilado: ProfesionalJubilado[];
     @Column()
     otraInformacion: OtraInformacionAdecuacion[];
+    @Column()
+    formulario: Formulario;
 
 }
