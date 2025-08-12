@@ -1,34 +1,113 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Res, HttpStatus } from '@nestjs/common';
 import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 
 @Controller('declaracion-jurada')
 export class DeclaracionJuradaController {
-  constructor(private readonly declaracionJuradaService: DeclaracionJuradaService) {}
+  constructor(private readonly declaracionJuradaService: DeclaracionJuradaService) { }
 
   @Post()
-  create(@Body() createDeclaracionJuradaDto: CreateDeclaracionJuradaDto) {
-    return this.declaracionJuradaService.create(createDeclaracionJuradaDto);
+  async create(@Body() createDeclaracionJuradaDto: CreateDeclaracionJuradaDto, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.create(createDeclaracionJuradaDto);
+      return res.status(HttpStatus.CREATED).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al crear la declaración jurada.',
+      });
+    }
   }
 
   @Get()
-  findAll() {
-    return this.declaracionJuradaService.findAll();
+  async findAll(@Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findAll();
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al obtener las declaraciones juradas.',
+      });
+    }
+  }
+
+  @Get('personas')
+  async findAllPersonas(@Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findAllPersonas();
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al obtener las declaraciones juradas.',
+      });
+    }
+  }
+
+  @Get('departamento/:expedido')
+  async findAllExpedido(@Param('expedido') expedido: string, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findAllExpedido(expedido);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al obtener las declaraciones juradas.',
+      });
+    }
+  }
+
+  @Get('persona/:parametro')
+  async findPersona(@Param('parametro') parametro: string, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findPersona(parametro);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || `Error al obtener las declaraciones jurada de la persona ${parametro}.`,
+      });
+    }
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.declaracionJuradaService.findOne(+id);
+  async findOne(@Param('id') id: string, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findOne(id);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al obtener la declaración jurada.',
+      });
+    }
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto) {
-    return this.declaracionJuradaService.update(+id, updateDeclaracionJuradaDto);
+  async update(@Param('id') id: string, @Body() updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.update(id, updateDeclaracionJuradaDto);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al actualizar la declaración jurada.',
+      });
+    }
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.declaracionJuradaService.remove(+id);
+  async remove(@Param('id') id: string, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.remove(id);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al eliminar la declaración jurada.',
+      });
+    }
   }
 }

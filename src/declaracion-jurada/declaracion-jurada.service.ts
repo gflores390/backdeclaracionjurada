@@ -1,26 +1,156 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, NotAcceptableException } from '@nestjs/common';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { DeclaracionJurada } from './schemas/declaracion-jurada.schema';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class DeclaracionJuradaService {
-  create(createDeclaracionJuradaDto: CreateDeclaracionJuradaDto) {
-    return 'This action adds a new declaracionJurada';
+  constructor(
+    @InjectModel(DeclaracionJurada.name) private readonly declaracionModel: Model<DeclaracionJurada>,
+  ) { }
+
+
+  async create(createDeclaracionJuradaDto: CreateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
+    const created = new this.declaracionModel(createDeclaracionJuradaDto);
+    const declaracion = await created.save();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo crear la declaración jurada.'
+      });
+    }
+    return declaracion;
   }
 
-  findAll() {
-    return `This action returns all declaracionJurada`;
+  async findAll(): Promise<DeclaracionJurada[]> {
+    const declaracion = await this.declaracionModel.find().exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} declaracionJurada`;
+  async findAllPersonas(): Promise<DeclaracionJurada[]> {
+    const declaracion = await this.declaracionModel.find(
+      {},
+      {
+        datosPersonales: true,
+      }
+
+    ).exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
   }
 
-  update(id: number, updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto) {
-    return `This action updates a #${id} declaracionJurada`;
+  async findAllExpedido(expedido: string): Promise<DeclaracionJurada[]> {
+    // Busca declaraciones juradas donde 'expedido' coincida exactamente (sin importar mayúsculas/minúsculas).
+    // Usa regex con ^ y $ para coincidencia exacta y 'i' para case-insensitive.
+    const declaracion = await this.declaracionModel.find({
+      'datosPersonales.documentoIdentidad.expedido': {
+        $regex: new RegExp(`^${expedido.trim().toUpperCase()}$`, 'i')
+      },
+    }).exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} declaracionJurada`;
+  async findPersona(parametro: string): Promise<DeclaracionJurada> {
+    // Busca declaraciones juradas donde 'parametro' coincida exactamente (sin importar mayúsculas/minúsculas).
+    // Usa regex con ^ y $ para coincidencia exacta y 'i' para case-insensitive.
+    const declaracion = await this.declaracionModel.findOne({
+      $or: [
+        {
+          // Busca coincidencia exacta en número de documento (CI)
+          // ^ y $ aseguran que toda la cadena coincida exactamente
+          // flag 'i' hace la búsqueda insensible a mayúsculas/minúsculas
+          'datosPersonales.documentoIdentidad.numero': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
+        },
+        {
+          // Busca que el parámetro aparezca en cualquier parte del nombre (LIKE)
+          // Sin ^ ni $ para permitir coincidencia parcial
+          // flag 'i' insensible a mayúsculas/minúsculas
+          'datosPersonales.nombres': new RegExp(parametro.trim(), 'i')
+        },
+        {
+          // Busca coincidencia al inicio del apellido paterno
+          // ^ asegura que la cadena comience con el parámetro
+          // Sin $ permite que haya más texto después
+          // flag 'i' insensible a mayúsculas/minúsculas
+          'datosPersonales.paterno': new RegExp(`^${parametro.trim().toUpperCase()}`, 'i')
+        },
+        {
+          // Busca coincidencia exacta en apellido materno
+          // ^ y $ aseguran que toda la cadena coincida exactamente
+          // flag 'i' insensible a mayúsculas/minúsculas
+          'datosPersonales.materno': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
+        },
+        {
+          // Busca coincidencia exacta en apellido de casada
+          // ^ y $ aseguran que toda la cadena coincida exactamente
+          // flag 'i' insensible a mayúsculas/minúsculas
+          'datosPersonales.apellidoCasada': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
+        },
+      ]
+    }).exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
+  }
+
+  async findOne(id: string): Promise<DeclaracionJurada> {
+    const declaracion = await this.declaracionModel.findOne({ _id: id }).exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
+  }
+
+  async update(id: string, updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
+    const declaracion = await this.declaracionModel.findByIdAndUpdate(
+      { _id: id },
+      { $set: updateDeclaracionJuradaDto },
+      { new: true }
+    ).exec();
+
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
+  }
+
+  async remove(id: string) {
+    const declaracion = await this.declaracionModel.findOneAndDelete({ _id: id }).exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
   }
 }

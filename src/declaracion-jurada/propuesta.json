@@ -2,74 +2,91 @@
     "datosPersonales": {
         "documentoIdentidad": {
             "tipo": "CI",
-            "numero": "12435445",
-            "expedido": "LP"
+            "numero": "65432178",
+            "expedido": "CB"
         },
-        "nombres": "VICTORIA",
-        "paterno": "HUMEREZ ",
-        "materno": "ESCOBAR",
-        "apellidoCasada": "",
-        "fechaNacimiento": "28-08-1998",
-        "direccion": [
-            {
-                "zona": "16 DE JULIO",
-                "urbanizacion": "",
-                "avenida": "LA PAZ",
-                "calle": "BOLIVIA",
-                "numeroDomicilio": ""
-            }
-        ],
-        "TelefonoDomicilio": "2226484",
-        "Celular": "72011356",
-        "CorreoElectronico": "posgrado@gmail.com"
+        "nombres": "MARÍA",
+        "paterno": "GONZÁLEZ",
+        "materno": "PÉREZ",
+        "apellidoCasada": "LOPEZ",
+        "fechaNacimiento": "1985-11-10",
+        "direccion": {
+            "zona": "BARRIO NORTE",
+            "urbanizacion": "LOS ALPES",
+            "avenida": "6 DE OCTUBRE",
+            "calle": "JUAN XXIII",
+            "numeroDomicilio": "1234"
+        },
+        "telefonoDomicilio": "24123456",
+        "celular": "78965412",
+        "correoElectronico": "maria.gonzalez@example.com"
     },
-    "actividadDocenteAdministrativa": {
-        "data": [
-            {
-                "dependenciaDecanaturaArea": "",
-                "carreraInstituto": "",
-                "materiaCargo": "",
-                "categoriaDocenteAdministrativo": "",
-                "cargaHoraria": "",
-                "dias": "",
-                "horasHorarios": "",
-                "totalGanadoBs": ""
-            }
-        ],
-        "bonoDeAntiguedad": "",
-        "totalGanadoTotalBs": ""
-    },
-    "actividadExtraUniversitaria": {
-        "nombreInstitucion": "",
-        "nivelCargoOcupacional": "",
-        "actividadPublicaPrivada": "",
-        "tiempo": "",
-        "rentaTitular": ""
-    },
-    "actividadAdministrativa": {
-        "nombreInstitucion": "",
-        "nivelCargoOcupacional": "",
-        "actividadPublicaPrivada": "",
-        "modalidadContrato": "",
-        "diasHorarioFunciones": "",
-        "cargaHoraria": "",
-        "totalGanado": ""
-    },
-    "profesionalJubilado": {
-        "nombreInstitucion": "",
-        "nivelCargo": "",
-        "fechaDeJubilacion": "",
-        "montoTitular": ""
-    },
-    "otraInformacion": {
-        "descripcionAdecuacionSalarial": "",
-        "institucion": "",
-        "documentoRespaldo": "",
-        "montoDescuento": ""
-    },
+    "actividadDocenteAdministrativa": [
+        {
+            "data": {
+                "dependenciaDecanaturaArea": "Facultad de Ingeniería",
+                "carreraInstituto": "Ingeniería de Sistemas",
+                "materiaCargo": "Programación Avanzada",
+                "categoriaDocenteAdministrativo": "Profesor Asociado",
+                "cargaHoraria": "20",
+                "dias": "Lunes, Miércoles, Viernes",
+                "horasHorarios": "08:00-12:00",
+                "totalGanadoBs": "4000"
+            },
+            "bonoDeAntiguedad": "500",
+            "totalGanadoTotalBs": "4500"
+        }
+    ],
+    "actividadExtraUniversitaria": [
+        {
+            "nombreInstitucion": "Universidad Autónoma",
+            "nivelCargoOcupacional": "Consultora Externa",
+            "actividadPublicaPrivada": "Privada",
+            "modalidadContrato": "Contrato por proyecto",
+            "diasHorarioFunciones": "Martes y Jueves",
+            "cargaHoraria": "6",
+            "totalGanado": "1500"
+        },
+        {
+            "nombreInstitucion": "Centro Cultural",
+            "nivelCargoOcupacional": "Coordinadora",
+            "actividadPublicaPrivada": "Pública",
+            "modalidadContrato": "Honorarios",
+            "diasHorarioFunciones": "Sábados",
+            "cargaHoraria": "4",
+            "totalGanado": "1000"
+        }
+    ],
+    "actividadAdministrativa": [
+        {
+            "nombreInstitucion": "Universidad Autónoma",
+            "nivelCargoOcupacional": "Jefa de Departamento",
+            "actividadPublicaPrivada": "Pública",
+            "modalidadContrato": "Nombramiento",
+            "diasHorarioFunciones": "Lunes a Viernes",
+            "cargaHoraria": "40",
+            "totalGanado": "5500"
+        }
+    ],
+    "profesionalJubilado": [
+        {
+            "nombreInstitucion": "Instituto Nacional de Previsión",
+            "nivelCargo": "Beneficiaria",
+            "fechaDeJubilacion": "2020-12-01T00:00:00.000Z",
+            "montoTitular": "3000"
+        }
+    ],
+    "otraInformacion": [
+        {
+            "descripcionAdecuacionSalarial": "Ajuste por inflación 2024",
+            "institucion": "Universidad Autónoma",
+            "documentoRespaldo": "Resolución 123/2024",
+            "montoDescuento": "200"
+        }
+    ],
     "formulario": {
-        "formulario": "FORM.REQ-DOC.DP/002/2011",
-        "usuario": "posgrado@gmail.com",
-        "fecha": "2025-07-18T00:00:00.000Z"
+        "formulario": "FORM.REQ-DOC.DP/045/2024",
+        "usuario": "maria.gonzalez@example.com",
+        "fecha": "2025-08-12T00:00:00.000Z"
     }
 }
