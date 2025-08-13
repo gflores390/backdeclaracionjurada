@@ -4,6 +4,8 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DeclaracionJuradaModule } from './declaracion-jurada/declaracion-jurada.module';
 import { MongooseModule } from '@nestjs/mongoose';
+import { BasicReportsModule } from './basic-reports/basic-reports.module';
+import { PrinterModule } from './printer/printer.module';
 import * as mongoose from 'mongoose';
 
 @Module({
@@ -25,6 +27,10 @@ import * as mongoose from 'mongoose';
     }),
 
     DeclaracionJuradaModule,
+
+    BasicReportsModule,
+
+    PrinterModule,
   ],
   controllers: [AppController],
   providers: [AppService],
