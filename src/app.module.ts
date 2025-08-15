@@ -4,6 +4,8 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DeclaracionJuradaModule } from './declaracion-jurada/declaracion-jurada.module';
 import { MongooseModule } from '@nestjs/mongoose';
+import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import * as mongoose from 'mongoose';
 
 @Module({
@@ -12,6 +14,15 @@ import * as mongoose from 'mongoose';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env'
+    }),
+
+    // Rate Limit
+    ThrottlerModule.forRoot({
+      throttlers: [{
+        ttl: seconds(1),
+        limit: 4,
+      }],
+      errorMessage: 'Ha excedido el número permitido de solicitudes. Por favor, intente nuevamente más tarde.',
     }),
 
     // Conexion a MongoDB
@@ -27,7 +38,10 @@ import * as mongoose from 'mongoose';
     DeclaracionJuradaModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [{
+    provide: APP_GUARD,
+    useClass: ThrottlerGuard,
+  }, AppService],
 })
 export class AppModule {
   // Habilita el debug de Mongoose en el constructor

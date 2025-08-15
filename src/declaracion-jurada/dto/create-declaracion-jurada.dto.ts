@@ -141,17 +141,13 @@ class ActividadExtraUniversitariaItemDto {
     @IsNotEmpty({ message: 'La actividad pública/privada es obligatoria.' })
     actividadPublicaPrivada: string;
 
-    @IsString({ message: 'La modalidad de contrato debe ser texto.' })
-    @IsNotEmpty({ message: 'La modalidad de contrato es obligatoria.' })
-    modalidadContrato: string;
-
-    @IsString({ message: 'Los días y horario de funciones deben ser texto.' })
-    @IsNotEmpty({ message: 'Los días y horario de funciones son obligatorios.' })
-    diasHorarioFunciones: string;
+    @IsString({ message: 'Los días laborales deben ser texto.' })
+    @IsNotEmpty({ message: 'Los días laborales son obligatorios.' })
+    diasLaborales: string;
 
     @IsString({ message: 'La carga horaria debe ser texto.' })
     @IsNotEmpty({ message: 'La carga horaria es obligatoria.' })
-    cargaHoraria: string;
+    TiempoCompletoCargaHoraria: string;
 
     @IsNumberString({}, { message: 'El total ganado debe ser un número en formato texto.' })
     @IsNotEmpty({ message: 'El total ganado es obligatorio.' })
@@ -221,6 +217,25 @@ class OtraInformacionItemDto {
     @IsOptional()
     montoDescuento: string;
 }
+
+class CompatibilidadSumatoriaItemDto {
+    @IsString({ message: 'La compatibilidad de horario debe ser texto.' })
+    @IsOptional()
+    CompatibilidadHorario: string;
+
+    @IsNumberString({}, { message: 'La compatibilidad de carga horaria debe ser un número en formato texto.' })
+    @IsOptional()
+    CompatibilidadCargaHorario: string;
+
+    @IsString({ message: 'La institución debe ser texto.' })
+    @IsOptional()
+    CompatibilidadSalarial: string;
+
+    @IsNumberString({}, { message: 'La sumatoria total debe ser un número en formato texto.' })
+    @IsOptional()
+    sumatoriaTotal: string;
+}
+
 class FormularioMetaDto {
     @IsString({ message: 'El campo formulario debe ser texto.' })
     @IsNotEmpty({ message: 'El campo formulario es obligatorio.' })
@@ -264,6 +279,11 @@ export class CreateDeclaracionJuradaDto {
     @ValidateNested({ each: true, message: 'Elementos de otra información inválidos.' })
     @Type(() => OtraInformacionItemDto)
     otraInformacion: OtraInformacionItemDto[];
+
+    @IsArray({ message: 'Otra información debe ser un array.' })
+    @ValidateNested({ each: true, message: 'Elementos de otra información inválidos.' })
+    @Type(() => CompatibilidadSumatoriaItemDto)
+    CompatibilidadSumatoria: CompatibilidadSumatoriaItemDto[];
 
     @ValidateNested({ message: 'Datos del formulario inválidos.' })
     @Type(() => FormularioMetaDto)
