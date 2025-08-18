@@ -1,4 +1,5 @@
-import type { Content, StyleDictionary, TDocumentDefinitions } from "pdfmake/interfaces";
+import type { StyleDictionary, TDocumentDefinitions } from "pdfmake/interfaces";
+import { headerSection } from "./sections/header.sections";
 
 const style: StyleDictionary = {
     header: {
@@ -17,23 +18,24 @@ const style: StyleDictionary = {
         bold: true,
         alignment: 'left',
         // margin: [0, 20, 0, 0]
+    },
+    footer: {
+        fontSize: 10,
+        italics: true,
+        alignment: 'center',
+        margin: [0, 0, 0, 20],
     }
 }
 
-const logo: Content = {
-    image: 'assests/tucan-code-logo.png',
-    width: 100,
-    height: 100,
-    alignment: 'center',
-    margin: [0, 0, 0, 20],
-};
-// video 08
+
+
 export const getEmploymentLetterReport = (): TDocumentDefinitions => {
     const docDefinition: TDocumentDefinitions = {
         styles: style,
-        header: {
-            columns: [logo]
-        },
+        header: headerSection({
+            showLogo: true,
+            showDate: true,
+        }),
         content: [
             {
                 text: 'constancia',
@@ -54,6 +56,11 @@ export const getEmploymentLetterReport = (): TDocumentDefinitions => {
             { text: `[Nombre de la Empresa]`, style: 'signature' },
             { text: `[Fecha de Emisión]`, style: 'signature' },
         ],
+
+        footer: {
+            text: 'Este documento es una constancia de empleo y no representa un compromiso laboral.',
+            style: 'footer',
+        }
     };
 
     return docDefinition;

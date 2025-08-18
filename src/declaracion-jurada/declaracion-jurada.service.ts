@@ -127,6 +127,22 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
+  async findOnePersona(id: string): Promise<DeclaracionJurada> {
+    const declaracion = await this.declaracionModel.findOne(
+      { _id: id },
+      {
+        datosPersonales: true,
+      }
+    ).exec();
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar la declaración jurada.'
+      });
+    }
+    return declaracion;
+  }
+
   async update(id: string, updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
     const declaracion = await this.declaracionModel.findByIdAndUpdate(
       { _id: id },

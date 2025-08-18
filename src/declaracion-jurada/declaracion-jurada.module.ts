@@ -15,5 +15,6 @@ import { DeclaracionJurada, DeclaracionJuradaSchema } from './schemas/declaracio
   ],
   controllers: [DeclaracionJuradaController],
   providers: [DeclaracionJuradaService],
+  exports: [DeclaracionJuradaService]
 })
 export class DeclaracionJuradaModule { }

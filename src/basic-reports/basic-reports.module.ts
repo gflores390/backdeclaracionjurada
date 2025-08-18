@@ -4,6 +4,7 @@ import { BasicReportsController } from './basic-reports.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DeclaracionJurada, DeclaracionJuradaSchema } from 'src/declaracion-jurada/schemas/declaracion-jurada.schema';
 import { PrinterModule } from 'src/printer/printer.module';
+import { DeclaracionJuradaModule } from 'src/declaracion-jurada/declaracion-jurada.module';
 
 @Module({
   imports: [
@@ -13,7 +14,8 @@ import { PrinterModule } from 'src/printer/printer.module';
         schema: DeclaracionJuradaSchema
       }]
     ),
-    PrinterModule
+    PrinterModule,
+    DeclaracionJuradaModule
   ],
   controllers: [BasicReportsController],
   providers: [BasicReportsService],
