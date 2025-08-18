@@ -2,7 +2,7 @@ import { Content } from "pdfmake/interfaces";
 import { DateFormatter } from "src/helpers/date-formatter";
 
 const logo: Content = {
-    image: 'assests/tucan-code-logo.png',
+    image: 'assests/logo_upea.png',
     width: 100,
     height: 100,
     alignment: 'center',

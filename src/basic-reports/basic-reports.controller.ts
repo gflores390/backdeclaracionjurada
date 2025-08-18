@@ -6,33 +6,12 @@ import type { Response } from 'express';
 export class BasicReportsController {
   constructor(private readonly basicReportsService: BasicReportsService) { }
 
-  @Get()
-  async hello(@Res() response: Response) {
-    const pdfDoc = this.basicReportsService.hello();
+  @Get('declaracion-jurada/:id')
+  async declaracionJuradaById(@Res() response: Response, @Param('id') id: string) {
+    const pdfDoc = await this.basicReportsService.declaracionJuradaById(id);
 
     response.setHeader('Content-Type', 'application/pdf');
-    pdfDoc.info.Title = 'dennis';
-    pdfDoc.pipe(response);
-    pdfDoc.end();
-
-  }
-
-  @Get('employment-letter')
-  async employmentLetter(@Res() response: Response) {
-    const pdfDoc = this.basicReportsService.employmentLetter();
-
-    response.setHeader('Content-Type', 'application/pdf');
-    pdfDoc.info.Title = 'Employment Letter';
-    pdfDoc.pipe(response);
-    pdfDoc.end();
-  }
-
-  @Get('employment-letter/:id')
-  async employmentLetterById(@Res() response: Response, @Param('id') id: string) {
-    const pdfDoc = await this.basicReportsService.employmentLetterById(id);
-
-    response.setHeader('Content-Type', 'application/pdf');
-    pdfDoc.info.Title = 'Employment Letter';
+    pdfDoc.info.Title = 'Declaración Jurada';
     pdfDoc.pipe(response);
     pdfDoc.end();
   }
