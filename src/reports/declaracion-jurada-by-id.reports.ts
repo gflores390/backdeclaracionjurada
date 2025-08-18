@@ -1,35 +1,7 @@
 import type { StyleDictionary, TDocumentDefinitions, CanvasElement } from "pdfmake/interfaces";
 import { headerSection } from "./sections/header.sections";
-
-// Interfaz para Documento de Identidad
-interface DocumentoIdentidad {
-    tipo: string;
-    numero: string;
-    expedido: string;
-}
-
-// Interfaz para Dirección
-interface Direccion {
-    zona: string;
-    urbanizacion: string;
-    avenida: string;
-    calle: string;
-    numeroDomicilio: string;
-}
-
-// Interfaz para Datos Personales
-interface ReportDatosPersonales {
-    documentoIdentidad: DocumentoIdentidad;
-    nombres: string;
-    paterno: string;
-    materno: string;
-    apellidoCasada: string;
-    fechaNacimiento: string; // o Date si lo necesitas parsear
-    direccion: Direccion;
-    telefonoDomicilio: string;
-    celular: string;
-    correoElectronico: string;
-}
+import { DeclaracionData } from "./declaracion-jurada.interface";
+import { DateFormatter } from "src/helpers/date-formatter";
 
 const style: StyleDictionary = {
     header: {
@@ -75,6 +47,17 @@ const style: StyleDictionary = {
         bold: true,
         alignment: 'left',
         margin: [0, 0, 3, 0]
+    },
+    label: {
+        fontSize: 8,
+        bold: true,
+        alignment: 'left',
+    },
+    data: {
+        fontSize: 8,
+        alignment: 'left',
+        // decoration: 'underline',
+        margin: [0, 0, 0, 5],
     }
 }
 
@@ -91,20 +74,32 @@ const linea: CanvasElement = {
     y1: 80,
     y2: 80,
     lineWidth: 1
-}
+};
+
+const datosPersonalesBlock = (label: string, text: string) => {
+    return {
+        columns: [
+            { text: `${label}`, style: 'label', width: 100 },
+            {
+                text: `${text}`,
+                width: '*',
+                style: 'data'
+            }
+        ],
+        margin: [0, 0, 20, 0]
+    }
+
+};
 export const getDeclaracionJuradaByIDReport =
-    (values: ReportDatosPersonales): TDocumentDefinitions => {
+    (values: Omit<DeclaracionData, '_id' | '__v'>): TDocumentDefinitions => {
         const {
-            documentoIdentidad,
-            nombres,
-            paterno,
-            materno,
-            apellidoCasada,
-            fechaNacimiento,
-            direccion,
-            telefonoDomicilio,
-            celular,
-            correoElectronico
+            datosPersonales,
+            actividadDocenteAdministrativa,
+            actividadExtraUniversitaria,
+            actividadAdministrativa,
+            profesionalJubilado,
+            otraInformacion,
+            formulario
         } = values;
         const docDefinition: TDocumentDefinitions = {
             styles: style,
@@ -196,11 +191,45 @@ export const getDeclaracionJuradaByIDReport =
                     text: `II. DATOS PERSONALES:`,
                     style: 'titleDos'
                 },
+                {
+                    layout: 'noBorders',
+                    table: {
+                        headerRows: 1,
+                        widths: ['auto', 'auto',],
+                        body: [
+                            [
+                                datosPersonalesBlock('NOMBRES Y APELLIDOS:', `${datosPersonales.nombres} ${datosPersonales.paterno} ${datosPersonales.materno}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`),
+                                datosPersonalesBlock('FECHA DE NACIMIENTO:', `${DateFormatter.getDDMMMMYYYY(datosPersonales.fechaNacimiento)}`),
+                            ],
+                            [
+                                datosPersonalesBlock('TIPO DE DOCUMENTO:', `${datosPersonales.documentoIdentidad.tipo}`),
+                                datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero}`),
+                            ],
+                            [
+                                datosPersonalesBlock('ZONA:', `${datosPersonales.direccion.zona}`),
+                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion.urbanizacion}`),
+                            ],
+                            [
+                                datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion.avenida}`),
+                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion.calle}`),
+                            ],
+                            [
+                                datosPersonalesBlock('NUMERO TELEFONICO DOMICILIO:', `${datosPersonales.telefonoDomicilio}`),
+                                datosPersonalesBlock('NÚMERO CELULAR:', `${datosPersonales.celular}`),
+                            ],
+                            [
+                                datosPersonalesBlock('CORREO ELECTRONICO INSTITUCIONAL/PERSONAL:', `${datosPersonales.correoElectronico}`),
+                                datosPersonalesBlock('', ``),
+                            ],
+                        ]
+                    }
+                },
+
 
 
 
                 { text: `Atentamente`, style: 'signature' },
-                { text: `${nombres} ${paterno} ${materno}${apellidoCasada ? ' de ' + apellidoCasada : ''}`, style: 'signature' },
+                { text: `${datosPersonales.nombres} ${datosPersonales.paterno} ${datosPersonales.materno}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`, style: 'signature' },
                 { text: `[Cargo del Empleador]`, style: 'signature' },
                 { text: `[Nombre de la Empresa]`, style: 'signature' },
                 { text: `${new Date().toLocaleDateString()}`, style: 'signature' },
