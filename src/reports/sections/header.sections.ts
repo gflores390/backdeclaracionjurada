@@ -32,7 +32,21 @@ export const headerSection = (options: HeaderOptions): Content => {
             },
         } : '';
 
-    return {
+
+    const linea = {
+        canvas: [
+            {
+                type: "line" as "line",
+                x1: 50, y1: 105,
+                x2: 570, y2: 105,
+                lineWidth: 1,
+                lineColor: '#000000'
+            },
+        ],
+    };
+    return [{
         columns: [headerLogo, headerTitle, headerDate]
-    }
+    },
+        linea,
+    ]
 }

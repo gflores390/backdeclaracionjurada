@@ -2,13 +2,14 @@ import type { StyleDictionary, TDocumentDefinitions, CanvasElement } from "pdfma
 import { headerSection } from "./sections/header.sections";
 import { DeclaracionData } from "./declaracion-jurada.interface";
 import { DateFormatter } from "src/helpers/date-formatter";
+import { footerSection } from "./sections/footer.sections";
 
 const style: StyleDictionary = {
     header: {
         fontSize: 9,
         bold: true,
         alignment: 'center',
-        margin: [0, 70, 0, 0]
+        // margin: [0, 70, 0, 0]
         // margin: [0, 20, 0, 0]
     },
     body: {
@@ -58,6 +59,17 @@ const style: StyleDictionary = {
         alignment: 'left',
         // decoration: 'underline',
         margin: [0, 0, 0, 5],
+    },
+    labelT: {
+        fontSize: 6,
+        bold: true,
+        alignment: 'center',
+    },
+    dataT: {
+        fontSize: 5,
+        alignment: 'center',
+        // decoration: 'underline',
+        margin: [0, 0, 0, 5],
     }
 }
 
@@ -67,29 +79,68 @@ const fondoHojaPapel = {
     height: 792,
 }
 
-const linea: CanvasElement = {
-    type: 'line',
-    x1: 0,
-    x2: 520,
-    y1: 80,
-    y2: 80,
-    lineWidth: 1
-};
-
-const datosPersonalesBlock = (label: string, text: string) => {
+const datosPersonalesBlock = (label: string, text: string, width?: number) => {
+    width = width || 130;
     return {
         columns: [
-            { text: `${label}`, style: 'label', width: 100 },
+            { text: `${label}`, style: 'label', width: width },
             {
                 text: `${text}`,
                 width: '*',
                 style: 'data'
             }
         ],
-        margin: [0, 0, 20, 0]
+        margin: [5, 0, 17, 3]
     }
+};
+
+const dottedBorderLayout = {
+    hLineWidth: (i, node) => (i === 0 || i === node.table.body.length) ? 1 : 0,
+    vLineWidth: (i, node) => (i === 0 || i === node.table.widths.length) ? 1 : 0,
+    hLineColor: () => '#006EB3',
+    vLineColor: () => '#006EB3',
+    hLineStyle: () => ({ dash: { length: 3, space: 2 } }),
+    vLineStyle: () => ({ dash: { length: 3, space: 2 } }),
+    paddingLeft: (i, node) => (i === 0 || i === node.table.body.length) ? 8 : 0,
+    paddingRight: () => 0,
+    paddingTop: (i, node) => (i === 0 || i === node.table.body.length) ? 10 : 0,
+    paddingBottom: () => 0
+};
+
+const dottedBorderTableLayout = {
+    // hLineWidth: (i, node) => (i === 0 || i === 1) ? 0 : 1,
+    hLineWidth: () => 1,
+    vLineWidth: () => 1,
+    hLineColor: () => '#006EB3',
+    vLineColor: () => '#006EB3',
+    hLineStyle: () => ({ dash: { length: 3, space: 2 } }),
+    vLineStyle: () => ({ dash: { length: 3, space: 2 } }),
+    paddingLeft: () => 5,
+    paddingRight: () => 5,
+    paddingTop: () => 5,
+    paddingBottom: () => 5,
+    fillColor: function (i, node) {
+        if (i === 0) {
+            return '#C8D5EA';
+        }
+        if (i === node.table.body.length - 1) {
+            return '#C8D5EA';
+        }
+        return (i % 2 === 0) ? '#f3f3f3' : null;
+    }
+};
+
+
+const signatureLayout = {
+    hLineWidth: (i, node) => (i > 0) ? 1 : 0,
+    vLineWidth: () => 0,
+    hLineColor: () => '#006EB3',
+    paddingTop: () => 5,
+    paddingBottom: () => 5,
+    hLineStyle: () => ({ dash: { length: 2, space: 2 } }),
 
 };
+
 export const getDeclaracionJuradaByIDReport =
     (values: Omit<DeclaracionData, '_id' | '__v'>): TDocumentDefinitions => {
         const {
@@ -102,17 +153,19 @@ export const getDeclaracionJuradaByIDReport =
             formulario
         } = values;
         const docDefinition: TDocumentDefinitions = {
+            pageSize: 'LEGAL',
             styles: style,
             background: fondoHojaPapel,
-            // header: headerSection({
-            //     showLogo: true,
-            //     showDate: true,
-            // }),
+            header: headerSection({
+                showLogo: false,
+                showDate: false,
+            }),
+            footer: (currentPage, pageCount, pageSize) => {
+                const username = `${formulario.usuario}`;
+                return footerSection(currentPage, pageCount, pageSize, username);
+            },
+            pageMargins: [50, 120, 40, 60],
             content: [
-                // {
-                //     canvas: [linea],
-                //     margin: [0, -15, 0, 0],
-                // },
                 {
                     text: `DECLARACIÓN JURADA DE DOBLE PERCEPCIÓN, COMPATIBILIDAD DE HORARIOS Y REMUNERACIÓN MÁXIMA PERMITIDA.
                         MES DECLARADO AGOSTO / 2025`,
@@ -127,12 +180,10 @@ export const getDeclaracionJuradaByIDReport =
                     vigilancia durante la Gestión Fiscal del 1 d Enero al 31 de Diciembre de 2025 y que conforme se establece lo siguiente:`,
                     style: 'text'
                 },
-                // --- Articulo 38.---
                 {
                     text: `Articulo 38. (Remuneración máxima en el sector público):`,
                     style: 'titleTres'
                 },
-                // Contenido del punto I. del Articulo 38
                 {
                     columns: [
                         { text: 'I.', width: 25, style: 'numeroRomano' },
@@ -144,7 +195,6 @@ export const getDeclaracionJuradaByIDReport =
                     ],
                     margin: [0, 0, 0, 3]
                 },
-                // Contenido del punto II. del Articulo 38
                 {
                     columns: [
                         { text: 'II.', width: 25, style: 'numeroRomano' },
@@ -156,13 +206,10 @@ export const getDeclaracionJuradaByIDReport =
                     ],
                     margin: [0, 0, 0, 0]
                 },
-
-                // --- Articulo 39.---
                 {
                     text: `Articulo 39. (Doble Percepción):`,
                     style: 'titleTres'
                 },
-                // Contenido del punto I. del Articulo 39
                 {
                     columns: [
                         { text: 'I.', width: 25, style: 'numeroRomano' },
@@ -174,7 +221,6 @@ export const getDeclaracionJuradaByIDReport =
                     ],
                     margin: [0, 0, 0, 3]
                 },
-                // Contenido del punto II. del Articulo 39
                 {
                     columns: [
                         { text: 'II.', width: 25, style: 'numeroRomano' },
@@ -192,53 +238,393 @@ export const getDeclaracionJuradaByIDReport =
                     style: 'titleDos'
                 },
                 {
-                    layout: 'noBorders',
+                    // layout: 'noBorders',
+                    layout: dottedBorderLayout,
                     table: {
                         headerRows: 1,
-                        widths: ['auto', 'auto',],
+                        widths: ['auto', '*',],
                         body: [
                             [
                                 datosPersonalesBlock('NOMBRES Y APELLIDOS:', `${datosPersonales.nombres} ${datosPersonales.paterno} ${datosPersonales.materno}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`),
-                                datosPersonalesBlock('FECHA DE NACIMIENTO:', `${DateFormatter.getDDMMMMYYYY(datosPersonales.fechaNacimiento)}`),
+                                datosPersonalesBlock('FECHA DE NACIMIENTO:', `${DateFormatter.getDate(datosPersonales.fechaNacimiento)}`, 80),
                             ],
                             [
                                 datosPersonalesBlock('TIPO DE DOCUMENTO:', `${datosPersonales.documentoIdentidad.tipo}`),
-                                datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero}`),
+                                datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero} ${datosPersonales.documentoIdentidad.expedido} `, 80),
                             ],
                             [
                                 datosPersonalesBlock('ZONA:', `${datosPersonales.direccion.zona}`),
-                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion.urbanizacion}`),
+                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion.urbanizacion}`, 80),
                             ],
                             [
                                 datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion.avenida}`),
-                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion.calle}`),
+                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion.calle}`, 80),
                             ],
                             [
                                 datosPersonalesBlock('NUMERO TELEFONICO DOMICILIO:', `${datosPersonales.telefonoDomicilio}`),
-                                datosPersonalesBlock('NÚMERO CELULAR:', `${datosPersonales.celular}`),
+                                datosPersonalesBlock('NÚMERO CELULAR:', `${datosPersonales.celular}`, 80),
                             ],
                             [
-                                datosPersonalesBlock('CORREO ELECTRONICO INSTITUCIONAL/PERSONAL:', `${datosPersonales.correoElectronico}`),
+                                datosPersonalesBlock('CORREO ELECTRONICO INSTITUCIONAL/PERSONAL:', `${datosPersonales.correoElectronico}`, 200),
                                 datosPersonalesBlock('', ``),
+                            ],
+                        ],
+                    },
+                },
+                // ACTIVIDAD DOCENTE
+                {
+                    text: `III. ACTIVIDAD DOCENTE Y/O ADMINISTRATIVA EN LA UPEA:`,
+                    style: 'titleDos'
+                },
+                {
+                    layout: dottedBorderTableLayout,
+                    table: {
+                        // headers are automatically repeated if the table spans over multiple pages
+                        // you can declare how many rows should be treated as headers
+                        headerRows: 1,
+                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        body: [
+                            [
+                                { text: `DEPENDENCIA, DECANATURA, AREA O ADMINISTRATIVA`, bold: true, style: 'labelT' },
+                                { text: `CARRERA O INSTITUTO`, bold: true, style: 'labelT' },
+                                { text: `MATERIA/SIGLA O CARGO ADMINISTRATIVO`, bold: true, style: 'labelT' },
+                                { text: `CATEGORIA`, bold: true, style: 'labelT' },
+                                { text: `CARGA HORARIA`, bold: true, style: 'labelT' },
+                                { text: `DÍAS`, bold: true, style: 'labelT' },
+                                { text: `HORAS/HORARIOS`, bold: true, style: 'labelT' },
+                                { text: `TOTALGANADO (Bs)`, bold: true, style: 'labelT' },
+                            ],
+                            ...actividadDocenteAdministrativa.map((actividad) => [
+                                { text: actividad.data.dependenciaDecanaturaArea, style: 'dataT' },
+                                { text: actividad.data.carreraInstituto, style: 'dataT' },
+                                { text: actividad.data.materiaCargo, style: 'dataT' },
+                                { text: actividad.data.categoriaDocenteAdministrativo, style: 'dataT' },
+                                { text: actividad.data.cargaHoraria, style: 'dataT' },
+                                { text: actividad.data.dias, style: 'dataT' },
+                                { text: actividad.data.horasHorarios, style: 'dataT' },
+                                { text: actividad.totalGanadoTotalBs, style: 'dataT' },
+                            ]),
+                            [
+                                ``, ``, ``, ``, {
+                                    text: 'BONO DE ANTIGUEDAD',
+                                    style: 'dataT',
+                                    colSpan: 3,
+                                    bold: true,
+                                    alignment: 'center'
+                                }, {}, {}, ``,
+                            ],
+                            [
+                                ``, ``, ``, ``, {
+                                    text: 'TOTAL GANADO (Bs.)',
+                                    style: 'dataT',
+                                    colSpan: 3,
+                                    bold: true,
+                                    alignment: 'center'
+                                }, {}, {}, {
+                                    text: `${actividadDocenteAdministrativa.reduce((acc, actividad) => acc + parseFloat(actividad.totalGanadoTotalBs), 0).toFixed(2)}`,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9
+                                },
+                            ],
+                        ],
+                    },
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `(*) Adjuntar boleta de pago`,
+                    style: 'text'
+                },
+                {
+                    text: `(*) Debe incluir cursos extracurriculares.`,
+                    style: 'text'
+                },
+                // ACTIVIDAD EXTRA UNIVERSITARIA
+                {
+                    text: `IV. ACTIVIDAD EXTRA UNIVERSITARIA:`,
+                    style: 'titleDos',
+                },
+                {
+                    layout: dottedBorderTableLayout,
+                    table: {
+                        dontBreakRows: true,
+                        headerRows: 1,
+                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        body: [
+                            [
+                                { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
+                                { text: `NIVEL O CARGO OCUPACIONAL`, bold: true, style: 'labelT' },
+                                { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
+                                { text: `DÍAS LABORALES`, bold: true, style: 'labelT' },
+                                { text: `TIEMPO COMPLETO / MEDIO TIEMPO O CARGA HORARIA`, bold: true, style: 'labelT' },
+                                { text: `TOTAL GANADO (Bs)`, bold: true, style: 'labelT' },
+                            ],
+                            ...actividadExtraUniversitaria.map((actividad) => [
+                                { text: actividad.nombreInstitucion, style: 'dataT' },
+                                { text: actividad.nivelCargoOcupacional, style: 'dataT' },
+                                { text: actividad.actividadPublicaPrivada, style: 'dataT' },
+                                { text: actividad.diasHorarioFunciones, style: 'dataT' },
+                                { text: actividad.cargaHoraria, style: 'dataT' },
+                                { text: actividad.totalGanado, style: 'dataT' },
+                            ]),
+                            [
+                                ``, '', ``, ``, ``, {
+                                    text: `${actividadExtraUniversitaria.reduce((acc, actividad) => acc + parseFloat(actividad.totalGanado), 0).toFixed(2)}`,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9
+                                },
+                            ],
+                        ],
+                    },
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `(*) Adjuntar fotooopia de Boleta dePago o Certificación del total ganado en el caso del sector publico.`,
+                    style: 'text'
+                },
+                {
+                    text: `(*) AdjuntarContrato suscrito o Memorándum de designación.Incluye pata Personalde Planta.Eventual o Consultorias, incluyen consultorías en línea y por producto suscritas con otra entidades públicas.`,
+                    style: 'text'
+                },
+                // ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCION
+                {
+                    text: `V. ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCION PÚBLICAS O DEL SECTOR PRIVADO:`,
+                    style: 'titleDos'
+                },
+                {
+                    layout: dottedBorderTableLayout,
+                    table: {
+                        dontBreakRows: true,
+                        headerRows: 1,
+                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        body: [
+                            [
+                                { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
+                                { text: `NIVEL O CARGO OCUPACIONAL`, bold: true, style: 'labelT' },
+                                { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
+                                { text: `MODALIDAD DE CONTRATO`, bold: true, style: 'labelT' },
+                                { text: `DIAS Y HORARIO DE FUNCIONES`, bold: true, style: 'labelT' },
+                                { text: `CARGA HORARIA T/C M/T`, bold: true, style: 'labelT' },
+                                { text: `TOTAL GANADO SOLO INST. PÚBLICAS (BS)`, bold: true, style: 'labelT' },
+                            ],
+                            ...actividadAdministrativa.map((actividad) => [
+                                { text: actividad.nombreInstitucion, style: 'dataT' },
+                                { text: actividad.nivelCargoOcupacional, style: 'dataT' },
+                                { text: actividad.actividadPublicaPrivada, style: 'dataT' },
+                                { text: actividad.modalidadContrato, style: 'dataT' },
+                                { text: actividad.diasHorarioFunciones, style: 'dataT' },
+                                { text: actividad.cargaHoraria, style: 'dataT' },
+                                { text: actividad.totalGanado, style: 'dataT' },
+                            ]),
+                            [
+                                ``, '', '', ``, ``, ``, {
+                                    text: `${actividadAdministrativa.reduce((acc, actividad) => acc + parseFloat(actividad.totalGanado), 0).toFixed(2)}`,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9
+                                },
+                            ],
+                        ],
+                    },
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `(*) Adjuntar fotooopia de Boleta dePago o Certificación del total ganado en el caso del sector publico.`,
+                    style: 'text'
+                },
+                {
+                    text: `(*) AdjuntarContrato suscrito o Memorándum de designación.Incluye pata Personalde Planta.Eventual o Consultorias, incluyen consultorías en línea y por producto suscritas con otra entidades públicas. `,
+                    style: 'text'
+                },
+                //  PROFESIONAL JUBILADO
+                {
+                    text: `VI. PROFESIONAL JUBILADO:`,
+                    style: 'titleDos'
+                },
+                {
+                    layout: dottedBorderTableLayout,
+                    table: {
+                        dontBreakRows: true,
+                        keepWithHeaderRows: 1,
+                        headerRows: 1,
+                        widths: ['auto', 'auto', 'auto', '*'],
+                        body: [
+                            [
+                                { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
+                                { text: `NIVEL / CARGO`, bold: true, style: 'labelT' },
+                                { text: `FECHA DE JUBILACIÓN`, bold: true, style: 'labelT' },
+                                { text: `MONTO SOLO TITULAR SENASIR COMPENSACIÓN DE COTIZACIÓN CCM MENSUAL (Bs.)`, bold: true, style: 'labelT' },
+                            ],
+                            ...profesionalJubilado.map((actividad) => [
+                                { text: actividad.nombreInstitucion, style: 'dataT' },
+                                { text: actividad.nivelCargo, style: 'dataT' },
+                                { text: actividad.fechaDeJubilacion, style: 'dataT' },
+                                { text: actividad.montoTitular, style: 'dataT' },
+                            ]),
+                            [
+                                ``, ``, ``, {
+                                    text: `${profesionalJubilado.reduce((acc, actividad) => acc + parseFloat(actividad.montoTitular), 0).toFixed(2)}`,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9
+                                },
+                            ],
+                        ],
+                    },
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `(*) Solo para Docentes Jubilados`,
+                    style: 'text'
+                },
+                {
+                    text: `(*)  Adjuntsr fotocopia de boleta de Renta`,
+                    style: 'text'
+                },
+                //  OTRA INFORMACIÓN DE ADECUACIÓN
+                {
+                    text: `VII. OTRA INFORMACIÓN DE ADECUACIÓN SALARIAL, DE CARGA HORARIA U HORARIOS DE TRABAJO:`,
+                    style: 'titleDos'
+                },
+                {
+                    layout: dottedBorderTableLayout,
+                    table: {
+                        dontBreakRows: true,
+                        headerRows: 1,
+                        widths: ['auto', 'auto', 'auto', '*'],
+                        body: [
+                            [
+                                { text: `DESCRIPCIÓN DE LA FORMA DE ADECUACIÓN EFECTUADA U OTRA INFORMACIÓN DE LA PRESENTE DECLARACIÓN JURADA`, bold: true, style: 'labelT' },
+                                { text: `INSTITUCIÓN`, bold: true, style: 'labelT' },
+                                { text: `DOCUMENTO DE RESPALDO DE LA ADECUACIÓN`, bold: true, style: 'labelT' },
+                                { text: `MONTO DESCUENTO CUT (Bs.)`, bold: true, style: 'labelT' },
+                            ],
+                            ...otraInformacion.map((actividad) => [
+                                { text: actividad.descripcionAdecuacionSalarial, style: 'dataT' },
+                                { text: actividad.institucion, style: 'dataT' },
+                                { text: actividad.documentoRespaldo, style: 'dataT' },
+                                { text: actividad.montoDescuento, style: 'dataT' },
+                            ]),
+                            [
+                                ``, ``, ``, {
+                                    text: `${otraInformacion.reduce((acc, actividad) => acc + parseFloat(actividad.montoDescuento), 0).toFixed(2)}`,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9
+                                },
+                            ],
+                        ],
+                    },
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `(*) Adjuntar el documento que demuestra la adecuación`,
+                    style: 'text'
+                },
+                {
+                    text: `(*) Adjuntar fotocopia de Boleta de Pago`,
+                    style: 'text'
+                },
+                {
+                    text: `(*) Describir si existe alguna otra información para los verificadores de la presente Oeclaracl6n Jurada.`,
+                    style: 'text'
+                },
+                // SUMATORIA
+                {
+                    text: `VIII. COMPATIBILIDAD Y SUMATORIA:`,
+                    style: 'titleDos'
+                },
+                {
+                    layout: dottedBorderTableLayout,
+                    table: {
+                        dontBreakRows: true,
+                        headerRows: 1,
+                        widths: ['auto', 'auto', 'auto', '*'],
+                        body: [
+                            [
+                                { text: `COMPATIBILIDAD DE HORARIOS`, bold: true, style: 'labelT' },
+                                { text: `COMPATIBILIDAD DE CARGA HORARIA`, bold: true, style: 'labelT' },
+                                { text: `COMPATIBILIDAD SALARIAL`, bold: true, style: 'labelT' },
+                                { text: `SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO (Bs.)`, bold: true, style: 'labelT' },
+                            ],
+                            [
+                                { text: `NO TENER COLISIÓN DE HORARIOS`, style: 'dataT' },
+                                { text: `NO SUPERO EL TIEMPO COMPLETO Y MEDIO ESTABLECIDO`, style: 'dataT' },
+                                { text: `NO SUPERO LA REMUNERACIÓN MÁXIMA EN EL SECTOR PUBLICO VIGENTE`, style: 'dataT' },
+                                {
+                                    text: `0`,
+                                    bold: true,
+                                    alignment: 'center',
+                                },
+                            ],
+                        ],
+                    },
+                    margin: [0, 0, 0, 10],
+                },
+                {
+                    text: `Si acaso incurriere en incompatibilidad funcionaria comprobada, autorizo expresamente el descuento de lo percibido en demasía, incluido los aportes patronales. De igual manera con referencia a los ingresos percibidos con recursos públicos, rentas del Sistema de Reparto o pago de compensación de Cotizaciones mensual, declaro lo siguiente:`,
+                    style: 'text',
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `¿Son iguales o superiores al del Presidente del Estado Plurinacional de Bolivia?    SI [    ]    NO[    ]`,
+                    style: 'text',
+                    alignment: 'center',
+                    margin: [0, 0, 0, 5]
+                },
+                {
+                    text: `Por la descripción que antecede expreso juramento formal sobre la información otorgada, por lo que no me hallo comprendido en incompatibilidad de trabajo con otra instttución PUBLICA O PRIVADA. en colisión de horarios u otro obstáculo que impida el eficiente desarrollo de mis actividades, tanto como: Docencia, investigación o Coordinación en la Direcciónde Posgrado de la UPEA`,
+                    style: 'text',
+                    margin: [0, 0, 0, 7]
+                },
+                {
+                    text: `Declaro quela información proporcionada es fidedigna, pudiendo el Area de Recursos Humanos verificar la misma en cualquier momento en caso de modificación de información con respecto a la remuneración máxima permitida y si el caso amerita, me comprometo a realizar la actualización de los datos por escrito ante a Direcc1ón de Posgrado y la Dirección de Recursos Humanos en 48 horas de producido el cambio.`,
+                    style: 'text',
+                    margin: [0, 0, 0, 75]
+                },
+                // FIRMA
+                {
+                    text: `EL ALTO, ${DateFormatter.getDDMMMMYYYY(formulario.fecha)}`,
+                    style: 'text',
+                    alignment: 'right',
+                    margin: [0, 0, 0, 50]
+                },
+                {
+                    layout: signatureLayout,
+                    table: {
+                        dontBreakRows: true,
+                        headerRows: 1,
+                        widths: ['auto', '*'],
+                        body: [
+                            [
+                                {
+                                    text: 'Firma:',
+                                    bold: true,
+                                    style: 'titleDos'
+                                },
+                                ''
+                            ],
+                            [
+                                {
+                                    text: 'Nombre(s) y Apellidos:',
+                                    bold: true,
+                                    style: 'titleDos'
+                                },
+                                ''
+                            ],
+                            [
+                                {
+                                    text: 'No. de Cédula de Identidad:',
+                                    bold: true,
+                                    style: 'titleDos'
+                                },
+                                ''
                             ],
                         ]
                     }
-                },
-
-
-
-
-                { text: `Atentamente`, style: 'signature' },
-                { text: `${datosPersonales.nombres} ${datosPersonales.paterno} ${datosPersonales.materno}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`, style: 'signature' },
-                { text: `[Cargo del Empleador]`, style: 'signature' },
-                { text: `[Nombre de la Empresa]`, style: 'signature' },
-                { text: `${new Date().toLocaleDateString()}`, style: 'signature' },
+                }
             ],
-
-            footer: {
-                text: 'Este documento es una constancia de empleo y no representa un compromiso laboral.',
-                style: 'footer',
-            }
         };
 
         return docDefinition;
