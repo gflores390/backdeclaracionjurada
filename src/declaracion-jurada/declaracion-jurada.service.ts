@@ -1,14 +1,17 @@
-import { HttpStatus, Injectable, NotAcceptableException } from '@nestjs/common';
+import { HttpStatus, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { DeclaracionJurada } from './schemas/declaracion-jurada.schema';
 import { Model } from 'mongoose';
+import { PrinterService } from 'src/printer/printer.service';
+import { getDeclaracionJuradaByIDReport } from 'src/reports';
 
 @Injectable()
 export class DeclaracionJuradaService {
   constructor(
     @InjectModel(DeclaracionJurada.name) private readonly declaracionModel: Model<DeclaracionJurada>,
+    private readonly printerService: PrinterService
   ) { }
 
 
@@ -168,5 +171,16 @@ export class DeclaracionJuradaService {
       });
     }
     return declaracion;
+  }
+
+  // reporte
+  async declaracionJuradaById(id: string) {
+    const declaracion = await this.findOne(id);
+    if (!declaracion) {
+      throw new NotFoundException(`No existe una declaración jurada con el ID ${id}`);
+    }
+    const docDefinition = getDeclaracionJuradaByIDReport(declaracion);
+    const pdfDoc = this.printerService.createdPdf(docDefinition);
+    return pdfDoc;
   }
 }

@@ -363,8 +363,8 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
                                 { text: actividad.nivelCargoOcupacional, style: 'dataT' },
                                 { text: actividad.actividadPublicaPrivada, style: 'dataT' },
-                                { text: actividad.diasHorarioFunciones, style: 'dataT' },
-                                { text: actividad.cargaHoraria, style: 'dataT' },
+                                { text: actividad.diasLaborales, style: 'dataT' },
+                                { text: actividad.tiempoCompletoCargaHoraria, style: 'dataT' },
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
                             [
@@ -508,7 +508,7 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, ``, ``, {
-                                    text: `${otraInformacion.reduce((acc, actividad) => acc + parseFloat(actividad.montoDescuento), 0).toFixed(2)}`,
+                                    text: `${otraInformacion.reduce((acc, actividad) => acc + parseFloat(actividad.montoDescuento || '0'), 0).toFixed(2)}`,
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9

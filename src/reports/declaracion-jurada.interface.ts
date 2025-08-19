@@ -39,11 +39,10 @@ interface ActividadDocenteAdministrativa {
 }
 interface ActividadExtraUniversitaria {
     nombreInstitucion: string;
-    nivelCargoOcupacional: string;
+    nivelCargoOcupacional?: string;
     actividadPublicaPrivada: string;
-    modalidadContrato: string;
-    diasHorarioFunciones: string;
-    cargaHoraria: string;
+    diasLaborales: string;
+    tiempoCompletoCargaHoraria: string;
     totalGanado: string;
 }
 interface ActividadAdministrativa {

@@ -2,6 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Res, HttpStatus } fr
 import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
+import type { Response } from 'express';
 
 @Controller('declaracion-jurada')
 export class DeclaracionJuradaController {
@@ -109,5 +110,14 @@ export class DeclaracionJuradaController {
         message: error.message || 'Error al eliminar la declaración jurada.',
       });
     }
+  }
+  // reporte
+  @Get('reporte/:id')
+  async declaracionJuradaById(@Res() response: Response, @Param('id') id: string) {
+    const pdfDoc = await this.declaracionJuradaService.declaracionJuradaById(id);
+    response.setHeader('Content-Type', 'application/pdf');
+    pdfDoc.info.Title = 'Declaración Jurada';
+    pdfDoc.pipe(response);
+    pdfDoc.end();
   }
 }

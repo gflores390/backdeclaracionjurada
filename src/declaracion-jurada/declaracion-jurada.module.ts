@@ -3,6 +3,7 @@ import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { DeclaracionJuradaController } from './declaracion-jurada.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DeclaracionJurada, DeclaracionJuradaSchema } from './schemas/declaracion-jurada.schema';
+import { PrinterModule } from 'src/printer/printer.module';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { DeclaracionJurada, DeclaracionJuradaSchema } from './schemas/declaracio
         schema: DeclaracionJuradaSchema
       }]
     ),
+    PrinterModule,
   ],
   controllers: [DeclaracionJuradaController],
   providers: [DeclaracionJuradaService],

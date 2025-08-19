@@ -147,7 +147,7 @@ class ActividadExtraUniversitariaItemDto {
 
     @IsString({ message: 'La carga horaria debe ser texto.' })
     @IsNotEmpty({ message: 'La carga horaria es obligatoria.' })
-    TiempoCompletoCargaHoraria: string;
+    tiempoCompletoCargaHoraria: string;
 
     @IsNumberString({}, { message: 'El total ganado debe ser un número en formato texto.' })
     @IsNotEmpty({ message: 'El total ganado es obligatorio.' })

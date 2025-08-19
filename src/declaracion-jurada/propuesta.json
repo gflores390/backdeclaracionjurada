@@ -1,59 +1,546 @@
-{
-    "datosPersonales": {
-        "documentoIdentidad": {
-            "tipo": "CI",
-            "numero": "12607574",
-            "expedido": "SC"
-        },
-        "nombres": "Mireya",
-        "paterno": "Arispe",
-        "materno": "Mamani",
-        "apellidoCasada": "",
-        "fechaNacimiento": "1992-04-17T00:00:00.000Z",
-        "direccion": {
-            "zona": "NORTE",
-            "urbanizacion": "LOS OLIVOS",
-            "avenida": "8 DE DICIEMBRE",
-            "calle": "SUCRE",
-            "numeroDomicilio": "111"
-        },
-        "telefonoDomicilio": "22334455",
-        "celular": "77889900",
-        "correoElectronico": "mireya@example.com"
-    },
-    "actividadDocenteAdministrativa": [
-        {
-            "data": {
-                "dependenciaDecanaturaArea": "FACULTAD DE ECONOMÍA",
-                "carreraInstituto": "ECONOMÍA",
-                "materiaCargo": "MACROECONOMÍA",
-                "categoriaDocenteAdministrativo": "PROFESOR ASOCIADO",
-                "cargaHoraria": "16",
-                "dias": "LUNES Y MIÉRCOLES",
-                "horasHorarios": "08:00-12:00",
-                "totalGanadoBs": "4200"
+[
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "8765432",
+                "expedido": "LP"
             },
-            "bonoDeAntiguedad": "110",
-            "totalGanadoTotalBs": "1300"
+            "nombres": "Mireya",
+            "paterno": "Perez",
+            "materno": "Quispe",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1988-05-15",
+            "direccion": {
+                "zona": "Sopocachi",
+                "calle": "Calle Linares",
+                "numeroDomicilio": "456"
+            },
+            "telefonoDomicilio": "2123456",
+            "celular": "77788899",
+            "correoElectronico": "mireya.perez@example.com"
+        },
+        "actividadDocenteAdministrativa": [
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Ingeniería",
+                    "carreraInstituto": "Ingeniería de Sistemas",
+                    "materiaCargo": "Desarrollo de Software",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "20 horas",
+                    "dias": "Lunes, Miércoles, Viernes",
+                    "horasHorarios": "10:00-12:00",
+                    "totalGanadoBs": "5500"
+                },
+                "bonoDeAntiguedad": "500",
+                "totalGanadoTotalBs": "6000"
+            },
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Ingeniería",
+                    "carreraInstituto": "Ingeniería de Sistemas",
+                    "materiaCargo": "Bases de Datos",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "10 horas",
+                    "dias": "Martes, Jueves",
+                    "horasHorarios": "14:00-16:00",
+                    "totalGanadoBs": "2800"
+                },
+                "bonoDeAntiguedad": "250",
+                "totalGanadoTotalBs": "3050"
+            },
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Departamento de Investigación",
+                    "carreraInstituto": "Investigación",
+                    "materiaCargo": "Investigador",
+                    "categoriaDocenteAdministrativo": "Docente-Investigador",
+                    "cargaHoraria": "5 horas",
+                    "dias": "Viernes",
+                    "horasHorarios": "16:00-18:00",
+                    "totalGanadoBs": "1500"
+                },
+                "bonoDeAntiguedad": "100",
+                "totalGanadoTotalBs": "1600"
+            }
+        ],
+        "actividadExtraUniversitaria": [],
+        "actividadAdministrativa": [],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "mireya.perez@example.com",
+            "fecha": "2025-08-19T10:00:00.000Z"
         }
-    ],
-    "actividadExtraUniversitaria": [],
-    "actividadAdministrativa": [
-        {
-            "nombreInstitucion": "FACULTAD DE ECONOMÍA",
-            "nivelCargoOcupacional": "JEFA DE ÁREA",
-            "actividadPublicaPrivada": "PÚBLICA",
-            "modalidadContrato": "NOMBRAMIENTO",
-            "diasHorarioFunciones": "LUNES A VIERNES",
-            "cargaHoraria": "36",
-            "totalGanado": "5300"
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "9876543",
+                "expedido": "CB"
+            },
+            "nombres": "Barbara",
+            "paterno": "Lopez",
+            "materno": "Mamani",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1992-11-20",
+            "direccion": {
+                "zona": "Centro",
+                "urbanizacion": null,
+                "calle": "Calle Potosí",
+                "numeroDomicilio": "101"
+            },
+            "telefonoDomicilio": null,
+            "celular": "65432109",
+            "correoElectronico": "barbara.lopez@example.com"
+        },
+        "actividadDocenteAdministrativa": [],
+        "actividadExtraUniversitaria": [
+            {
+                "nombreInstitucion": "Empresa de Consultoría Tech",
+                "nivelCargoOcupacional": "Gerente de Proyectos",
+                "actividadPublicaPrivada": "Privada",
+                "diasLaborales": "Lunes a Viernes",
+                "tiempoCompletoCargaHoraria": "8 horas diarias",
+                "totalGanado": "8500"
+            },
+            {
+                "nombreInstitucion": "Freelance",
+                "nivelCargoOcupacional": "Consultora TI",
+                "actividadPublicaPrivada": "Privada",
+                "diasLaborales": "Sábados",
+                "tiempoCompletoCargaHoraria": "4 horas semanales",
+                "totalGanado": "1500"
+            },
+            {
+                "nombreInstitucion": "Empresa Innova Ltda.",
+                "nivelCargoOcupacional": "Desarrolladora Senior",
+                "actividadPublicaPrivada": "Privada",
+                "diasLaborales": "Lunes a Miércoles",
+                "tiempoCompletoCargaHoraria": "12 horas semanales",
+                "totalGanado": "4000"
+            }
+        ],
+        "actividadAdministrativa": [],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "barbara.lopez@example.com",
+            "fecha": "2025-08-19T10:05:00.000Z"
         }
-    ],
-    "profesionalJubilado": [],
-    "otraInformacion": [],
-    "formulario": {
-        "formulario": "FORM.REQ-DOC.DP/054/2024",
-        "usuario": "isabel10@example.com",
-        "fecha": "2025-08-03T00:00:00.000Z"
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "1234567",
+                "expedido": "SC"
+            },
+            "nombres": "Katerine",
+            "paterno": "Rojas",
+            "materno": "Vargas",
+            "apellidoCasada": "Sánchez",
+            "fechaNacimiento": "1990-03-08",
+            "direccion": {
+                "zona": "Equipetrol",
+                "calle": "Calle 5",
+                "numeroDomicilio": "321"
+            },
+            "telefonoDomicilio": "3456789",
+            "celular": "78901234",
+            "correoElectronico": "katerine.rojas@example.com"
+        },
+        "actividadDocenteAdministrativa": [
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Ciencias Económicas",
+                    "carreraInstituto": "Administración de Empresas",
+                    "materiaCargo": "Gestión Financiera",
+                    "categoriaDocenteAdministrativo": "Docente a Contrato",
+                    "cargaHoraria": "15 horas",
+                    "dias": "Martes, Jueves",
+                    "horasHorarios": "15:00-18:00",
+                    "totalGanadoBs": "4000"
+                },
+                "bonoDeAntiguedad": null,
+                "totalGanadoTotalBs": "4000"
+            },
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Ciencias Económicas",
+                    "carreraInstituto": "Contaduría Pública",
+                    "materiaCargo": "Análisis de Costos",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "12 horas",
+                    "dias": "Miércoles",
+                    "horasHorarios": "19:00-22:00",
+                    "totalGanadoBs": "3500"
+                },
+                "bonoDeAntiguedad": "300",
+                "totalGanadoTotalBs": "3800"
+            }
+        ],
+        "actividadExtraUniversitaria": [
+            {
+                "nombreInstitucion": "Empresa de Consultoría SCZ",
+                "nivelCargoOcupacional": "Asesor Senior",
+                "actividadPublicaPrivada": "Privada",
+                "diasLaborales": "Lunes a Viernes",
+                "tiempoCompletoCargaHoraria": "20 horas semanales",
+                "totalGanado": "6000"
+            }
+        ],
+        "actividadAdministrativa": [],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "katerine.rojas@example.com",
+            "fecha": "2025-08-19T10:10:00.000Z"
+        }
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "2345678",
+                "expedido": "LP"
+            },
+            "nombres": "Mariana",
+            "paterno": "Condori",
+            "materno": "Choque",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1995-09-25",
+            "direccion": {
+                "zona": "Villa Fatima",
+                "urbanizacion": "Los Pinos",
+                "calle": null,
+                "numeroDomicilio": "S/N"
+            },
+            "telefonoDomicilio": null,
+            "celular": "70011223",
+            "correoElectronico": "mariana.condori@example.com"
+        },
+        "actividadDocenteAdministrativa": [],
+        "actividadExtraUniversitaria": [],
+        "actividadAdministrativa": [
+            {
+                "nombreInstitucion": "Gobierno Autónomo Municipal de La Paz",
+                "nivelCargoOcupacional": "Asistente Administrativa",
+                "actividadPublicaPrivada": "Pública",
+                "modalidadContrato": "Contrato por servicios",
+                "diasHorarioFunciones": "Lunes a Viernes 08:30 a 16:30",
+                "cargaHoraria": "40 horas semanales",
+                "totalGanado": "4500"
+            },
+            {
+                "nombreInstitucion": "Ministerio de Culturas",
+                "nivelCargoOcupacional": "Asistente de Proyectos",
+                "actividadPublicaPrivada": "Pública",
+                "modalidadContrato": "Consultoría",
+                "diasHorarioFunciones": "Martes, Jueves",
+                "cargaHoraria": "10 horas semanales",
+                "totalGanado": "2000"
+            },
+            {
+                "nombreInstitucion": "ONG Solidaridad",
+                "nivelCargoOcupacional": "Administradora",
+                "actividadPublicaPrivada": "Privada",
+                "modalidadContrato": "Por proyecto",
+                "diasHorarioFunciones": "Sábados",
+                "cargaHoraria": "5 horas semanales",
+                "totalGanado": "1000"
+            }
+        ],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "mariana.condori@example.com",
+            "fecha": "2025-08-19T10:15:00.000Z"
+        }
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "3456789",
+                "expedido": "OR"
+            },
+            "nombres": "Guadalupe",
+            "paterno": "Ramos",
+            "materno": "Quispe",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1985-07-12",
+            "direccion": {
+                "zona": "Central",
+                "calle": "Calle Bolívar",
+                "numeroDomicilio": "99"
+            },
+            "telefonoDomicilio": "5678901",
+            "celular": "71122334",
+            "correoElectronico": "guadalupe.ramos@example.com"
+        },
+        "actividadDocenteAdministrativa": [
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Derecho",
+                    "carreraInstituto": "Derecho",
+                    "materiaCargo": "Derecho Constitucional",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "10 horas",
+                    "dias": "Martes, Jueves",
+                    "horasHorarios": "19:00-21:00",
+                    "totalGanadoBs": "3000"
+                },
+                "bonoDeAntiguedad": "200",
+                "totalGanadoTotalBs": "3200"
+            },
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Derecho",
+                    "carreraInstituto": "Derecho",
+                    "materiaCargo": "Derecho Penal",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "10 horas",
+                    "dias": "Lunes, Miércoles",
+                    "horasHorarios": "19:00-21:00",
+                    "totalGanadoBs": "3000"
+                },
+                "bonoDeAntiguedad": "200",
+                "totalGanadoTotalBs": "3200"
+            },
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Departamento de Posgrado",
+                    "carreraInstituto": "Derecho",
+                    "materiaCargo": "Docente-Investigador",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "5 horas",
+                    "dias": "Viernes",
+                    "horasHorarios": "18:00-20:00",
+                    "totalGanadoBs": "2000"
+                },
+                "bonoDeAntiguedad": "150",
+                "totalGanadoTotalBs": "2150"
+            }
+        ],
+        "actividadExtraUniversitaria": [],
+        "actividadAdministrativa": [],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "guadalupe.ramos@example.com",
+            "fecha": "2025-08-19T10:20:00.000Z"
+        }
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "4567890",
+                "expedido": "LP"
+            },
+            "nombres": "Lizeth",
+            "paterno": "Mamani",
+            "materno": "Huanca",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1993-01-30",
+            "direccion": {
+                "zona": "Achumani",
+                "avenida": "Av. Costanera",
+                "numeroDomicilio": "12"
+            },
+            "telefonoDomicilio": "2987654",
+            "celular": "75566778",
+            "correoElectronico": "lizeth.mamani@example.com"
+        },
+        "actividadDocenteAdministrativa": [
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Arquitectura",
+                    "carreraInstituto": "Arquitectura",
+                    "materiaCargo": "Diseño Urbano",
+                    "categoriaDocenteAdministrativo": "Docente a Contrato",
+                    "cargaHoraria": "18 horas",
+                    "dias": "Lunes, Miércoles, Viernes",
+                    "horasHorarios": "08:00-10:00",
+                    "totalGanadoBs": "4800"
+                },
+                "bonoDeAntiguedad": null,
+                "totalGanadoTotalBs": "4800"
+            }
+        ],
+        "actividadExtraUniversitaria": [],
+        "actividadAdministrativa": [
+            {
+                "nombreInstitucion": "Estudio de Arquitectura",
+                "nivelCargoOcupacional": "Arquitecta",
+                "actividadPublicaPrivada": "Privada",
+                "modalidadContrato": "Por obra",
+                "diasHorarioFunciones": "Lunes a Viernes",
+                "cargaHoraria": "25 horas semanales",
+                "totalGanado": "6500"
+            },
+            {
+                "nombreInstitucion": "Ministerio de Obras Públicas",
+                "nivelCargoOcupacional": "Técnico",
+                "actividadPublicaPrivada": "Pública",
+                "modalidadContrato": "Contrato",
+                "diasHorarioFunciones": "Lunes a Viernes",
+                "cargaHoraria": "40 horas semanales",
+                "totalGanado": "5000"
+            }
+        ],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "lizeth.mamani@example.com",
+            "fecha": "2025-08-19T10:25:00.000Z"
+        }
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "5678901",
+                "expedido": "LP"
+            },
+            "nombres": "Shirley",
+            "paterno": "Flores",
+            "materno": "Rodriguez",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1987-04-22",
+            "direccion": {
+                "zona": "Miraflores",
+                "urbanizacion": "San Jorge",
+                "calle": "Calle 14",
+                "numeroDomicilio": "777"
+            },
+            "telefonoDomicilio": "2334455",
+            "celular": "79900112",
+            "correoElectronico": "shirley.flores@example.com"
+        },
+        "actividadDocenteAdministrativa": [],
+        "actividadExtraUniversitaria": [],
+        "actividadAdministrativa": [],
+        "profesionalJubilado": [
+            {
+                "nombreInstitucion": "Caja de Salud",
+                "nivelCargo": "Enfermera",
+                "fechaDeJubilacion": "2020-03-15T00:00:00.000Z",
+                "montoTitular": "4200"
+            },
+            {
+                "nombreInstitucion": "Ministerio de Salud",
+                "nivelCargo": "Jefe de Departamento",
+                "fechaDeJubilacion": "2022-01-20T00:00:00.000Z",
+                "montoTitular": "6500"
+            },
+            {
+                "nombreInstitucion": "Hospital de Clínicas",
+                "nivelCargo": "Administradora",
+                "fechaDeJubilacion": "2019-09-10T00:00:00.000Z",
+                "montoTitular": "3800"
+            }
+        ],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "shirley.flores@example.com",
+            "fecha": "2025-08-19T10:30:00.000Z"
+        }
+    },
+    {
+        "datosPersonales": {
+            "documentoIdentidad": {
+                "tipo": "CI",
+                "numero": "6789012",
+                "expedido": "LP"
+            },
+            "nombres": "Belen",
+            "paterno": "Paredes",
+            "materno": "Cabrera",
+            "apellidoCasada": null,
+            "fechaNacimiento": "1991-08-01",
+            "direccion": {
+                "zona": "Obrajes",
+                "avenida": "Av. Hernando Siles",
+                "numeroDomicilio": "987"
+            },
+            "telefonoDomicilio": null,
+            "celular": "61122334",
+            "correoElectronico": "belen.paredes@example.com"
+        },
+        "actividadDocenteAdministrativa": [
+            {
+                "data": {
+                    "dependenciaDecanaturaArea": "Facultad de Medicina",
+                    "carreraInstituto": "Medicina",
+                    "materiaCargo": "Anatomía",
+                    "categoriaDocenteAdministrativo": "Docente Titular",
+                    "cargaHoraria": "25 horas",
+                    "dias": "Lunes a Viernes",
+                    "horasHorarios": "08:00-13:00",
+                    "totalGanadoBs": "7000"
+                },
+                "bonoDeAntiguedad": "1200",
+                "totalGanadoTotalBs": "8200"
+            }
+        ],
+        "actividadExtraUniversitaria": [
+            {
+                "nombreInstitucion": "Hospital Obrero",
+                "nivelCargoOcupacional": "Médico General",
+                "actividadPublicaPrivada": "Pública",
+                "diasLaborales": "Lunes a Sábado",
+                "tiempoCompletoCargaHoraria": "48 horas semanales",
+                "totalGanado": "9000"
+            },
+            {
+                "nombreInstitucion": "Clínica Privada",
+                "nivelCargoOcupacional": "Médico Cirujano",
+                "actividadPublicaPrivada": "Privada",
+                "diasLaborales": "Viernes, Sábado",
+                "tiempoCompletoCargaHoraria": "16 horas semanales",
+                "totalGanado": "4000"
+            },
+            {
+                "nombreInstitucion": "Centro de Salud",
+                "nivelCargoOcupacional": "Médico General",
+                "actividadPublicaPrivada": "Pública",
+                "diasLaborales": "Lunes, Miércoles",
+                "tiempoCompletoCargaHoraria": "10 horas semanales",
+                "totalGanado": "2500"
+            }
+        ],
+        "actividadAdministrativa": [],
+        "profesionalJubilado": [],
+        "otraInformacion": [],
+        "CompatibilidadSumatoria": [
+            {
+                "CompatibilidadHorario": "Compatible",
+                "CompatibilidadCargaHorario": "73",
+                "CompatibilidadSalarial": "Compatible",
+                "sumatoriaTotal": "17200"
+            }
+        ],
+        "formulario": {
+            "formulario": "Formulario 1",
+            "usuario": "belen.paredes@example.com",
+            "fecha": "2025-08-19T10:35:00.000Z"
+        }
     }
-}
+]

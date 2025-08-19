@@ -4,7 +4,6 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DeclaracionJuradaModule } from './declaracion-jurada/declaracion-jurada.module';
 import { MongooseModule } from '@nestjs/mongoose';
-import { BasicReportsModule } from './basic-reports/basic-reports.module';
 import { PrinterModule } from './printer/printer.module';
 import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -38,9 +37,6 @@ import * as mongoose from 'mongoose';
     }),
 
     DeclaracionJuradaModule,
-
-    BasicReportsModule,
-
     PrinterModule,
   ],
   controllers: [AppController],
