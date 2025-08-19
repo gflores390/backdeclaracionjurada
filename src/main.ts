@@ -5,8 +5,17 @@ import { Logger, ValidationPipe } from '@nestjs/common'
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const logger = new Logger('Bootstrap');
-  app.setGlobalPrefix('api/v1');
+  const allowedOrigins = process.env.HOST_API
+    ? process.env.HOST_API.split(',')
+    : [];
+  app.enableCors({
+    // origin: process.env.HOST_API,
+    origin: allowedOrigins,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: 'Content-Type, Accept, Authorization'
+  });
 
+  app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(new ValidationPipe({
     transform: true,
     whitelist: true,

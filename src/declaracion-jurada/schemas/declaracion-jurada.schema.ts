@@ -96,11 +96,9 @@ class ActividadExtraUniversitaria {
     @Prop()
     actividadPublicaPrivada: string;
     @Prop()
-    modalidadContrato: string;
+    diasLaborales: string;
     @Prop()
-    diasHorarioFunciones: string;
-    @Prop()
-    cargaHoraria: string;
+    tiempoCompletoCargaHoraria: string;
     @Prop()
     totalGanado: string;
 }
@@ -151,6 +149,22 @@ class OtraInformacionAdecuacion {
 }
 const OtraInformacionAdecuacionSchema = SchemaFactory.createForClass(OtraInformacionAdecuacion);
 
+
+
+@Schema({ _id: false })
+class CompatibilidadSumatoria {
+    @Prop()
+    CompatibilidadHorario: string;
+    @Prop()
+    CompatibilidadCargaHorario: string;
+    @Prop()
+    CompatibilidadSalarial: string;
+    @Prop()
+    sumatoriaTotal: string;
+}
+const CompatibilidadSumatoriaSchema = SchemaFactory.createForClass(CompatibilidadSumatoria);
+
+
 @Schema({ _id: false })
 class Formulario {
     @Prop()
@@ -176,6 +190,8 @@ export class DeclaracionJurada extends Document {
     profesionalJubilado: ProfesionalJubilado[];
     @Prop({ type: [OtraInformacionAdecuacionSchema], _id: false })
     otraInformacion: OtraInformacionAdecuacion[];
+    @Prop({ type: [CompatibilidadSumatoriaSchema], _id: false })
+    compatibilidadSumatoria: CompatibilidadSumatoria[];
     @Prop({ type: FormularioSchema, _id: false })
     formulario: Formulario;
 }
