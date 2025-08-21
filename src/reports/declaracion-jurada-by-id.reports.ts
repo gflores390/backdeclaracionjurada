@@ -250,18 +250,18 @@ export const getDeclaracionJuradaByIDReport =
                             ],
                             [
                                 datosPersonalesBlock('TIPO DE DOCUMENTO:', `${datosPersonales.documentoIdentidad.tipo}`),
-                                datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero} ${datosPersonales.documentoIdentidad.expedido} `, 80),
+                                datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero} ${datosPersonales?.documentoIdentidad.expedido ? datosPersonales?.documentoIdentidad.expedido : ''} `, 80),
                             ],
                             [
-                                datosPersonalesBlock('ZONA:', `${datosPersonales.direccion.zona}`),
-                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion.urbanizacion}`, 80),
+                                datosPersonalesBlock('ZONA:', `${datosPersonales.direccion.zona ? datosPersonales.direccion.zona : ''}`),
+                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion.urbanizacion ? datosPersonales.direccion.urbanizacion : ''}`, 80),
                             ],
                             [
-                                datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion.avenida}`),
-                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion.calle}`, 80),
+                                datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion.avenida ? datosPersonales.direccion.avenida : ''}`),
+                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion.calle ? datosPersonales.direccion.calle : ''}`, 80),
                             ],
                             [
-                                datosPersonalesBlock('NUMERO TELEFONICO DOMICILIO:', `${datosPersonales.telefonoDomicilio}`),
+                                datosPersonalesBlock('NUMERO TELEFONICO DOMICILIO:', `${datosPersonales.telefonoDomicilio ? datosPersonales.telefonoDomicilio : ''}`),
                                 datosPersonalesBlock('NÚMERO CELULAR:', `${datosPersonales.celular}`, 80),
                             ],
                             [
@@ -321,7 +321,7 @@ export const getDeclaracionJuradaByIDReport =
                                     bold: true,
                                     alignment: 'center'
                                 }, {}, {}, {
-                                    text: `${actividadDocenteAdministrativa.reduce((acc, actividad) => acc + parseFloat(actividad.totalGanadoTotalBs), 0).toFixed(2)}`,
+                                    text: `${actividadDocenteAdministrativa.reduce<number>((acc, actividad) => acc + (actividad.totalGanadoTotalBs || 0), 0).toFixed(2)}`,
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -369,7 +369,7 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, '', ``, ``, ``, {
-                                    text: `${actividadExtraUniversitaria.reduce((acc, actividad) => acc + parseFloat(actividad.totalGanado), 0).toFixed(2)}`,
+                                    text: `${actividadExtraUniversitaria.reduce((acc, actividad) => acc + (actividad.totalGanado || 0), 0).toFixed(2)}`,
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -419,7 +419,7 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, '', '', ``, ``, ``, {
-                                    text: `${actividadAdministrativa.reduce((acc, actividad) => acc + parseFloat(actividad.totalGanado), 0).toFixed(2)}`,
+                                    text: `${actividadAdministrativa.reduce((acc, actividad) => acc + (actividad.totalGanado || 0), 0).toFixed(2)}`,
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -464,7 +464,7 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, ``, ``, {
-                                    text: `${profesionalJubilado.reduce((acc, actividad) => acc + parseFloat(actividad.montoTitular), 0).toFixed(2)}`,
+                                    text: `${profesionalJubilado.reduce((acc, actividad) => acc + (actividad.montoTitular || 0), 0).toFixed(2)}`,
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -508,7 +508,7 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, ``, ``, {
-                                    text: `${otraInformacion.reduce((acc, actividad) => acc + parseFloat(actividad.montoDescuento || '0'), 0).toFixed(2)}`,
+                                    text: `${otraInformacion.reduce((acc, actividad) => acc + (actividad.montoDescuento || 0), 0).toFixed(2)}`,
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -607,7 +607,7 @@ export const getDeclaracionJuradaByIDReport =
                             ],
                             [
                                 {
-                                    text: 'Nombre(s) y Apellidos:',
+                                    text: `Nombre(s) y Apellidos:           ${datosPersonales.nombres} ${datosPersonales.paterno ? datosPersonales.paterno : ''} ${datosPersonales.materno ? datosPersonales.materno : ''}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`,
                                     bold: true,
                                     style: 'titleDos'
                                 },
@@ -615,7 +615,7 @@ export const getDeclaracionJuradaByIDReport =
                             ],
                             [
                                 {
-                                    text: 'No. de Cédula de Identidad:',
+                                    text: `No. de Cédula de Identidad:      ${datosPersonales.documentoIdentidad.numero}  ${datosPersonales.documentoIdentidad.expedido ? datosPersonales.documentoIdentidad.numero : ''} `,
                                     bold: true,
                                     style: 'titleDos'
                                 },

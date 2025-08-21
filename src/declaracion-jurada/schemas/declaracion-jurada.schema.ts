@@ -8,7 +8,7 @@ class DocumentoIdentidad {
     @Prop({ required: true })
     numero: string;
     @Prop()
-    expedido: string;
+    expedido?: string;
 };
 
 const DocumentoIdentidadSchema = SchemaFactory.createForClass(DocumentoIdentidad);
@@ -16,151 +16,150 @@ const DocumentoIdentidadSchema = SchemaFactory.createForClass(DocumentoIdentidad
 @Schema({ _id: false })
 class Direccion {
     @Prop()
-    zona: string;
+    zona?: string;
     @Prop()
-    urbanizacion: string;
+    urbanizacion?: string;
     @Prop()
-    avenida: string;
+    avenida?: string;
     @Prop()
-    calle: string;
+    calle?: string;
     @Prop()
-    numeroDomicilio: string;
+    numeroDomicilio?: string;
 };
 
 const DireccionSchema = SchemaFactory.createForClass(Direccion);
 
 @Schema({ _id: false })
 class DatosPersonales {
-    @Prop(type => DocumentoIdentidad)
+    @Prop(type => DocumentoIdentidadSchema)
     documentoIdentidad: DocumentoIdentidad;
     @Prop({ required: true })
     nombres: string;
     @Prop()
-    paterno: string;
+    paterno?: string;
     @Prop()
-    materno: string;
+    materno?: string;
     @Prop()
-    apellidoCasada: string;
-    @Prop()
+    apellidoCasada?: string;
+    @Prop({ required: true })
     fechaNacimiento: Date;
-    @Prop(type => Direccion)
+    @Prop(type => DireccionSchema)
     direccion: Direccion;
     @Prop()
-    telefonoDomicilio: string;
-    @Prop()
+    telefonoDomicilio?: string;
+    @Prop({ required: true })
     celular: string;
-    @Prop({ unique: true })
+    @Prop({ unique: true, required: true })
     correoElectronico: string;
 };
+
 
 const DatosPersonalesSchema = SchemaFactory.createForClass(DatosPersonales);
 
 @Schema({ _id: false })
 class Data {
     @Prop()
-    dependenciaDecanaturaArea: string;
+    dependenciaDecanaturaArea?: string;
     @Prop()
-    carreraInstituto: string;
+    carreraInstituto?: string;
     @Prop()
-    materiaCargo: string;
+    materiaCargo?: string;
     @Prop()
-    categoriaDocenteAdministrativo: string;
+    categoriaDocenteAdministrativo?: string;
     @Prop()
-    cargaHoraria: string;
+    cargaHoraria?: string;
     @Prop()
-    dias: string;
+    dias?: string;
     @Prop()
-    horasHorarios: string;
-    @Prop()
-    totalGanadoBs: string;
+    horasHorarios?: string;
+    @Prop({ type: Number, default: 0 })
+    totalGanadoBs?: number;
 }
 const DataSchema = SchemaFactory.createForClass(Data);
 
 @Schema({ _id: false })
 class ActividadDocenteAdministrativa {
-    @Prop(type => Data)
+    @Prop(type => DataSchema)
     data: Data;
-    @Prop()
-    bonoDeAntiguedad: string;
-    @Prop()
-    totalGanadoTotalBs: string;
+    @Prop({ type: Number, default: 0 })
+    bonoDeAntiguedad?: number;
+    @Prop({ type: Number, default: 0 })
+    totalGanadoTotalBs?: number;
 }
 const ActividadDocenteAdministrativaSchema = SchemaFactory.createForClass(ActividadDocenteAdministrativa);
 
 @Schema({ _id: false })
 class ActividadExtraUniversitaria {
     @Prop()
-    nombreInstitucion: string;
+    nombreInstitucion?: string;
     @Prop()
-    nivelCargoOcupacional: string;
+    nivelCargoOcupacional?: string;
     @Prop()
-    actividadPublicaPrivada: string;
+    actividadPublicaPrivada?: string;
     @Prop()
-    diasLaborales: string;
+    diasLaborales?: string;
     @Prop()
-    tiempoCompletoCargaHoraria: string;
-    @Prop()
-    totalGanado: string;
+    tiempoCompletoCargaHoraria?: string;
+    @Prop({ type: Number, default: 0 })
+    totalGanado?: number;
 }
 const ActividadExtraUniversitariaSchema = SchemaFactory.createForClass(ActividadExtraUniversitaria);
 
 @Schema({ _id: false })
 class ActividadAdministrativa {
     @Prop()
-    nombreInstitucion: string;
+    nombreInstitucion?: string;
     @Prop()
-    nivelCargoOcupacional: string;
+    nivelCargoOcupacional?: string;
     @Prop()
-    actividadPublicaPrivada: string;
+    actividadPublicaPrivada?: string;
     @Prop()
-    modalidadContrato: string;
+    modalidadContrato?: string;
     @Prop()
-    diasHorarioFunciones: string;
+    diasHorarioFunciones?: string;
     @Prop()
-    cargaHoraria: string;
-    @Prop()
-    totalGanado: string;
+    cargaHoraria?: string;
+    @Prop({ type: Number, default: 0 })
+    totalGanado?: number;
 }
 const ActividadAdministrativaSchema = SchemaFactory.createForClass(ActividadAdministrativa);
 
 @Schema({ _id: false })
 class ProfesionalJubilado {
     @Prop()
-    nombreInstitucion: string;
+    nombreInstitucion?: string;
     @Prop()
-    nivelCargo: string;
+    nivelCargo?: string;
     @Prop()
-    fechaDeJubilacion: Date;
-    @Prop()
-    montoTitular: string;
+    fechaDeJubilacion?: Date;
+    @Prop({ type: Number, default: 0 })
+    montoTitular?: number;
 }
 const ProfesionalJubiladoSchema = SchemaFactory.createForClass(ProfesionalJubilado);
 
 @Schema({ _id: false })
 class OtraInformacionAdecuacion {
     @Prop()
-    descripcionAdecuacionSalarial: string;
+    descripcionAdecuacionSalarial?: string;
     @Prop()
-    institucion: string;
+    institucion?: string;
     @Prop()
-    documentoRespaldo: string;
-    @Prop()
-    montoDescuento: string;
+    documentoRespaldo?: string;
+    @Prop({ type: Number, default: 0 })
+    montoDescuento?: number;
 }
 const OtraInformacionAdecuacionSchema = SchemaFactory.createForClass(OtraInformacionAdecuacion);
-
-
 
 @Schema({ _id: false })
 class CompatibilidadSumatoria {
     @Prop()
-    CompatibilidadHorario: string;
+    CompatibilidadHorario?: string;
     @Prop()
-    CompatibilidadCargaHorario: string;
+    CompatibilidadCargaHorario?: string;
     @Prop()
-    CompatibilidadSalarial: string;
-    @Prop()
-    sumatoriaTotal: string;
+    CompatibilidadSalarial?: string;
+    @Prop({ type: Number, default: 0 })
+    sumatoriaTotal?: number;
 }
 const CompatibilidadSumatoriaSchema = SchemaFactory.createForClass(CompatibilidadSumatoria);
 

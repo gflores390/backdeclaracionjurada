@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsArray, IsDateString, IsEmail, IsNotEmpty, IsNumberString, IsOptional, IsString, ValidateNested } from "class-validator";
+import { IsArray, IsDateString, IsEmail, IsNotEmpty, IsNumber, IsNumberString, IsOptional, IsString, Length, ValidateNested } from "class-validator";
 
 
 class DocumentoIdentidadDto {
@@ -11,16 +11,16 @@ class DocumentoIdentidadDto {
     @IsNotEmpty({ message: 'El número de documento es obligatorio.' })
     numero: string;
 
+    @IsOptional()
     @IsString({ message: 'El campo expedido debe ser texto.' })
-    @IsNotEmpty({ message: 'El campo expedido es obligatorio.' })
-    expedido: string;
+    expedido?: string;
 }
 
 class DireccionDto {
 
     @IsOptional()
     @IsString({ message: 'La zona debe ser texto.' })
-    zona: string;
+    zona?: string;
 
     @IsOptional()
     @IsString({ message: 'La urbanización debe ser texto.' })
@@ -32,7 +32,7 @@ class DireccionDto {
 
     @IsOptional()
     @IsString({ message: 'La calle es obligatoria.' })
-    calle: string;
+    calle?: string;
 
     @IsOptional()
     @IsString({ message: 'El número de domicilio debe ser texto.' })
@@ -48,17 +48,17 @@ class DatosPersonalesDto {
     @IsNotEmpty({ message: 'El nombre es obligatorio.' })
     nombres: string;
 
-    @IsString({ message: 'El apellido paterno debe ser texto.' })
-    @IsNotEmpty({ message: 'El apellido paterno es obligatorio.' })
-    paterno: string;
-
-    @IsString({ message: 'El apellido materno debe ser texto.' })
-    @IsNotEmpty({ message: 'El apellido materno es obligatorio.' })
-    materno: string;
-
-    @IsString({ message: 'El apellido de casada debe ser texto.' })
     @IsOptional()
-    apellidoCasada: string;
+    @IsString({ message: 'El apellido paterno es obligatorio.' })
+    paterno?: string;
+
+    @IsOptional()
+    @IsString({ message: 'El apellido materno debe ser texto.' })
+    materno?: string;
+
+    @IsOptional()
+    @IsString({ message: 'El apellido de casada debe ser texto.' })
+    apellidoCasada?: string;
 
     @IsDateString({}, { message: 'La fecha de nacimiento debe ser una cadena de fecha válida (ej. YYYY-MM-DD).' })
     @IsNotEmpty({ message: 'La fecha de nacimiento es obligatoria.' })
@@ -68,12 +68,13 @@ class DatosPersonalesDto {
     @Type(() => DireccionDto)
     direccion: DireccionDto;
 
+    @IsOptional()
     @IsString({ message: 'El teléfono de domicilio debe ser texto.' })
-    @IsOptional()
-    telefonoDomicilio: string;
+    telefonoDomicilio?: string;
 
-    @IsString({ message: 'El número de celular debe ser texto.' })
-    @IsOptional()
+
+    @IsNotEmpty({ message: 'El número de celular es obligatorio.' })
+    @Length(8, 8, { message: 'El número de celular debe tener exactamente 8 dígitos.' })
     celular: string;
 
     @IsEmail({}, { message: 'El correo electrónico debe ser un email válido.' })
@@ -82,37 +83,38 @@ class DatosPersonalesDto {
 }
 
 class ActividadDocenteAdministrativaDataDto {
+
+    @IsOptional()
     @IsString({ message: 'La dependencia/decanatura/área debe ser texto.' })
-    @IsNotEmpty({ message: 'La dependencia/decanatura/área es obligatoria.' })
-    dependenciaDecanaturaArea: string;
+    dependenciaDecanaturaArea?: string;
 
+    @IsOptional()
     @IsString({ message: 'La carrera/instituto debe ser texto.' })
-    @IsNotEmpty({ message: 'La carrera/instituto es obligatorio.' })
-    carreraInstituto: string;
+    carreraInstituto?: string;
 
+    @IsOptional()
     @IsString({ message: 'La materia/cargo debe ser texto.' })
-    @IsNotEmpty({ message: 'La materia/cargo es obligatoria.' })
-    materiaCargo: string;
+    materiaCargo?: string;
 
+    @IsOptional()
     @IsString({ message: 'La categoría docente/administrativo debe ser texto.' })
-    @IsNotEmpty({ message: 'La categoría docente/administrativo es obligatoria.' })
-    categoriaDocenteAdministrativo: string;
+    categoriaDocenteAdministrativo?: string;
 
+    @IsOptional()
     @IsString({ message: 'La carga horaria debe ser texto.' })
-    @IsNotEmpty({ message: 'La carga horaria es obligatoria.' })
-    cargaHoraria: string;
+    cargaHoraria?: string;
 
+    @IsOptional()
     @IsString({ message: 'Los días de actividad deben ser texto.' })
-    @IsNotEmpty({ message: 'Los días de actividad son obligatorios.' })
-    dias: string;
+    dias?: string;
 
+    @IsOptional()
     @IsString({ message: 'Las horas/horarios deben ser texto.' })
-    @IsNotEmpty({ message: 'Las horas/horarios son obligatorias.' })
-    horasHorarios: string;
+    horasHorarios?: string;
 
-    @IsNumberString({}, { message: 'El total ganado (Bs) debe ser un número en formato texto.' })
-    @IsNotEmpty({ message: 'El total ganado (Bs) es obligatorio.' })
-    totalGanadoBs: string;
+    @IsOptional()
+    @IsNumber({}, { message: 'El total ganado (Bs) debe ser un número.' })
+    totalGanadoBs?: number;
 }
 
 class ActividadDocenteAdministrativaItemDto {
@@ -124,116 +126,119 @@ class ActividadDocenteAdministrativaItemDto {
     @IsNumberString({}, { message: 'Debe ser un número en formato texto.' })
     bonoDeAntiguedad?: string;
 
-    @IsNumberString({}, { message: 'El total ganado total (Bs) debe ser un número en formato texto.' })
-    @IsNotEmpty({ message: 'El total ganado total es obligatorio.' })
-    totalGanadoTotalBs: string;
+    @IsOptional()
+    @IsNumber({}, { message: 'El total ganado total (Bs) debe ser un número.' })
+    totalGanadoTotalBs?: number;
 }
 
 class ActividadExtraUniversitariaItemDto {
-    @IsString({ message: 'El nombre de la institución debe ser texto.' })
-    @IsNotEmpty({ message: 'El nombre de la institución es obligatorio.' })
-    nombreInstitucion: string;
 
     @IsOptional()
-    nivelCargoOcupacional: string;
+    @IsString({ message: 'El nombre de la institución debe ser texto.' })
+    nombreInstitucion?: string;
 
+    @IsOptional()
+    @IsString({ message: 'El nivel/cargo ocupacional debe ser texto.' })
+    nivelCargoOcupacional?: string;
+
+    @IsOptional()
     @IsString({ message: 'La actividad pública/privada debe ser texto.' })
-    @IsNotEmpty({ message: 'La actividad pública/privada es obligatoria.' })
-    actividadPublicaPrivada: string;
+    actividadPublicaPrivada?: string;
 
+    @IsOptional()
     @IsString({ message: 'Los días laborales deben ser texto.' })
-    @IsNotEmpty({ message: 'Los días laborales son obligatorios.' })
-    diasLaborales: string;
+    diasLaborales?: string;
 
+    @IsOptional()
     @IsString({ message: 'La carga horaria debe ser texto.' })
-    @IsNotEmpty({ message: 'La carga horaria es obligatoria.' })
-    tiempoCompletoCargaHoraria: string;
+    tiempoCompletoCargaHoraria?: string;
 
-    @IsNumberString({}, { message: 'El total ganado debe ser un número en formato texto.' })
-    @IsNotEmpty({ message: 'El total ganado es obligatorio.' })
-    totalGanado: string;
+    @IsOptional()
+    @IsNumber({}, { message: 'El total ganado debe ser un número en formato texto.' })
+    totalGanado?: number;
 }
 
 class ActividadAdministrativaItemDto {
+    @IsOptional()
     @IsString({ message: 'El nombre de la institución debe ser texto.' })
-    @IsNotEmpty({ message: 'El nombre de la institución es obligatorio.' })
-    nombreInstitucion: string;
+    nombreInstitucion?: string;
 
     @IsOptional()
-    nivelCargoOcupacional: string;
+    @IsString({ message: 'El nivel/cargo ocupacional debe ser texto.' })
+    nivelCargoOcupacional?: string;
 
+    @IsOptional()
     @IsString({ message: 'La actividad pública/privada debe ser texto.' })
-    @IsNotEmpty({ message: 'La actividad pública/privada es obligatoria.' })
-    actividadPublicaPrivada: string;
+    actividadPublicaPrivada?: string;
 
+    @IsOptional()
     @IsString({ message: 'La modalidad de contrato debe ser texto.' })
-    @IsNotEmpty({ message: 'La modalidad de contrato es obligatoria.' })
-    modalidadContrato: string;
+    modalidadContrato?: string;
 
+    @IsOptional()
     @IsString({ message: 'Los días y horario de funciones deben ser texto.' })
-    @IsNotEmpty({ message: 'Los días y horario de funciones son obligatorios.' })
-    diasHorarioFunciones: string;
+    diasHorarioFunciones?: string;
 
+    @IsOptional()
     @IsString({ message: 'La carga horaria debe ser texto.' })
-    @IsNotEmpty({ message: 'La carga horaria es obligatoria.' })
-    cargaHoraria: string;
+    cargaHoraria?: string;
 
+    @IsOptional()
     @IsNumberString({}, { message: 'El total ganado debe ser un número en formato texto.' })
-    @IsNotEmpty({ message: 'El total ganado es obligatorio.' })
-    totalGanado: string;
+    totalGanado?: number;
 }
 class ProfesionalJubiladoItemDto {
+    @IsOptional()
     @IsString({ message: 'El nombre de la institución debe ser texto.' })
-    @IsNotEmpty({ message: 'El nombre de la institución es obligatorio.' })
-    nombreInstitucion: string;
+    nombreInstitucion?: string;
 
+    @IsOptional()
     @IsString({ message: 'El nivel/cargo debe ser texto.' })
-    @IsNotEmpty({ message: 'El nivel/cargo es obligatorio.' })
-    nivelCargo: string;
+    nivelCargo?: string;
 
+    @IsOptional()
     @IsDateString({}, { message: 'La fecha de jubilación debe ser una cadena de fecha válida (ej. YYYY-MM-DDTHH:mm:ss.sssZ).' })
-    @IsNotEmpty({ message: 'La fecha de jubilación es obligatoria.' })
-    fechaDeJubilacion: string; // Se espera formato ISO 8601
+    fechaDeJubilacion?: string; // Se espera formato ISO 8601
 
+    @IsOptional()
     @IsNumberString({}, { message: 'El monto titular debe ser un número en formato texto.' })
-    @IsNotEmpty({ message: 'El monto titular es obligatorio.' })
-    montoTitular: string;
+    montoTitular?: string;
 }
 
 class OtraInformacionItemDto {
+    @IsOptional()
     @IsString({ message: 'La descripción de adecuación salarial debe ser texto.' })
-    @IsOptional()
-    descripcionAdecuacionSalarial: string;
+    descripcionAdecuacionSalarial?: string;
 
+    @IsOptional()
     @IsString({ message: 'La institución debe ser texto.' })
-    @IsOptional()
-    institucion: string;
+    institucion?: string;
 
+    @IsOptional()
     @IsString({ message: 'El documento de respaldo debe ser texto.' })
-    @IsOptional()
-    documentoRespaldo: string;
+    documentoRespaldo?: string;
 
-    @IsNumberString({}, { message: 'El monto de descuento debe ser un número en formato texto.' })
     @IsOptional()
-    montoDescuento: string;
+    @IsNumber({}, { message: 'El monto de descuento debe ser un número.' })
+    montoDescuento?: number;
 }
 
 class CompatibilidadSumatoriaItemDto {
+    @IsOptional()
     @IsString({ message: 'La compatibilidad de horario debe ser texto.' })
-    @IsOptional()
-    CompatibilidadHorario: string;
+    CompatibilidadHorario?: string;
 
-    @IsNumberString({}, { message: 'La compatibilidad de carga horaria debe ser un número en formato texto.' })
     @IsOptional()
-    CompatibilidadCargaHorario: string;
+    @IsString({ message: 'La compatibilidad de carga horaria debe ser un número en formato texto.' })
+    CompatibilidadCargaHorario?: string;
 
+    @IsOptional()
     @IsString({ message: 'La institución debe ser texto.' })
-    @IsOptional()
-    CompatibilidadSalarial: string;
+    CompatibilidadSalarial?: string;
 
-    @IsNumberString({}, { message: 'La sumatoria total debe ser un número en formato texto.' })
     @IsOptional()
-    sumatoriaTotal: string;
+    @IsNumber({}, { message: 'La sumatoria total debe ser un número en formato texto.' })
+    sumatoriaTotal?: number;
 }
 
 class FormularioMetaDto {
