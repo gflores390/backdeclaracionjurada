@@ -150,7 +150,6 @@ export const getDeclaracionJuradaByIDReport =
             actividadAdministrativa,
             profesionalJubilado,
             otraInformacion,
-            formulario
         } = values;
         const docDefinition: TDocumentDefinitions = {
             pageSize: 'LEGAL',
@@ -161,7 +160,7 @@ export const getDeclaracionJuradaByIDReport =
                 showDate: false,
             }),
             footer: (currentPage, pageCount, pageSize) => {
-                const username = `${formulario.usuario}`;
+                const username = `${datosPersonales.nombres} ${datosPersonales.paterno ? datosPersonales.paterno : ''} ${datosPersonales.materno ? datosPersonales.materno : ''}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`;
                 return footerSection(currentPage, pageCount, pageSize, username);
             },
             pageMargins: [50, 120, 40, 60],
@@ -585,7 +584,7 @@ export const getDeclaracionJuradaByIDReport =
                 },
                 // FIRMA
                 {
-                    text: `EL ALTO, ${DateFormatter.getDDMMMMYYYY(formulario.fecha)}`,
+                    text: `EL ALTO, ${DateFormatter.getDDMMMMYYYY(new Date())}`,
                     style: 'text',
                     alignment: 'right',
                     margin: [0, 0, 0, 50]

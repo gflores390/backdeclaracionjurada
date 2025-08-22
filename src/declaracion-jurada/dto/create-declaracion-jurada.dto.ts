@@ -272,9 +272,9 @@ export class CreateDeclaracionJuradaDto {
     @Type(() => OtraInformacionItemDto)
     otraInformacion: OtraInformacionItemDto[];
 
-    @IsArray({ message: 'Otra información debe ser un array.' })
-    @ValidateNested({ each: true, message: 'Elementos de otra información inválidos.' })
-    @Type(() => CompatibilidadSumatoriaItemDto)
-    CompatibilidadSumatoria: CompatibilidadSumatoriaItemDto[];
+    // @IsArray({ message: 'Compatibilidad Sumatoria debe ser un array.' })
+    // @ValidateNested({ each: true, message: 'Elementos de otra información inválidos.' })
+    // @Type(() => CompatibilidadSumatoriaItemDto)
+    // CompatibilidadSumatoria: CompatibilidadSumatoriaItemDto[];
 
 }
