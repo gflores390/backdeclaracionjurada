@@ -241,19 +241,6 @@ class CompatibilidadSumatoriaItemDto {
     sumatoriaTotal?: number;
 }
 
-class FormularioMetaDto {
-    @IsString({ message: 'El campo formulario debe ser texto.' })
-    @IsNotEmpty({ message: 'El campo formulario es obligatorio.' })
-    formulario: string;
-
-    @IsEmail({}, { message: 'El usuario debe ser un email válido.' })
-    @IsNotEmpty({ message: 'El usuario es obligatorio.' })
-    usuario: string;
-
-    @IsDateString({}, { message: 'La fecha del formulario debe ser una cadena de fecha válida (ej. YYYY-MM-DDTHH:mm:ss.sssZ).' })
-    @IsNotEmpty({ message: 'La fecha del formulario es obligatoria.' })
-    fecha: string;
-}
 
 export class CreateDeclaracionJuradaDto {
     @ValidateNested({ message: 'Datos personales inválidos.' })
@@ -290,7 +277,4 @@ export class CreateDeclaracionJuradaDto {
     @Type(() => CompatibilidadSumatoriaItemDto)
     CompatibilidadSumatoria: CompatibilidadSumatoriaItemDto[];
 
-    @ValidateNested({ message: 'Datos del formulario inválidos.' })
-    @Type(() => FormularioMetaDto)
-    formulario: FormularioMetaDto;
 }

@@ -164,16 +164,7 @@ class CompatibilidadSumatoria {
 const CompatibilidadSumatoriaSchema = SchemaFactory.createForClass(CompatibilidadSumatoria);
 
 
-@Schema({ _id: false })
-class Formulario {
-    @Prop()
-    formulario: string;
-    @Prop()
-    usuario: string;
-    @Prop()
-    fecha: Date;
-}
-const FormularioSchema = SchemaFactory.createForClass(Formulario);
+
 
 @Schema({ collection: 'declaracion_jurada' })
 export class DeclaracionJurada extends Document {
@@ -191,8 +182,6 @@ export class DeclaracionJurada extends Document {
     otraInformacion: OtraInformacionAdecuacion[];
     @Prop({ type: [CompatibilidadSumatoriaSchema], _id: false })
     compatibilidadSumatoria: CompatibilidadSumatoria[];
-    @Prop({ type: FormularioSchema, _id: false })
-    formulario: Formulario;
 }
 
 export const DeclaracionJuradaSchema = SchemaFactory.createForClass(DeclaracionJurada);
