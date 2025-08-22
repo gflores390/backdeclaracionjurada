@@ -10,7 +10,8 @@ async function bootstrap() {
     : [];
   app.enableCors({
     // origin: process.env.HOST_API,
-    origin: allowedOrigins,
+    // origin: allowedOrigins,
+    origin: "*",
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     allowedHeaders: 'Content-Type, Accept, Authorization'
   });
