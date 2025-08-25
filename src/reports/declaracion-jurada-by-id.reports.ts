@@ -252,12 +252,12 @@ export const getDeclaracionJuradaByIDReport =
                                 datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero} ${datosPersonales?.documentoIdentidad.expedido ? datosPersonales?.documentoIdentidad.expedido : ''} `, 80),
                             ],
                             [
-                                datosPersonalesBlock('ZONA:', `${datosPersonales.direccion.zona ? datosPersonales.direccion.zona : ''}`),
-                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion.urbanizacion ? datosPersonales.direccion.urbanizacion : ''}`, 80),
+                                datosPersonalesBlock('ZONA:', datosPersonales.direccion?.zona ?? ''),
+                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion?.urbanizacion ?? ''}`, 80),
                             ],
                             [
-                                datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion.avenida ? datosPersonales.direccion.avenida : ''}`),
-                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion.calle ? datosPersonales.direccion.calle : ''}`, 80),
+                                datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion?.avenida ?? ''}`),
+                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion?.calle ?? ''}`, 80),
                             ],
                             [
                                 datosPersonalesBlock('NUMERO TELEFONICO DOMICILIO:', `${datosPersonales.telefonoDomicilio ? datosPersonales.telefonoDomicilio : ''}`),

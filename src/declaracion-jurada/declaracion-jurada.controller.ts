@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Res, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Res, HttpStatus, Query } from '@nestjs/common';
 import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import type { Response } from 'express';
+import { PaginationDto } from 'src/common/dtos/pagination.dto';
 
 @Controller('declaracion-jurada')
 export class DeclaracionJuradaController {
@@ -22,9 +23,9 @@ export class DeclaracionJuradaController {
   }
 
   @Get()
-  async findAll(@Res() res) {
+  async findAll(@Query() paginationDto: PaginationDto, @Res() res) {
     try {
-      const declaracion = await this.declaracionJuradaService.findAll();
+      const declaracion = await this.declaracionJuradaService.findAll(paginationDto);
       return res.status(HttpStatus.OK).json(declaracion);
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({

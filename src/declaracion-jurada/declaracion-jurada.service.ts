@@ -6,6 +6,7 @@ import { DeclaracionJurada } from './schemas/declaracion-jurada.schema';
 import { Model } from 'mongoose';
 import { PrinterService } from 'src/printer/printer.service';
 import { getDeclaracionJuradaByIDReport } from 'src/reports';
+import { PaginationDto } from 'src/common/dtos/pagination.dto';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -27,15 +28,20 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
-  async findAll(): Promise<DeclaracionJurada[]> {
-    const declaracion = await this.declaracionModel.find().exec();
-    if (!declaracion) {
+  async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
+    const { limit = 10, offset = 1 } = paginationDTO;
+    const declaracion = await this.declaracionModel.find()
+      .skip((offset - 1) * limit)
+      .limit(limit).exec();
+    const count = await this.declaracionModel.countDocuments().exec();
+    const totalPages = Math.ceil(count / limit);
+    if (declaracion.length === 0) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,
         message: 'No se pudo encontrar la declaración jurada.'
       });
     }
-    return declaracion;
+    return { declaracion, totalPages };
   }
 
   async findAllPersonas(): Promise<DeclaracionJurada[]> {
