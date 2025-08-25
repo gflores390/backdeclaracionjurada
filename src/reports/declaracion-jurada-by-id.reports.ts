@@ -163,6 +163,14 @@ export const getDeclaracionJuradaByIDReport =
                 const username = `${datosPersonales.nombres} ${datosPersonales.paterno ? datosPersonales.paterno : ''} ${datosPersonales.materno ? datosPersonales.materno : ''}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`;
                 return footerSection(currentPage, pageCount, pageSize, username);
             },
+            info: {
+                title: 'Declaración Jurada',
+                author: 'Área de Sistemas',
+                subject: 'Declración jurada de la Universidad Pública del Alto',
+                keywords: 'declaracion, jurada, teamPSG, upea, sistema',
+                creator: 'Área de Sistemas',
+                producer: 'pdfmake',
+            },
             pageMargins: [50, 120, 40, 60],
             content: [
                 {
