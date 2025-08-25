@@ -167,7 +167,7 @@ export const getDeclaracionJuradaByIDReport =
             content: [
                 {
                     text: `DECLARACIÓN JURADA DE DOBLE PERCEPCIÓN, COMPATIBILIDAD DE HORARIOS Y REMUNERACIÓN MÁXIMA PERMITIDA.
-                        MES DECLARADO AGOSTO / 2025`,
+                        MES DECLARADO ${DateFormatter.getDateCabecera(new Date())}`,
                     style: 'header'
                 },
                 {
@@ -176,7 +176,7 @@ export const getDeclaracionJuradaByIDReport =
                 },
                 {
                     text: `De conformidad al Decreto Supremo N° 5301, mediante ley 1613 del 01 de enero de 2025, aprueba el Presupuesto General del Estado, para su
-                    vigilancia durante la Gestión Fiscal del 1 d Enero al 31 de Diciembre de 2025 y que conforme se establece lo siguiente:`,
+                    vigilancia durante la Gestión Fiscal del 1 de Enero al 31 de Diciembre de 2025 y que conforme se establece lo siguiente:`,
                     style: 'text'
                 },
                 {
@@ -379,16 +379,16 @@ export const getDeclaracionJuradaByIDReport =
                     margin: [0, 0, 0, 5]
                 },
                 {
-                    text: `(*) Adjuntar fotooopia de Boleta dePago o Certificación del total ganado en el caso del sector publico.`,
+                    text: `(*) Adjuntar fotocopia de Boleta de Pago o Certificación del total ganado en el caso del sector publico.`,
                     style: 'text'
                 },
                 {
-                    text: `(*) AdjuntarContrato suscrito o Memorándum de designación.Incluye pata Personalde Planta.Eventual o Consultorias, incluyen consultorías en línea y por producto suscritas con otra entidades públicas.`,
+                    text: `(*) Adjuntar Contrato suscrito o Memorándum de designación. Incluye para Personal de Planta. Eventual o Consultorías, incluyen consultorías en línea y por producto suscritas con otra entidades públicas.`,
                     style: 'text'
                 },
                 // ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCION
                 {
-                    text: `V. ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCION PÚBLICAS O DEL SECTOR PRIVADO:`,
+                    text: `V. ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCIONES PÚBLICAS O DEL SECTOR PRIVADO:`,
                     style: 'titleDos'
                 },
                 {
@@ -403,9 +403,9 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `NIVEL O CARGO OCUPACIONAL`, bold: true, style: 'labelT' },
                                 { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
                                 { text: `MODALIDAD DE CONTRATO`, bold: true, style: 'labelT' },
-                                { text: `DIAS Y HORARIO DE FUNCIONES`, bold: true, style: 'labelT' },
+                                { text: `DÍAS Y HORARIO DE FUNCIONES`, bold: true, style: 'labelT' },
                                 { text: `CARGA HORARIA T/C M/T`, bold: true, style: 'labelT' },
-                                { text: `TOTAL GANADO SOLO INST. PÚBLICAS (BS)`, bold: true, style: 'labelT' },
+                                { text: `TOTAL GANADO SOLO INST. PÚBLICAS (Bs)`, bold: true, style: 'labelT' },
                             ],
                             ...actividadAdministrativa.map((actividad) => [
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
@@ -429,11 +429,11 @@ export const getDeclaracionJuradaByIDReport =
                     margin: [0, 0, 0, 5]
                 },
                 {
-                    text: `(*) Adjuntar fotooopia de Boleta dePago o Certificación del total ganado en el caso del sector publico.`,
+                    text: `(*) Adjuntar fotocopia de Boleta de Pago o Certificación del total ganado en el caso del sector público.`,
                     style: 'text'
                 },
                 {
-                    text: `(*) AdjuntarContrato suscrito o Memorándum de designación.Incluye pata Personalde Planta.Eventual o Consultorias, incluyen consultorías en línea y por producto suscritas con otra entidades públicas. `,
+                    text: `(*) Adjuntar contrato suscrito o Memorándum de designación. Incluye para Personal de Planta, Eventual o Consultorías, incluyen consultorías en línea y por producto suscritas con otras entidades públicas.`,
                     style: 'text'
                 },
                 //  PROFESIONAL JUBILADO
@@ -526,7 +526,7 @@ export const getDeclaracionJuradaByIDReport =
                     style: 'text'
                 },
                 {
-                    text: `(*) Describir si existe alguna otra información para los verificadores de la presente Oeclaracl6n Jurada.`,
+                    text: `(*) Describir si existe alguna otra información para los verificadores de la presente declaración Jurada.`,
                     style: 'text'
                 },
                 // SUMATORIA
@@ -614,7 +614,7 @@ export const getDeclaracionJuradaByIDReport =
                             ],
                             [
                                 {
-                                    text: `No. de Cédula de Identidad:      ${datosPersonales.documentoIdentidad.numero}  ${datosPersonales.documentoIdentidad.expedido ? datosPersonales.documentoIdentidad.numero : ''} `,
+                                    text: `No. de Cédula de Identidad:      ${datosPersonales.documentoIdentidad.numero}  ${datosPersonales.documentoIdentidad.expedido ? datosPersonales.documentoIdentidad.expedido : ''} `,
                                     bold: true,
                                     style: 'titleDos'
                                 },

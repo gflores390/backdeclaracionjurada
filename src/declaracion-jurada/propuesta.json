@@ -14,7 +14,9 @@
             "direccion": {
                 "zona": "Sopocachi",
                 "calle": "Calle Linares",
-                "numeroDomicilio": "456"
+                "numeroDomicilio": "456",
+                "urbanizacion": null,
+                "avenida": null
             },
             "telefonoDomicilio": "2123456",
             "celular": "77788899",
@@ -30,10 +32,10 @@
                     "cargaHoraria": "20 horas",
                     "dias": "Lunes, Miércoles, Viernes",
                     "horasHorarios": "10:00-12:00",
-                    "totalGanadoBs": "5500"
+                    "totalGanadoBs": 5500
                 },
                 "bonoDeAntiguedad": "500",
-                "totalGanadoTotalBs": "6000"
+                "totalGanadoTotalBs": 6000
             },
             {
                 "data": {
@@ -44,10 +46,10 @@
                     "cargaHoraria": "10 horas",
                     "dias": "Martes, Jueves",
                     "horasHorarios": "14:00-16:00",
-                    "totalGanadoBs": "2800"
+                    "totalGanadoBs": 2800
                 },
                 "bonoDeAntiguedad": "250",
-                "totalGanadoTotalBs": "3050"
+                "totalGanadoTotalBs": 3050
             },
             {
                 "data": {
@@ -58,22 +60,16 @@
                     "cargaHoraria": "5 horas",
                     "dias": "Viernes",
                     "horasHorarios": "16:00-18:00",
-                    "totalGanadoBs": "1500"
+                    "totalGanadoBs": 1500
                 },
                 "bonoDeAntiguedad": "100",
-                "totalGanadoTotalBs": "1600"
+                "totalGanadoTotalBs": 1600
             }
         ],
         "actividadExtraUniversitaria": [],
         "actividadAdministrativa": [],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "mireya.perez@example.com",
-            "fecha": "2025-08-19T10:00:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -91,7 +87,8 @@
                 "zona": "Centro",
                 "urbanizacion": null,
                 "calle": "Calle Potosí",
-                "numeroDomicilio": "101"
+                "numeroDomicilio": "101",
+                "avenida": null
             },
             "telefonoDomicilio": null,
             "celular": "65432109",
@@ -105,7 +102,7 @@
                 "actividadPublicaPrivada": "Privada",
                 "diasLaborales": "Lunes a Viernes",
                 "tiempoCompletoCargaHoraria": "8 horas diarias",
-                "totalGanado": "8500"
+                "totalGanado": 8500
             },
             {
                 "nombreInstitucion": "Freelance",
@@ -113,7 +110,7 @@
                 "actividadPublicaPrivada": "Privada",
                 "diasLaborales": "Sábados",
                 "tiempoCompletoCargaHoraria": "4 horas semanales",
-                "totalGanado": "1500"
+                "totalGanado": 1500
             },
             {
                 "nombreInstitucion": "Empresa Innova Ltda.",
@@ -121,18 +118,12 @@
                 "actividadPublicaPrivada": "Privada",
                 "diasLaborales": "Lunes a Miércoles",
                 "tiempoCompletoCargaHoraria": "12 horas semanales",
-                "totalGanado": "4000"
+                "totalGanado": 4000
             }
         ],
         "actividadAdministrativa": [],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "barbara.lopez@example.com",
-            "fecha": "2025-08-19T10:05:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -149,7 +140,9 @@
             "direccion": {
                 "zona": "Equipetrol",
                 "calle": "Calle 5",
-                "numeroDomicilio": "321"
+                "numeroDomicilio": "321",
+                "urbanizacion": null,
+                "avenida": null
             },
             "telefonoDomicilio": "3456789",
             "celular": "78901234",
@@ -165,10 +158,10 @@
                     "cargaHoraria": "15 horas",
                     "dias": "Martes, Jueves",
                     "horasHorarios": "15:00-18:00",
-                    "totalGanadoBs": "4000"
+                    "totalGanadoBs": 4000
                 },
                 "bonoDeAntiguedad": null,
-                "totalGanadoTotalBs": "4000"
+                "totalGanadoTotalBs": 4000
             },
             {
                 "data": {
@@ -179,10 +172,10 @@
                     "cargaHoraria": "12 horas",
                     "dias": "Miércoles",
                     "horasHorarios": "19:00-22:00",
-                    "totalGanadoBs": "3500"
+                    "totalGanadoBs": 3500
                 },
                 "bonoDeAntiguedad": "300",
-                "totalGanadoTotalBs": "3800"
+                "totalGanadoTotalBs": 3800
             }
         ],
         "actividadExtraUniversitaria": [
@@ -192,18 +185,12 @@
                 "actividadPublicaPrivada": "Privada",
                 "diasLaborales": "Lunes a Viernes",
                 "tiempoCompletoCargaHoraria": "20 horas semanales",
-                "totalGanado": "6000"
+                "totalGanado": 6000
             }
         ],
         "actividadAdministrativa": [],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "katerine.rojas@example.com",
-            "fecha": "2025-08-19T10:10:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -221,7 +208,8 @@
                 "zona": "Villa Fatima",
                 "urbanizacion": "Los Pinos",
                 "calle": null,
-                "numeroDomicilio": "S/N"
+                "numeroDomicilio": "S/N",
+                "avenida": null
             },
             "telefonoDomicilio": null,
             "celular": "70011223",
@@ -259,13 +247,7 @@
             }
         ],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "mariana.condori@example.com",
-            "fecha": "2025-08-19T10:15:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -282,7 +264,9 @@
             "direccion": {
                 "zona": "Central",
                 "calle": "Calle Bolívar",
-                "numeroDomicilio": "99"
+                "numeroDomicilio": "99",
+                "urbanizacion": null,
+                "avenida": null
             },
             "telefonoDomicilio": "5678901",
             "celular": "71122334",
@@ -298,10 +282,10 @@
                     "cargaHoraria": "10 horas",
                     "dias": "Martes, Jueves",
                     "horasHorarios": "19:00-21:00",
-                    "totalGanadoBs": "3000"
+                    "totalGanadoBs": 3000
                 },
                 "bonoDeAntiguedad": "200",
-                "totalGanadoTotalBs": "3200"
+                "totalGanadoTotalBs": 3200
             },
             {
                 "data": {
@@ -312,10 +296,10 @@
                     "cargaHoraria": "10 horas",
                     "dias": "Lunes, Miércoles",
                     "horasHorarios": "19:00-21:00",
-                    "totalGanadoBs": "3000"
+                    "totalGanadoBs": 3000
                 },
                 "bonoDeAntiguedad": "200",
-                "totalGanadoTotalBs": "3200"
+                "totalGanadoTotalBs": 3200
             },
             {
                 "data": {
@@ -326,22 +310,16 @@
                     "cargaHoraria": "5 horas",
                     "dias": "Viernes",
                     "horasHorarios": "18:00-20:00",
-                    "totalGanadoBs": "2000"
+                    "totalGanadoBs": 2000
                 },
                 "bonoDeAntiguedad": "150",
-                "totalGanadoTotalBs": "2150"
+                "totalGanadoTotalBs": 2150
             }
         ],
         "actividadExtraUniversitaria": [],
         "actividadAdministrativa": [],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "guadalupe.ramos@example.com",
-            "fecha": "2025-08-19T10:20:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -358,7 +336,9 @@
             "direccion": {
                 "zona": "Achumani",
                 "avenida": "Av. Costanera",
-                "numeroDomicilio": "12"
+                "numeroDomicilio": "12",
+                "calle": null,
+                "urbanizacion": null
             },
             "telefonoDomicilio": "2987654",
             "celular": "75566778",
@@ -374,10 +354,10 @@
                     "cargaHoraria": "18 horas",
                     "dias": "Lunes, Miércoles, Viernes",
                     "horasHorarios": "08:00-10:00",
-                    "totalGanadoBs": "4800"
+                    "totalGanadoBs": 4800
                 },
                 "bonoDeAntiguedad": null,
-                "totalGanadoTotalBs": "4800"
+                "totalGanadoTotalBs": 4800
             }
         ],
         "actividadExtraUniversitaria": [],
@@ -402,13 +382,7 @@
             }
         ],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "lizeth.mamani@example.com",
-            "fecha": "2025-08-19T10:25:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -426,7 +400,8 @@
                 "zona": "Miraflores",
                 "urbanizacion": "San Jorge",
                 "calle": "Calle 14",
-                "numeroDomicilio": "777"
+                "numeroDomicilio": "777",
+                "avenida": null
             },
             "telefonoDomicilio": "2334455",
             "celular": "79900112",
@@ -455,13 +430,7 @@
                 "montoTitular": "3800"
             }
         ],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "shirley.flores@example.com",
-            "fecha": "2025-08-19T10:30:00.000Z"
-        }
+        "otraInformacion": []
     },
     {
         "datosPersonales": {
@@ -478,7 +447,9 @@
             "direccion": {
                 "zona": "Obrajes",
                 "avenida": "Av. Hernando Siles",
-                "numeroDomicilio": "987"
+                "numeroDomicilio": "987",
+                "calle": null,
+                "urbanizacion": null
             },
             "telefonoDomicilio": null,
             "celular": "61122334",
@@ -494,10 +465,10 @@
                     "cargaHoraria": "25 horas",
                     "dias": "Lunes a Viernes",
                     "horasHorarios": "08:00-13:00",
-                    "totalGanadoBs": "7000"
+                    "totalGanadoBs": 7000
                 },
                 "bonoDeAntiguedad": "1200",
-                "totalGanadoTotalBs": "8200"
+                "totalGanadoTotalBs": 8200
             }
         ],
         "actividadExtraUniversitaria": [
@@ -507,7 +478,7 @@
                 "actividadPublicaPrivada": "Pública",
                 "diasLaborales": "Lunes a Sábado",
                 "tiempoCompletoCargaHoraria": "48 horas semanales",
-                "totalGanado": "9000"
+                "totalGanado": 9000
             },
             {
                 "nombreInstitucion": "Clínica Privada",
@@ -515,7 +486,7 @@
                 "actividadPublicaPrivada": "Privada",
                 "diasLaborales": "Viernes, Sábado",
                 "tiempoCompletoCargaHoraria": "16 horas semanales",
-                "totalGanado": "4000"
+                "totalGanado": 4000
             },
             {
                 "nombreInstitucion": "Centro de Salud",
@@ -523,24 +494,11 @@
                 "actividadPublicaPrivada": "Pública",
                 "diasLaborales": "Lunes, Miércoles",
                 "tiempoCompletoCargaHoraria": "10 horas semanales",
-                "totalGanado": "2500"
+                "totalGanado": 2500
             }
         ],
         "actividadAdministrativa": [],
         "profesionalJubilado": [],
-        "otraInformacion": [],
-        "CompatibilidadSumatoria": [
-            {
-                "CompatibilidadHorario": "Compatible",
-                "CompatibilidadCargaHorario": "73",
-                "CompatibilidadSalarial": "Compatible",
-                "sumatoriaTotal": "17200"
-            }
-        ],
-        "formulario": {
-            "formulario": "Formulario 1",
-            "usuario": "belen.paredes@example.com",
-            "fecha": "2025-08-19T10:35:00.000Z"
-        }
+        "otraInformacion": []
     }
 ]

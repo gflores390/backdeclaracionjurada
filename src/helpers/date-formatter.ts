@@ -25,4 +25,11 @@ export class DateFormatter {
         const year = date.getFullYear();
         return `${day} / ${month} / ${year}`;
     }
+
+    static getDateCabecera(date: Date): string {
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = date.toLocaleString('es-ES', { month: 'long' }).toUpperCase();
+        const year = date.getFullYear();
+        return `${month} / ${year}`;
+    }
 }
