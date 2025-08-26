@@ -251,38 +251,174 @@ export const getDeclaracionJuradaByIDReport =
                     layout: dottedBorderLayout,
                     table: {
                         headerRows: 1,
-                        widths: ['auto', '*',],
+                        widths: ['auto', '*'],
                         body: [
                             [
-                                datosPersonalesBlock('NOMBRES Y APELLIDOS:', `${datosPersonales.nombres} ${datosPersonales.paterno} ${datosPersonales.materno}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`),
-                                datosPersonalesBlock('FECHA DE NACIMIENTO:', `${DateFormatter.getDate(datosPersonales.fechaNacimiento)}`, 80),
+                                {
+                                    columns: [
+                                        {
+                                            text: `NOMBRES Y APELLIDOS:`,
+                                            style: 'label',
+                                            width: 100
+                                        },
+                                        {
+                                            text: `${datosPersonales.nombres} ${datosPersonales.paterno} ${datosPersonales.materno}${datosPersonales.apellidoCasada ? ' de \n' + datosPersonales.apellidoCasada : ''}`,
+                                            style: 'data',
+                                            width: 190
+                                        },
+                                    ]
+                                },
+                                {
+                                    columns: [
+                                        {
+                                            text: `FECHA DE NACIMIENTO: `,
+                                            style: 'label',
+                                            width: 93
+                                        },
+                                        {
+                                            text: `${DateFormatter.getDate(datosPersonales.fechaNacimiento)}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                }
                             ],
                             [
-                                datosPersonalesBlock('TIPO DE DOCUMENTO:', `${datosPersonales.documentoIdentidad.tipo}`),
-                                datosPersonalesBlock('NÚMERO:', `${datosPersonales.documentoIdentidad.numero} ${datosPersonales?.documentoIdentidad.expedido ? datosPersonales?.documentoIdentidad.expedido : ''} `, 80),
+                                {
+                                    columns: [
+                                        {
+                                            text: `TIPO DE DOCUMENTO: `,
+                                            style: 'label',
+                                            width: 100
+                                        },
+                                        {
+                                            text: `${datosPersonales.documentoIdentidad.tipo}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                },
+                                {
+                                    columns: [
+                                        {
+                                            text: `NÚMERO: `,
+                                            style: 'label',
+                                            width: 60
+                                        },
+                                        {
+                                            text: `${datosPersonales.documentoIdentidad.numero}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                }
                             ],
                             [
-                                datosPersonalesBlock('ZONA:', datosPersonales.direccion?.zona ?? ''),
-                                datosPersonalesBlock('URBANIZACIÓN:', `${datosPersonales.direccion?.urbanizacion ?? ''}`, 80),
+                                {
+                                    columns: [
+                                        {
+                                            text: `ZONA: `,
+                                            style: 'label',
+                                            width: 40
+                                        },
+                                        {
+                                            text: `${datosPersonales.direccion?.zona ?? ''}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                },
+                                {
+                                    columns: [
+                                        {
+                                            text: `URBANIZACIÓN: `,
+                                            style: 'label',
+                                            width: 93
+                                        },
+                                        {
+                                            text: `${datosPersonales.direccion?.urbanizacion ?? ''}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                }
                             ],
                             [
-                                datosPersonalesBlock('AVENIDA:', `${datosPersonales.direccion?.avenida ?? ''}`),
-                                datosPersonalesBlock('CALLE:', `${datosPersonales.direccion?.calle ?? ''}`, 80),
+                                {
+                                    columns: [
+                                        {
+                                            text: `AVENIDA:`,
+                                            style: 'label',
+                                            width: 50
+                                        },
+                                        {
+                                            text: `${datosPersonales.direccion?.avenida ?? ''}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                },
+                                {
+                                    columns: [
+                                        {
+                                            text: `CALLE:`,
+                                            style: 'label',
+                                            width: 40
+                                        },
+                                        {
+                                            text: `${datosPersonales.direccion?.calle ?? ''}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                }
                             ],
                             [
-                                datosPersonalesBlock('NUMERO TELEFONICO DOMICILIO:', `${datosPersonales.telefonoDomicilio ? datosPersonales.telefonoDomicilio : ''}`),
-                                datosPersonalesBlock('NÚMERO CELULAR:', `${datosPersonales.celular}`, 80),
+                                {
+                                    columns: [
+                                        {
+                                            text: `NUMERO TELEFONICO DOMICILIO:`,
+                                            style: 'label',
+                                            width: 150
+                                        },
+                                        {
+                                            text: `${datosPersonales.telefonoDomicilio ? datosPersonales.telefonoDomicilio : ''}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                },
+                                {
+                                    columns: [
+                                        {
+                                            text: `NÚMERO CELULAR:`,
+                                            style: 'label',
+                                            width: 93
+                                        },
+                                        {
+                                            text: `${datosPersonales.celular ?? ''}`,
+                                            style: 'data'
+                                        },
+                                    ],
+                                }
                             ],
                             [
-                                datosPersonalesBlock('CORREO ELECTRONICO INSTITUCIONAL/PERSONAL:', `${datosPersonales.correoElectronico}`, 200),
-                                datosPersonalesBlock('', ``),
+                                {
+                                    columns: [
+                                        {
+                                            text: `CORREO ELECTRONICO INSTITUCIONAL/PERSONAL:`,
+                                            style: 'label',
+                                            width: 200
+                                        },
+                                        {
+                                            text: `${datosPersonales.telefonoDomicilio ? datosPersonales.telefonoDomicilio : ''}`,
+                                            style: 'data'
+                                        },
+                                    ]
+                                },
+                                {
+                                    text: ``,
+                                    margin: [0, 0, 0, 20],
+                                },
                             ],
                         ],
                     },
                 },
                 // ACTIVIDAD DOCENTE
                 {
-                    text: `III. ACTIVIDAD DOCENTE Y/O ADMINISTRATIVA EN LA UPEA:`,
+                    text: `III.ACTIVIDAD DOCENTE Y / O ADMINISTRATIVA EN LA UPEA: `,
                     style: 'titleDos'
                 },
                 {
@@ -296,12 +432,12 @@ export const getDeclaracionJuradaByIDReport =
                             [
                                 { text: `DEPENDENCIA, DECANATURA, AREA O ADMINISTRATIVA`, bold: true, style: 'labelT' },
                                 { text: `CARRERA O INSTITUTO`, bold: true, style: 'labelT' },
-                                { text: `MATERIA/SIGLA O CARGO ADMINISTRATIVO`, bold: true, style: 'labelT' },
+                                { text: `MATERIA / SIGLA O CARGO ADMINISTRATIVO`, bold: true, style: 'labelT' },
                                 { text: `CATEGORIA`, bold: true, style: 'labelT' },
                                 { text: `CARGA HORARIA`, bold: true, style: 'labelT' },
                                 { text: `DÍAS`, bold: true, style: 'labelT' },
-                                { text: `HORAS/HORARIOS`, bold: true, style: 'labelT' },
-                                { text: `TOTALGANADO (Bs)`, bold: true, style: 'labelT' },
+                                { text: `HORAS / HORARIOS`, bold: true, style: 'labelT' },
+                                { text: `TOTALGANADO(Bs)`, bold: true, style: 'labelT' },
                             ],
                             ...actividadDocenteAdministrativa.map((actividad) => [
                                 { text: actividad.data.dependenciaDecanaturaArea, style: 'dataT' },
@@ -358,7 +494,7 @@ export const getDeclaracionJuradaByIDReport =
                 },
                 // ACTIVIDAD EXTRA UNIVERSITARIA
                 {
-                    text: `IV. ACTIVIDAD EXTRA UNIVERSITARIA:`,
+                    text: `IV.ACTIVIDAD EXTRA UNIVERSITARIA: `,
                     style: 'titleDos',
                 },
                 {
@@ -374,7 +510,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
                                 { text: `DÍAS LABORALES`, bold: true, style: 'labelT' },
                                 { text: `TIEMPO COMPLETO / MEDIO TIEMPO O CARGA HORARIA`, bold: true, style: 'labelT' },
-                                { text: `TOTAL GANADO (Bs)`, bold: true, style: 'labelT' },
+                                { text: `TOTAL GANADO(Bs)`, bold: true, style: 'labelT' },
                             ],
                             ...actividadExtraUniversitaria.map((actividad) => [
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
@@ -406,12 +542,12 @@ export const getDeclaracionJuradaByIDReport =
                     style: 'text'
                 },
                 {
-                    text: `(*) Adjuntar Contrato suscrito o Memorándum de designación. Incluye para Personal de Planta. Eventual o Consultorías, incluyen consultorías en línea y por producto suscritas con otra entidades públicas.`,
+                    text: `(*) Adjuntar Contrato suscrito o Memorándum de designación.Incluye para Personal de Planta.Eventual o Consultorías, incluyen consultorías en línea y por producto suscritas con otra entidades públicas.`,
                     style: 'text'
                 },
                 // ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCION
                 {
-                    text: `V. ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCIONES PÚBLICAS O DEL SECTOR PRIVADO:`,
+                    text: `V.ACTIVIDAD ADMINISTRATIVA EN OTRAS INSTITUCIONES PÚBLICAS O DEL SECTOR PRIVADO: `,
                     style: 'titleDos'
                 },
                 {
@@ -427,8 +563,8 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
                                 { text: `MODALIDAD DE CONTRATO`, bold: true, style: 'labelT' },
                                 { text: `DÍAS Y HORARIO DE FUNCIONES`, bold: true, style: 'labelT' },
-                                { text: `CARGA HORARIA T/C M/T`, bold: true, style: 'labelT' },
-                                { text: `TOTAL GANADO SOLO INST. PÚBLICAS (Bs)`, bold: true, style: 'labelT' },
+                                { text: `CARGA HORARIA T / C M / T`, bold: true, style: 'labelT' },
+                                { text: `TOTAL GANADO SOLO INST.PÚBLICAS(Bs)`, bold: true, style: 'labelT' },
                             ],
                             ...actividadAdministrativa.map((actividad) => [
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
@@ -462,12 +598,12 @@ export const getDeclaracionJuradaByIDReport =
                     style: 'text'
                 },
                 {
-                    text: `(*) Adjuntar contrato suscrito o Memorándum de designación. Incluye para Personal de Planta, Eventual o Consultorías, incluyen consultorías en línea y por producto suscritas con otras entidades públicas.`,
+                    text: `(*) Adjuntar contrato suscrito o Memorándum de designación.Incluye para Personal de Planta, Eventual o Consultorías, incluyen consultorías en línea y por producto suscritas con otras entidades públicas.`,
                     style: 'text'
                 },
                 //  PROFESIONAL JUBILADO
                 {
-                    text: `VI. PROFESIONAL JUBILADO:`,
+                    text: `VI.PROFESIONAL JUBILADO: `,
                     style: 'titleDos'
                 },
                 {
@@ -482,7 +618,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
                                 { text: `NIVEL / CARGO`, bold: true, style: 'labelT' },
                                 { text: `FECHA DE JUBILACIÓN`, bold: true, style: 'labelT' },
-                                { text: `MONTO SOLO TITULAR SENASIR COMPENSACIÓN DE COTIZACIÓN CCM MENSUAL (Bs.)`, bold: true, style: 'labelT' },
+                                { text: `MONTO SOLO TITULAR SENASIR COMPENSACIÓN DE COTIZACIÓN CCM MENSUAL(Bs.)`, bold: true, style: 'labelT' },
                             ],
                             ...profesionalJubilado.map((actividad) => [
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
@@ -517,7 +653,7 @@ export const getDeclaracionJuradaByIDReport =
                 },
                 //  OTRA INFORMACIÓN DE ADECUACIÓN
                 {
-                    text: `VII. OTRA INFORMACIÓN DE ADECUACIÓN SALARIAL, DE CARGA HORARIA U HORARIOS DE TRABAJO:`,
+                    text: `VII.OTRA INFORMACIÓN DE ADECUACIÓN SALARIAL, DE CARGA HORARIA U HORARIOS DE TRABAJO: `,
                     style: 'titleDos'
                 },
                 {
@@ -531,7 +667,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `DESCRIPCIÓN DE LA FORMA DE ADECUACIÓN EFECTUADA U OTRA INFORMACIÓN DE LA PRESENTE DECLARACIÓN JURADA`, bold: true, style: 'labelT' },
                                 { text: `INSTITUCIÓN`, bold: true, style: 'labelT' },
                                 { text: `DOCUMENTO DE RESPALDO DE LA ADECUACIÓN`, bold: true, style: 'labelT' },
-                                { text: `MONTO DESCUENTO CUT (Bs.)`, bold: true, style: 'labelT' },
+                                { text: `MONTO DESCUENTO CUT(Bs.)`, bold: true, style: 'labelT' },
                             ],
                             ...otraInformacion.map((actividad) => [
                                 { text: actividad.descripcionAdecuacionSalarial, style: 'dataT' },
@@ -571,7 +707,7 @@ export const getDeclaracionJuradaByIDReport =
                 },
                 // SUMATORIA
                 {
-                    text: `VIII. COMPATIBILIDAD Y SUMATORIA:`,
+                    text: `VIII.COMPATIBILIDAD Y SUMATORIA: `,
                     style: 'titleDos'
                 },
                 {
@@ -585,7 +721,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `COMPATIBILIDAD DE HORARIOS`, bold: true, style: 'labelT' },
                                 { text: `COMPATIBILIDAD DE CARGA HORARIA`, bold: true, style: 'labelT' },
                                 { text: `COMPATIBILIDAD SALARIAL`, bold: true, style: 'labelT' },
-                                { text: `SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO (Bs.)`, bold: true, style: 'labelT' },
+                                { text: `SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO(Bs.)`, bold: true, style: 'labelT' },
                             ],
                             [
                                 { text: compatibilidadSumatoria?.CompatibilidadHorario || '', style: 'dataT' },
@@ -606,18 +742,18 @@ export const getDeclaracionJuradaByIDReport =
                     margin: [0, 0, 0, 10],
                 },
                 {
-                    text: `Si acaso incurriere en incompatibilidad funcionaria comprobada, autorizo expresamente el descuento de lo percibido en demasía, incluido los aportes patronales. De igual manera con referencia a los ingresos percibidos con recursos públicos, rentas del Sistema de Reparto o pago de compensación de Cotizaciones mensual, declaro lo siguiente:`,
+                    text: `Si acaso incurriere en incompatibilidad funcionaria comprobada, autorizo expresamente el descuento de lo percibido en demasía, incluido los aportes patronales.De igual manera con referencia a los ingresos percibidos con recursos públicos, rentas del Sistema de Reparto o pago de compensación de Cotizaciones mensual, declaro lo siguiente: `,
                     style: 'text',
                     margin: [0, 0, 0, 5]
                 },
                 {
-                    text: `¿Son iguales o superiores al del Presidente del Estado Plurinacional de Bolivia?    SI [    ]    NO[    ]`,
+                    text: `¿Son iguales o superiores al del Presidente del Estado Plurinacional de Bolivia ? SI[]    NO[]`,
                     style: 'text',
                     alignment: 'center',
                     margin: [0, 0, 0, 5]
                 },
                 {
-                    text: `Por la descripción que antecede expreso juramento formal sobre la información otorgada, por lo que no me hallo comprendido en incompatibilidad de trabajo con otra instttución PUBLICA O PRIVADA. en colisión de horarios u otro obstáculo que impida el eficiente desarrollo de mis actividades, tanto como: Docencia, investigación o Coordinación en la Direcciónde Posgrado de la UPEA`,
+                    text: `Por la descripción que antecede expreso juramento formal sobre la información otorgada, por lo que no me hallo comprendido en incompatibilidad de trabajo con otra instttución PUBLICA O PRIVADA.en colisión de horarios u otro obstáculo que impida el eficiente desarrollo de mis actividades, tanto como: Docencia, investigación o Coordinación en la Direcciónde Posgrado de la UPEA`,
                     style: 'text',
                     margin: [0, 0, 0, 7]
                 },
@@ -650,7 +786,7 @@ export const getDeclaracionJuradaByIDReport =
                             ],
                             [
                                 {
-                                    text: `Nombre(s) y Apellidos:           ${datosPersonales.nombres} ${datosPersonales.paterno ? datosPersonales.paterno : ''} ${datosPersonales.materno ? datosPersonales.materno : ''}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`,
+                                    text: `Nombre(s) y Apellidos: ${datosPersonales.nombres} ${datosPersonales.paterno ? datosPersonales.paterno : ''} ${datosPersonales.materno ? datosPersonales.materno : ''}${datosPersonales.apellidoCasada ? ' de ' + datosPersonales.apellidoCasada : ''}`,
                                     bold: true,
                                     style: 'titleDos'
                                 },
@@ -658,7 +794,7 @@ export const getDeclaracionJuradaByIDReport =
                             ],
                             [
                                 {
-                                    text: `No. de Cédula de Identidad:      ${datosPersonales.documentoIdentidad.numero}  ${datosPersonales.documentoIdentidad.expedido ? datosPersonales.documentoIdentidad.expedido : ''} `,
+                                    text: `No.de Cédula de Identidad: ${datosPersonales.documentoIdentidad.numero}  ${datosPersonales.documentoIdentidad.expedido ? datosPersonales.documentoIdentidad.expedido : ''} `,
                                     bold: true,
                                     style: 'titleDos'
                                 },
