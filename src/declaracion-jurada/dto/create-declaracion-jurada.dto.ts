@@ -123,8 +123,8 @@ class ActividadDocenteAdministrativaItemDto {
     data: ActividadDocenteAdministrativaDataDto;
 
     @IsOptional()
-    @IsNumberString({}, { message: 'Debe ser un número en formato texto.' })
-    bonoDeAntiguedad?: string;
+    @IsNumber({}, { message: 'Debe ser un número en formato texto.' })
+    bonoDeAntiguedad?: number;
 
     @IsOptional()
     @IsNumber({}, { message: 'El total ganado total (Bs) debe ser un número.' })
@@ -184,7 +184,7 @@ class ActividadAdministrativaItemDto {
     cargaHoraria?: string;
 
     @IsOptional()
-    @IsNumberString({}, { message: 'El total ganado debe ser un número en formato texto.' })
+    @IsNumber({}, { message: 'El total ganado debe ser un número en formato texto.' })
     totalGanado?: number;
 }
 class ProfesionalJubiladoItemDto {
@@ -201,8 +201,8 @@ class ProfesionalJubiladoItemDto {
     fechaDeJubilacion?: string; // Se espera formato ISO 8601
 
     @IsOptional()
-    @IsNumberString({}, { message: 'El monto titular debe ser un número en formato texto.' })
-    montoTitular?: string;
+    @IsNumber({}, { message: 'El monto titular debe ser un número en formato texto.' })
+    montoTitular?: number;
 }
 
 class OtraInformacionItemDto {
@@ -272,9 +272,8 @@ export class CreateDeclaracionJuradaDto {
     @Type(() => OtraInformacionItemDto)
     otraInformacion: OtraInformacionItemDto[];
 
-    // @IsArray({ message: 'Compatibilidad Sumatoria debe ser un array.' })
-    // @ValidateNested({ each: true, message: 'Elementos de otra información inválidos.' })
-    // @Type(() => CompatibilidadSumatoriaItemDto)
-    // CompatibilidadSumatoria: CompatibilidadSumatoriaItemDto[];
+    @ValidateNested({ each: true, message: 'Elementos de otra información inválidos.' })
+    @Type(() => CompatibilidadSumatoriaItemDto)
+    compatibilidadSumatoria: CompatibilidadSumatoriaItemDto;
 
 }

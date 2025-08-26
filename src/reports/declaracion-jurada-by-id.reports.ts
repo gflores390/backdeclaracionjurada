@@ -150,6 +150,8 @@ export const getDeclaracionJuradaByIDReport =
             actividadAdministrativa,
             profesionalJubilado,
             otraInformacion,
+            compatibilidadSumatoria
+
         } = values;
         const docDefinition: TDocumentDefinitions = {
             pageSize: 'LEGAL',
@@ -328,7 +330,15 @@ export const getDeclaracionJuradaByIDReport =
                                     bold: true,
                                     alignment: 'center'
                                 }, {}, {}, {
-                                    text: `${actividadDocenteAdministrativa.reduce<number>((acc, actividad) => acc + (actividad.totalGanadoTotalBs || 0), 0).toFixed(2)}`,
+                                    text: new Intl.NumberFormat('es-BO', {
+                                        style: 'currency',
+                                        currency: 'BOB',
+                                    }).format(
+                                        actividadDocenteAdministrativa.reduce<number>(
+                                            (acc, actividad) => acc + (actividad.totalGanadoTotalBs || 0),
+                                            0
+                                        )
+                                    ),
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -376,7 +386,12 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, '', ``, ``, ``, {
-                                    text: `${actividadExtraUniversitaria.reduce((acc, actividad) => acc + (actividad.totalGanado || 0), 0).toFixed(2)}`,
+                                    text: new Intl.NumberFormat('es-BO', {
+                                        style: 'currency',
+                                        currency: 'BOB'
+                                    }).format(
+                                        actividadExtraUniversitaria.reduce((acc, actividad) => acc + (actividad.totalGanado || 0), 0)
+                                    ),
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -426,7 +441,13 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, '', '', ``, ``, ``, {
-                                    text: `${actividadAdministrativa.reduce((acc, actividad) => acc + (actividad.totalGanado || 0), 0).toFixed(2)}`,
+                                    text: new Intl.NumberFormat('es-BO', {
+                                        style: 'currency',
+                                        currency: 'BOB'
+                                    }).format(
+                                        actividadAdministrativa.reduce((acc, actividad) => acc + (actividad.totalGanado || 0), 0)
+                                    ),
+
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -471,7 +492,12 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, ``, ``, {
-                                    text: `${profesionalJubilado.reduce((acc, actividad) => acc + (actividad.montoTitular || 0), 0).toFixed(2)}`,
+                                    text: new Intl.NumberFormat('es-BO', {
+                                        style: 'currency',
+                                        currency: 'BOB'
+                                    }).format(
+                                        profesionalJubilado.reduce((acc, actividad) => acc + (actividad.montoTitular || 0), 0)
+                                    ),
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -515,7 +541,13 @@ export const getDeclaracionJuradaByIDReport =
                             ]),
                             [
                                 ``, ``, ``, {
-                                    text: `${otraInformacion.reduce((acc, actividad) => acc + (actividad.montoDescuento || 0), 0).toFixed(2)}`,
+                                    text: new Intl.NumberFormat('es-BO', {
+                                        style: 'currency',
+                                        currency: 'BOB'
+                                    }).format(
+                                        otraInformacion.reduce((acc, actividad) => acc + (actividad.montoDescuento || 0), 0)
+                                    ),
+
                                     bold: true,
                                     alignment: 'center',
                                     fontSize: 9
@@ -556,15 +588,19 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO (Bs.)`, bold: true, style: 'labelT' },
                             ],
                             [
-                                { text: `NO TENER COLISIÓN DE HORARIOS`, style: 'dataT' },
-                                { text: `NO SUPERO EL TIEMPO COMPLETO Y MEDIO ESTABLECIDO`, style: 'dataT' },
-                                { text: `NO SUPERO LA REMUNERACIÓN MÁXIMA EN EL SECTOR PUBLICO VIGENTE`, style: 'dataT' },
+                                { text: compatibilidadSumatoria?.CompatibilidadHorario || '', style: 'dataT' },
+                                { text: compatibilidadSumatoria?.CompatibilidadCargaHorario || '', style: 'dataT' },
+                                { text: compatibilidadSumatoria?.CompatibilidadSalarial || '', style: 'dataT' },
                                 {
-                                    text: `0`,
+                                    text: new Intl.NumberFormat('es-Bo', {
+                                        style: 'currency',
+                                        currency: 'BOB'
+                                    }).format((compatibilidadSumatoria?.sumatoriaTotal ?? 0)),
                                     bold: true,
                                     alignment: 'center',
                                 },
-                            ],
+                            ]
+
                         ],
                     },
                     margin: [0, 0, 0, 10],

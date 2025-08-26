@@ -180,8 +180,8 @@ export class DeclaracionJurada extends Document {
     profesionalJubilado: ProfesionalJubilado[];
     @Prop({ type: [OtraInformacionAdecuacionSchema], _id: false })
     otraInformacion: OtraInformacionAdecuacion[];
-    @Prop({ type: [CompatibilidadSumatoriaSchema], _id: false })
-    compatibilidadSumatoria: CompatibilidadSumatoria[];
+    @Prop({ type: CompatibilidadSumatoriaSchema, _id: false })
+    compatibilidadSumatoria: CompatibilidadSumatoria;
 }
 
 export const DeclaracionJuradaSchema = SchemaFactory.createForClass(DeclaracionJurada);

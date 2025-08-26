@@ -67,6 +67,14 @@ interface OtraInformacion {
     montoDescuento?: number;
 }
 
+interface CompatibilidadSumatoria {
+    CompatibilidadHorario?: string;
+    CompatibilidadCargaHorario?: string;
+    CompatibilidadSalarial?: string;
+    sumatoriaTotal?: number;
+}
+
+
 
 export interface DeclaracionData {
     _id: string;
@@ -76,5 +84,6 @@ export interface DeclaracionData {
     actividadAdministrativa: ActividadAdministrativa[];
     profesionalJubilado: ProfesionalJubilado[];
     otraInformacion: OtraInformacion[];
+    compatibilidadSumatoria?: CompatibilidadSumatoria;
     __v: number;
 }

@@ -15,8 +15,8 @@ export class DeclaracionJuradaService {
     private readonly printerService: PrinterService
   ) { }
 
-
   async create(createDeclaracionJuradaDto: CreateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
+    createDeclaracionJuradaDto.compatibilidadSumatoria = this.calcularCompatibilidadSumatoria(createDeclaracionJuradaDto);
     const created = new this.declaracionModel(createDeclaracionJuradaDto);
     const declaracion = await created.save();
     if (!declaracion) {
@@ -153,6 +153,7 @@ export class DeclaracionJuradaService {
   }
 
   async update(id: string, updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
+    updateDeclaracionJuradaDto.compatibilidadSumatoria = this.calcularCompatibilidadSumatoria(updateDeclaracionJuradaDto);
     const declaracion = await this.declaracionModel.findByIdAndUpdate(
       { _id: id },
       { $set: updateDeclaracionJuradaDto },
@@ -188,5 +189,36 @@ export class DeclaracionJuradaService {
     const docDefinition = getDeclaracionJuradaByIDReport(declaracion);
     const pdfDoc = this.printerService.createdPdf(docDefinition);
     return pdfDoc;
+  }
+
+  private calcularCompatibilidadSumatoria(dto: CreateDeclaracionJuradaDto | UpdateDeclaracionJuradaDto) {
+    let sumatoria = 0;
+    sumatoria += dto.actividadDocenteAdministrativa?.reduce(
+      (acc, act) => acc + ((act.totalGanadoTotalBs || 0) + (act.bonoDeAntiguedad || 0)), 0
+    ) || 0;
+
+    sumatoria += dto.actividadExtraUniversitaria?.reduce(
+      (acc, act) => acc + ((act.totalGanado || 0)), 0
+    ) || 0;
+
+    sumatoria += dto.actividadAdministrativa?.reduce(
+      (acc, act) => acc + ((act.totalGanado || 0)), 0
+    ) || 0;
+
+    sumatoria += dto.profesionalJubilado?.reduce(
+      (acc, act) => acc + ((act.montoTitular || 0)), 0
+    ) || 0;
+
+    // TODO: HAY QUE AVERIGUAR COMO FUNCIONA LA LOGICA DE ESTE
+    // Compatibilidades opcionales(texto)
+    const compatHorario = (dto.actividadDocenteAdministrativa?.length || 0) > 1 ? "INCOMPATIBLE" : "COMPATIBLE";
+    const compatCarga = (dto.actividadAdministrativa?.length || 0) > 2 ? "INCOMPATIBLE" : "COMPATIBLE";
+    const compatSalarial = sumatoria > 20000 ? "INCOMPATIBLE" : "COMPATIBLE";
+    return {
+      CompatibilidadHorario: compatHorario,
+      CompatibilidadCargaHorario: compatCarga,
+      CompatibilidadSalarial: compatSalarial,
+      sumatoriaTotal: sumatoria
+    };
   }
 }
