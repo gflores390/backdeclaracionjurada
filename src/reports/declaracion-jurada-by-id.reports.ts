@@ -370,9 +370,9 @@ export const getDeclaracionJuradaByIDReport =
                                 {
                                     columns: [
                                         {
-                                            text: `NUMERO TELEFONICO DOMICILIO:`,
+                                            text: `NUMERO TELEFONICO:`,
                                             style: 'label',
-                                            width: 150
+                                            width: 100
                                         },
                                         {
                                             text: `${datosPersonales.telefonoDomicilio ? datosPersonales.telefonoDomicilio : ''}`,
@@ -385,7 +385,7 @@ export const getDeclaracionJuradaByIDReport =
                                         {
                                             text: `NÚMERO CELULAR:`,
                                             style: 'label',
-                                            width: 93
+                                            width: 85
                                         },
                                         {
                                             text: `${datosPersonales.celular ?? ''}`,
@@ -427,7 +427,7 @@ export const getDeclaracionJuradaByIDReport =
                         // headers are automatically repeated if the table spans over multiple pages
                         // you can declare how many rows should be treated as headers
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
                         body: [
                             [
                                 { text: `DEPENDENCIA, DECANATURA, AREA O ADMINISTRATIVA`, bold: true, style: 'labelT' },
@@ -436,21 +436,24 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `CATEGORIA`, bold: true, style: 'labelT' },
                                 { text: `CARGA HORARIA`, bold: true, style: 'labelT' },
                                 { text: `DÍAS`, bold: true, style: 'labelT' },
-                                { text: `HORAS / HORARIOS`, bold: true, style: 'labelT' },
                                 { text: `TOTALGANADO(Bs)`, bold: true, style: 'labelT' },
                             ],
-                            ...actividadDocenteAdministrativa.map((actividad) => [
-                                { text: actividad.data.dependenciaDecanaturaArea, style: 'dataT' },
-                                { text: actividad.data.carreraInstituto, style: 'dataT' },
-                                { text: actividad.data.materiaCargo, style: 'dataT' },
-                                { text: actividad.data.categoriaDocenteAdministrativo, style: 'dataT' },
-                                { text: actividad.data.cargaHoraria, style: 'dataT' },
-                                { text: actividad.data.dias, style: 'dataT' },
-                                { text: actividad.data.horasHorarios, style: 'dataT' },
-                                { text: actividad.totalGanadoTotalBs, style: 'dataT' },
-                            ]),
+                            ...actividadDocenteAdministrativa.data?.map((actividad) => [
+                                { text: actividad.dependenciaDecanaturaArea, style: 'dataT' },
+                                { text: actividad.carreraInstituto, style: 'dataT' },
+                                { text: actividad.materiaCargo, style: 'dataT' },
+                                { text: actividad.categoriaDocenteAdministrativo, style: 'dataT' },
+                                { text: actividad.cargaHoraria, style: 'dataT' },
+                                {
+                                    text: actividad.horarios
+                                        ?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`)
+                                        .join("\n") || "",
+                                    style: 'dataT'
+                                },
+                                { text: actividad.totalGanadoBs ?? 0, style: 'dataT' },
+                            ]) ?? [],
                             [
-                                ``, ``, ``, ``, {
+                                ``, ``, ``, {
                                     text: 'BONO DE ANTIGUEDAD',
                                     style: 'dataT',
                                     colSpan: 3,
@@ -459,7 +462,7 @@ export const getDeclaracionJuradaByIDReport =
                                 }, {}, {}, ``,
                             ],
                             [
-                                ``, ``, ``, ``, {
+                                ``, ``, ``, {
                                     text: 'TOTAL GANADO (Bs.)',
                                     style: 'dataT',
                                     colSpan: 3,
@@ -470,14 +473,15 @@ export const getDeclaracionJuradaByIDReport =
                                         style: 'currency',
                                         currency: 'BOB',
                                     }).format(
-                                        actividadDocenteAdministrativa.reduce<number>(
-                                            (acc, actividad) => acc + (actividad.totalGanadoTotalBs || 0),
-                                            0
-                                        )
+                                        (actividadDocenteAdministrativa?.data ?? [])
+                                            .reduce(
+                                                (acc, actividad) => acc + (actividad.totalGanadoBs ?? 0),
+                                                0
+                                            ) || 0
                                     ),
                                     bold: true,
                                     alignment: 'center',
-                                    fontSize: 9
+                                    fontSize: 9,
                                 },
                             ],
                         ],
@@ -516,7 +520,12 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
                                 { text: actividad.nivelCargoOcupacional, style: 'dataT' },
                                 { text: actividad.actividadPublicaPrivada, style: 'dataT' },
-                                { text: actividad.diasLaborales, style: 'dataT' },
+                                {
+                                    text: actividad.horarios
+                                        ?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`)
+                                        .join("\n") || "",
+                                    style: 'dataT'
+                                },
                                 { text: actividad.tiempoCompletoCargaHoraria, style: 'dataT' },
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
@@ -571,7 +580,12 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.nivelCargoOcupacional, style: 'dataT' },
                                 { text: actividad.actividadPublicaPrivada, style: 'dataT' },
                                 { text: actividad.modalidadContrato, style: 'dataT' },
-                                { text: actividad.diasHorarioFunciones, style: 'dataT' },
+                                {
+                                    text: actividad.horarios
+                                        ?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`)
+                                        .join("\n") || "",
+                                    style: 'dataT'
+                                },
                                 { text: actividad.cargaHoraria, style: 'dataT' },
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),

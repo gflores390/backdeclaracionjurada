@@ -57,6 +57,20 @@ class DatosPersonales {
 const DatosPersonalesSchema = SchemaFactory.createForClass(DatosPersonales);
 
 @Schema({ _id: false })
+class Horarios {
+    @Prop()
+    dia?: string;
+    @Prop()
+    inicio?: string;
+    @Prop()
+    fin?: string;
+    @Prop()
+    orden?: number;
+}
+
+const HorariosSchema = SchemaFactory.createForClass(Horarios);
+
+@Schema({ _id: false })
 class Data {
     @Prop()
     dependenciaDecanaturaArea?: string;
@@ -68,10 +82,8 @@ class Data {
     categoriaDocenteAdministrativo?: string;
     @Prop()
     cargaHoraria?: string;
-    @Prop()
-    dias?: string;
-    @Prop()
-    horasHorarios?: string;
+    @Prop({ type: [HorariosSchema] })
+    horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
     totalGanadoBs?: number;
 }
@@ -79,8 +91,8 @@ const DataSchema = SchemaFactory.createForClass(Data);
 
 @Schema({ _id: false })
 class ActividadDocenteAdministrativa {
-    @Prop(type => DataSchema)
-    data: Data;
+    @Prop(type => [DataSchema])
+    data?: Data[];
     @Prop({ type: Number, default: 0 })
     bonoDeAntiguedad?: number;
     @Prop({ type: Number, default: 0 })
@@ -97,9 +109,9 @@ class ActividadExtraUniversitaria {
     @Prop()
     actividadPublicaPrivada?: string;
     @Prop()
-    diasLaborales?: string;
-    @Prop()
     tiempoCompletoCargaHoraria?: string;
+    @Prop({ type: [HorariosSchema] })
+    horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
 }
@@ -116,9 +128,9 @@ class ActividadAdministrativa {
     @Prop()
     modalidadContrato?: string;
     @Prop()
-    diasHorarioFunciones?: string;
-    @Prop()
     cargaHoraria?: string;
+    @Prop({ type: [HorariosSchema] })
+    horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
 }
@@ -170,8 +182,8 @@ const CompatibilidadSumatoriaSchema = SchemaFactory.createForClass(Compatibilida
 export class DeclaracionJurada extends Document {
     @Prop({ type: DatosPersonalesSchema, _id: false })
     datosPersonales: DatosPersonales;
-    @Prop({ type: [ActividadDocenteAdministrativaSchema], _id: false })
-    actividadDocenteAdministrativa: ActividadDocenteAdministrativa[];
+    @Prop({ type: ActividadDocenteAdministrativaSchema, _id: false })
+    actividadDocenteAdministrativa: ActividadDocenteAdministrativa;
     @Prop({ type: [ActividadExtraUniversitariaSchema], _id: false })
     actividadExtraUniversitaria: ActividadExtraUniversitaria[];
     @Prop({ type: [ActividadAdministrativaSchema], _id: false })

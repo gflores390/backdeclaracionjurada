@@ -22,38 +22,49 @@ interface DatosPersonales {
     celular: string;
     correoElectronico: string;
 }
+
+interface Horarios {
+    dia?: string;
+    inicio?: string;
+    fin?: string;
+    orden?: number;
+}
+
 interface ActividadDocenteAdministrativaData {
     dependenciaDecanaturaArea?: string;
     carreraInstituto?: string;
     materiaCargo?: string;
     categoriaDocenteAdministrativo?: string;
     cargaHoraria?: string;
-    dias?: string;
-    horasHorarios?: string;
+    horarios?: Horarios[];
     totalGanadoBs?: number;
 }
+
 interface ActividadDocenteAdministrativa {
-    data: ActividadDocenteAdministrativaData;
+    data?: ActividadDocenteAdministrativaData[];
     bonoDeAntiguedad?: number;
     totalGanadoTotalBs?: number;
 }
+
 interface ActividadExtraUniversitaria {
     nombreInstitucion?: string;
     nivelCargoOcupacional?: string;
     actividadPublicaPrivada?: string;
-    diasLaborales?: string;
     tiempoCompletoCargaHoraria?: string;
+    horarios?: Horarios[];
     totalGanado?: number;
 }
+
 interface ActividadAdministrativa {
     nombreInstitucion?: string;
     nivelCargoOcupacional?: string;
     actividadPublicaPrivada?: string;
     modalidadContrato?: string;
-    diasHorarioFunciones?: string;
     cargaHoraria?: string;
+    horarios?: Horarios[];
     totalGanado?: number;
 }
+
 interface ProfesionalJubilado {
     nombreInstitucion?: string;
     nivelCargo?: string;
@@ -79,7 +90,7 @@ interface CompatibilidadSumatoria {
 export interface DeclaracionData {
     _id: string;
     datosPersonales: DatosPersonales;
-    actividadDocenteAdministrativa: ActividadDocenteAdministrativa[];
+    actividadDocenteAdministrativa: ActividadDocenteAdministrativa;
     actividadExtraUniversitaria: ActividadExtraUniversitaria[];
     actividadAdministrativa: ActividadAdministrativa[];
     profesionalJubilado: ProfesionalJubilado[];

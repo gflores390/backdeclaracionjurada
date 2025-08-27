@@ -7,11 +7,11 @@ export const footerSection = (currentPage: number, pageCount: number, pageSize: 
             {
                 // Columna para el lado izquierdo
                 stack: [
-                    {
-                        text: `Usuario: ____ /  ${user}`,
-                        alignment: 'left',
-                        fontSize: 7,
-                    },
+                    // {
+                    //     text: `Usuario: ____ /  ${user}`,
+                    //     alignment: 'left',
+                    //     fontSize: 7,
+                    // },
                     {
                         canvas: [
                             {

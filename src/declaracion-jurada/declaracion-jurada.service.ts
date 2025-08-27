@@ -193,9 +193,11 @@ export class DeclaracionJuradaService {
 
   private calcularCompatibilidadSumatoria(dto: CreateDeclaracionJuradaDto | UpdateDeclaracionJuradaDto) {
     let sumatoria = 0;
-    sumatoria += dto.actividadDocenteAdministrativa?.reduce(
-      (acc, act) => acc + ((act.totalGanadoTotalBs || 0) + (act.bonoDeAntiguedad || 0)), 0
+    sumatoria += dto.actividadDocenteAdministrativa?.data?.reduce(
+      (acc, act) => acc + ((act.totalGanadoBs || 0)), 0
     ) || 0;
+
+    sumatoria += dto.actividadDocenteAdministrativa?.bonoDeAntiguedad || 0;
 
     sumatoria += dto.actividadExtraUniversitaria?.reduce(
       (acc, act) => acc + ((act.totalGanado || 0)), 0
@@ -211,7 +213,7 @@ export class DeclaracionJuradaService {
 
     // TODO: HAY QUE AVERIGUAR COMO FUNCIONA LA LOGICA DE ESTE
     // Compatibilidades opcionales(texto)
-    const compatHorario = (dto.actividadDocenteAdministrativa?.length || 0) > 1 ? "INCOMPATIBLE" : "COMPATIBLE";
+    const compatHorario = "INCOMPATIBLE";
     const compatCarga = (dto.actividadAdministrativa?.length || 0) > 2 ? "INCOMPATIBLE" : "COMPATIBLE";
     const compatSalarial = sumatoria > 20000 ? "INCOMPATIBLE" : "COMPATIBLE";
     return {
