@@ -147,7 +147,7 @@ export const DeclaracionJuradaSchema = SchemaFactory.createForClass(DeclaracionJ
 // para  las mayusculas
 // Middleware pre-save
 // Lista de exclusión
-const EXCLUDE_FIELDS = ['correoElectronico', 'email', 'otraPropiedadQueNoQuieres'];
+const EXCLUDE_FIELDS = ['correoElectronico', 'email'];
 
 // pre-save
 DeclaracionJuradaSchema.pre('save', function (next) {
