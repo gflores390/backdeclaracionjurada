@@ -7,18 +7,33 @@ import { Model } from 'mongoose';
 import { PrinterService } from 'src/printer/printer.service';
 import { getDeclaracionJuradaByIDReport } from 'src/reports';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
+import { DatosPersonales } from './schemas/datos-personales.schema';
+import mongoose from 'mongoose';
 
 @Injectable()
 export class DeclaracionJuradaService {
   constructor(
     @InjectModel(DeclaracionJurada.name) private readonly declaracionModel: Model<DeclaracionJurada>,
-    private readonly printerService: PrinterService
+    private readonly printerService: PrinterService,
+    @InjectModel(DatosPersonales.name)
+    private readonly datosPersonalesModel: Model<DatosPersonales>
   ) { }
 
-  async create(createDeclaracionJuradaDto: CreateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
+  async upsertDeclaracion(createDeclaracionJuradaDto: CreateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
     createDeclaracionJuradaDto.compatibilidadSumatoria = this.calcularCompatibilidadSumatoria(createDeclaracionJuradaDto);
-    const created = new this.declaracionModel(createDeclaracionJuradaDto);
-    const declaracion = await created.save();
+
+    const datosPersonales = await this.datosPersonalesModel.findOneAndUpdate(
+      { 'documentoIdentidad.numero': createDeclaracionJuradaDto.datosPersonales.documentoIdentidad.numero },
+      createDeclaracionJuradaDto.datosPersonales,
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    const declaracion = new this.declaracionModel({
+      ...createDeclaracionJuradaDto,
+      datosPersonales: new mongoose.Types.ObjectId(datosPersonales._id as mongoose.Types.ObjectId),
+    });
+
+    await declaracion.save();
     if (!declaracion) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,
@@ -28,9 +43,17 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
+  async existeCarnet(ci: string): Promise<boolean> {
+    return (await this.datosPersonalesModel.findOne({
+      "documentoIdentidad.numero": ci
+    })) ? true : false;
+  }
+
   async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
     const { limit = 10, offset = 1 } = paginationDTO;
     const declaracion = await this.declaracionModel.find()
+      .populate({ path: "datosPersonales", select: "-__v -_id", })
+      .sort({ _id: -1 })
       .skip((offset - 1) * limit)
       .limit(limit).exec();
     const count = await this.declaracionModel.countDocuments().exec();
@@ -44,31 +67,20 @@ export class DeclaracionJuradaService {
     return { declaracion, totalPages };
   }
 
-  async findAllPersonas(): Promise<DeclaracionJurada[]> {
-    const declaracion = await this.declaracionModel.find(
-      {},
-      {
-        datosPersonales: true,
-      }
-
-    ).exec();
-    if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
-        message: 'No se pudo encontrar la declaración jurada.'
-      });
-    }
-    return declaracion;
-  }
-
-  async findAllExpedido(expedido: string): Promise<DeclaracionJurada[]> {
+  async findAllExpedido(expedido: string): Promise<DatosPersonales[]> {
     // Busca declaraciones juradas donde 'expedido' coincida exactamente (sin importar mayúsculas/minúsculas).
     // Usa regex con ^ y $ para coincidencia exacta y 'i' para case-insensitive.
-    const declaracion = await this.declaracionModel.find({
-      'datosPersonales.documentoIdentidad.expedido': {
-        $regex: new RegExp(`^${expedido.trim().toUpperCase()}$`, 'i')
+    const declaracion = await this.datosPersonalesModel.find(
+      {
+        'documentoIdentidad.expedido': {
+          $regex: new RegExp(`^${expedido.trim().toUpperCase()}$`, 'i')
+        },
       },
-    }).exec();
+      {
+        __v: 0
+      }
+    )
+      .exec();
     if (!declaracion) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,
@@ -78,55 +90,60 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
-  async findPersona(parametro: string): Promise<DeclaracionJurada> {
+  async findPersona(parametro: string): Promise<DatosPersonales> {
     // Busca declaraciones juradas donde 'parametro' coincida exactamente (sin importar mayúsculas/minúsculas).
     // Usa regex con ^ y $ para coincidencia exacta y 'i' para case-insensitive.
-    const declaracion = await this.declaracionModel.findOne({
+    const declaracion = await this.datosPersonalesModel.findOne({
       $or: [
         {
           // Busca coincidencia exacta en número de documento (CI)
           // ^ y $ aseguran que toda la cadena coincida exactamente
           // flag 'i' hace la búsqueda insensible a mayúsculas/minúsculas
-          'datosPersonales.documentoIdentidad.numero': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
+          'documentoIdentidad.numero': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
         },
         {
           // Busca que el parámetro aparezca en cualquier parte del nombre (LIKE)
           // Sin ^ ni $ para permitir coincidencia parcial
           // flag 'i' insensible a mayúsculas/minúsculas
-          'datosPersonales.nombres': new RegExp(parametro.trim(), 'i')
+          'nombres': new RegExp(parametro.trim(), 'i')
         },
         {
           // Busca coincidencia al inicio del apellido paterno
           // ^ asegura que la cadena comience con el parámetro
           // Sin $ permite que haya más texto después
           // flag 'i' insensible a mayúsculas/minúsculas
-          'datosPersonales.paterno': new RegExp(`^${parametro.trim().toUpperCase()}`, 'i')
+          'paterno': new RegExp(`^${parametro.trim().toUpperCase()}`, 'i')
         },
         {
           // Busca coincidencia exacta en apellido materno
           // ^ y $ aseguran que toda la cadena coincida exactamente
           // flag 'i' insensible a mayúsculas/minúsculas
-          'datosPersonales.materno': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
+          'materno': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
         },
         {
           // Busca coincidencia exacta en apellido de casada
           // ^ y $ aseguran que toda la cadena coincida exactamente
           // flag 'i' insensible a mayúsculas/minúsculas
-          'datosPersonales.apellidoCasada': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
+          'apellidoCasada': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
         },
       ]
-    }).exec();
+    }, {
+      __v: 0
+    })
+      .exec();
     if (!declaracion) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,
-        message: 'No se pudo encontrar la declaración jurada.'
+        message: 'No se pudo encontrar la persona.'
       });
     }
     return declaracion;
   }
 
   async findOne(id: string): Promise<DeclaracionJurada> {
-    const declaracion = await this.declaracionModel.findOne({ _id: id }).exec();
+    const declaracion = await this.declaracionModel.findOne({ _id: id })
+      .populate({ path: "datosPersonales", select: "-__v -_id" })
+      .exec();
     if (!declaracion) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,
@@ -136,17 +153,19 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
-  async findOnePersona(id: string): Promise<DeclaracionJurada> {
-    const declaracion = await this.declaracionModel.findOne(
+  async findOnePersona(id: string): Promise<DatosPersonales> {
+    const declaracion = await this.datosPersonalesModel.findOne(
       { _id: id },
       {
         datosPersonales: true,
+        __v: false,
       }
-    ).exec();
+    )
+      .exec();
     if (!declaracion) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,
-        message: 'No se pudo encontrar la declaración jurada.'
+        message: 'No se pudo encontrar la persona.'
       });
     }
     return declaracion;
@@ -170,7 +189,9 @@ export class DeclaracionJuradaService {
   }
 
   async remove(id: string) {
-    const declaracion = await this.declaracionModel.findOneAndDelete({ _id: id }).exec();
+    const declaracion = await this.declaracionModel.findOneAndDelete({ _id: id })
+      .populate({ path: "datosPersonales", select: "-__v -_id" })
+      .exec();
     if (!declaracion) {
       throw new NotAcceptableException({
         status: HttpStatus.NOT_FOUND,

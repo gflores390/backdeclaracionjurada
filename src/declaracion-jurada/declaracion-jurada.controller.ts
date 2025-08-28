@@ -12,12 +12,25 @@ export class DeclaracionJuradaController {
   @Post()
   async create(@Body() createDeclaracionJuradaDto: CreateDeclaracionJuradaDto, @Res() res) {
     try {
-      const declaracion = await this.declaracionJuradaService.create(createDeclaracionJuradaDto);
+      const declaracion = await this.declaracionJuradaService.upsertDeclaracion(createDeclaracionJuradaDto);
       return res.status(HttpStatus.CREATED).json(declaracion);
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
         status: 'error',
         message: error.message || 'Error al crear la declaración jurada.',
+      });
+    }
+  }
+
+  @Get("existe/:ci")
+  async existeCarnet(@Param('ci') ci: string, @Res() res) {
+    try {
+      const existe = await this.declaracionJuradaService.existeCarnet(ci);
+      return res.status(HttpStatus.OK).json({ existe });
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al verificar la existencia del carnet.',
       });
     }
   }
@@ -35,18 +48,6 @@ export class DeclaracionJuradaController {
     }
   }
 
-  @Get('personas')
-  async findAllPersonas(@Res() res) {
-    try {
-      const declaracion = await this.declaracionJuradaService.findAllPersonas();
-      return res.status(HttpStatus.OK).json(declaracion);
-    } catch (error) {
-      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al obtener las declaraciones juradas.',
-      });
-    }
-  }
 
   @Get('departamento/:expedido')
   async findAllExpedido(@Param('expedido') expedido: string, @Res() res) {

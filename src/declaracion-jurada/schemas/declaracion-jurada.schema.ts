@@ -1,60 +1,6 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Document } from "mongoose";
-
-@Schema({ _id: false })
-class DocumentoIdentidad {
-    @Prop({ required: true })
-    tipo: string;
-    @Prop({ required: true })
-    numero: string;
-    @Prop()
-    expedido?: string;
-};
-
-const DocumentoIdentidadSchema = SchemaFactory.createForClass(DocumentoIdentidad);
-
-@Schema({ _id: false })
-class Direccion {
-    @Prop()
-    zona?: string;
-    @Prop()
-    urbanizacion?: string;
-    @Prop()
-    avenida?: string;
-    @Prop()
-    calle?: string;
-    @Prop()
-    numeroDomicilio?: string;
-};
-
-const DireccionSchema = SchemaFactory.createForClass(Direccion);
-
-@Schema({ _id: false })
-class DatosPersonales {
-    @Prop(type => DocumentoIdentidadSchema)
-    documentoIdentidad: DocumentoIdentidad;
-    @Prop({ required: true })
-    nombres: string;
-    @Prop()
-    paterno?: string;
-    @Prop()
-    materno?: string;
-    @Prop()
-    apellidoCasada?: string;
-    @Prop({ required: true })
-    fechaNacimiento: Date;
-    @Prop(type => DireccionSchema)
-    direccion: Direccion;
-    @Prop()
-    telefonoDomicilio?: string;
-    @Prop({ required: true })
-    celular: string;
-    @Prop({ unique: true, required: true })
-    correoElectronico: string;
-};
-
-
-const DatosPersonalesSchema = SchemaFactory.createForClass(DatosPersonales);
+import mongoose, { Document } from "mongoose";
+import { DatosPersonales } from "./datos-personales.schema";
 
 @Schema({ _id: false })
 class Horarios {
@@ -180,7 +126,7 @@ const CompatibilidadSumatoriaSchema = SchemaFactory.createForClass(Compatibilida
 
 @Schema({ collection: 'declaracion_jurada' })
 export class DeclaracionJurada extends Document {
-    @Prop({ type: DatosPersonalesSchema, _id: false })
+    @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'DatosPersonales', required: true })
     datosPersonales: DatosPersonales;
     @Prop({ type: ActividadDocenteAdministrativaSchema, _id: false })
     actividadDocenteAdministrativa: ActividadDocenteAdministrativa;

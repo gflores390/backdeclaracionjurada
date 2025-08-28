@@ -1,3 +1,5 @@
+import { Types } from "mongoose";
+
 interface DocumentoIdentidad {
     tipo: string;
     numero: string;
@@ -89,6 +91,7 @@ interface CompatibilidadSumatoria {
 
 export interface DeclaracionData {
     _id: string;
+    // datosPersonales: Types.ObjectId | DatosPersonales;
     datosPersonales: DatosPersonales;
     actividadDocenteAdministrativa: ActividadDocenteAdministrativa;
     actividadExtraUniversitaria: ActividadExtraUniversitaria[];

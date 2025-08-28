@@ -4,14 +4,21 @@ import { DeclaracionJuradaController } from './declaracion-jurada.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { DeclaracionJurada, DeclaracionJuradaSchema } from './schemas/declaracion-jurada.schema';
 import { PrinterModule } from 'src/printer/printer.module';
+import { DatosPersonales, DatosPersonalesSchema } from './schemas/datos-personales.schema';
 
 @Module({
   imports: [
     MongooseModule.forFeature(
-      [{
-        name: DeclaracionJurada.name,
-        schema: DeclaracionJuradaSchema
-      }]
+      [
+        {
+          name: DeclaracionJurada.name,
+          schema: DeclaracionJuradaSchema
+        },
+        {
+          name: DatosPersonales.name,
+          schema: DatosPersonalesSchema
+        },
+      ]
     ),
     PrinterModule,
   ],
