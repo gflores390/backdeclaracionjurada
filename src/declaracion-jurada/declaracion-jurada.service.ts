@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
-import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
+import { CreateDeclaracionJuradaDto, HorariosDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { DeclaracionJurada } from './schemas/declaracion-jurada.schema';
@@ -65,6 +65,23 @@ export class DeclaracionJuradaService {
       });
     }
     return { declaracion, totalPages };
+  }
+
+  async findAllPersonas(paginationDTO: PaginationDto): Promise<{ personas: DatosPersonales[]; totalPages: number }> {
+    const { limit = 10, offset = 1 } = paginationDTO;
+    const personas = await this.datosPersonalesModel.find({}, { __v: false })
+      .sort({ _id: -1 })
+      .skip((offset - 1) * limit)
+      .limit(limit).exec();
+    const count = await this.datosPersonalesModel.countDocuments().exec();
+    const totalPages = Math.ceil(count / limit);
+    if (personas.length === 0) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se pudo encontrar usuarios.'
+      });
+    }
+    return { personas, totalPages };
   }
 
   async findAllExpedido(expedido: string): Promise<DatosPersonales[]> {
@@ -213,7 +230,9 @@ export class DeclaracionJuradaService {
   }
 
   private calcularCompatibilidadSumatoria(dto: CreateDeclaracionJuradaDto | UpdateDeclaracionJuradaDto) {
+    const { datosFormulario = { remuneracionSector: 20000 } } = dto;
     let sumatoria = 0;
+    let sw = true;
     sumatoria += dto.actividadDocenteAdministrativa?.data?.reduce(
       (acc, act) => acc + ((act.totalGanadoBs || 0)), 0
     ) || 0;
@@ -232,11 +251,27 @@ export class DeclaracionJuradaService {
       (acc, act) => acc + ((act.montoTitular || 0)), 0
     ) || 0;
 
-    // TODO: HAY QUE AVERIGUAR COMO FUNCIONA LA LOGICA DE ESTE
-    // Compatibilidades opcionales(texto)
-    const compatHorario = "INCOMPATIBLE";
-    const compatCarga = (dto.actividadAdministrativa?.length || 0) > 2 ? "INCOMPATIBLE" : "COMPATIBLE";
-    const compatSalarial = sumatoria > 20000 ? "INCOMPATIBLE" : "COMPATIBLE";
+
+    dto.actividadDocenteAdministrativa?.data?.forEach(act => {
+      if (act.cargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
+    });
+    dto.actividadExtraUniversitaria?.forEach(act => {
+      if (act.tiempoCompletoCargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
+    });
+    dto.actividadAdministrativa?.forEach(act => {
+      if (act.cargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
+    });
+
+    const horariosAD = dto.actividadDocenteAdministrativa?.data?.flatMap(a => a.horarios || []) || [];
+    const horariosAE = dto.actividadExtraUniversitaria?.flatMap(a => a.horarios || []) || [];
+    const horariosAA = dto.actividadAdministrativa?.flatMap(a => a.horarios || []) || [];
+
+    // TODO: HAY QUE AVERIGUAR COMO FUNCIONA LA LOGICA DE LA COMPATIBILIDAD SALARIAL.
+    const sinChoques = this.validarHorarios(horariosAD, horariosAE, horariosAA);
+    const compatHorario = sinChoques ? "NO TENER COLISIÓN DE HORARIOS " : "TENER COLISIÓN DE HORARIOS";
+    const compatCarga = sw ? "NO SUPERO EL TIEMPO COMPLETO Y MEDIO ESTABLECIDO" : "SÍ SUPERO EL TIEMPO COMPLETO Y MEDIO ESTABLECIDO";
+    const remuneracionSector = datosFormulario?.remuneracionSector ?? 0;
+    const compatSalarial = sumatoria > remuneracionSector ? "NO SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE" : "SÍ SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE";
     return {
       CompatibilidadHorario: compatHorario,
       CompatibilidadCargaHorario: compatCarga,
@@ -244,4 +279,61 @@ export class DeclaracionJuradaService {
       sumatoriaTotal: sumatoria
     };
   }
+
+  private calcularTotalHoras = (horarios: { inicio?: string; fin?: string; }[]): number => {
+    const convertirHoraAMinutos = (hora?: string): number => {
+      if (!hora) return 0;
+      const [hh, mm] = hora.split(":").map(Number);
+      return hh * 60 + mm;
+    };
+
+    const totalMinutos = horarios.reduce((acumulador, horario) => {
+      if (horario.inicio && horario.fin) {
+        const inicio = convertirHoraAMinutos(horario.inicio);
+        const fin = convertirHoraAMinutos(horario.fin);
+        return acumulador + (fin - inicio);
+      }
+      return acumulador;
+    }, 0);
+
+    const totalHoras = totalMinutos / 60; // Convertir a horas
+    return totalHoras; // devuelve número en horas
+  };
+
+  //  Verifica colisiones de horarios en múltiples listas
+  private validarHorarios(...listas: HorariosDto[][]): boolean {
+    const convertirHoraAMinutos = (hora?: string): number => {
+      if (!hora) return 0;
+      const [hh, mm] = hora.split(":").map(Number);
+      return hh * 60 + mm;
+    };
+
+    const todosLosHorarios = listas.flat();
+    const horariosPorDia: Record<string, { inicio: number; fin: number }[]> = {};
+
+    for (const h of todosLosHorarios) {
+      if (!h.dia || !h.inicio || !h.fin) continue;
+
+      const inicio = convertirHoraAMinutos(h.inicio);
+      const fin = convertirHoraAMinutos(h.fin);
+
+      if (!horariosPorDia[h.dia]) {
+        horariosPorDia[h.dia] = [];
+      }
+
+      // Revisamos si choca con un horario existente en ese día
+      for (const rango of horariosPorDia[h.dia]) {
+        const hayChoque = inicio < rango.fin && fin > rango.inicio;
+        if (hayChoque) {
+          return false; // choque encontrado
+        }
+      }
+
+      horariosPorDia[h.dia].push({ inicio, fin });
+    }
+
+    return true; // sin choques
+  }
+
+
 }

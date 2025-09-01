@@ -761,7 +761,7 @@ export const getDeclaracionJuradaByIDReport =
                     margin: [0, 0, 0, 5]
                 },
                 {
-                    text: `¿Son iguales o superiores al del Presidente del Estado Plurinacional de Bolivia ? SI[]    NO[]`,
+                    text: `¿Son iguales o superiores al del Presidente del Estado Plurinacional de Bolivia ? SI [   ]    NO [   ]`,
                     style: 'text',
                     alignment: 'center',
                     margin: [0, 0, 0, 5]
@@ -822,3 +822,5 @@ export const getDeclaracionJuradaByIDReport =
 
         return docDefinition;
     };
+
+

@@ -82,7 +82,7 @@ class DatosPersonalesDto {
     correoElectronico: string;
 }
 
-class HorariosDto {
+export class HorariosDto {
     @IsOptional()
     @IsString({ message: 'El día debe ser texto.' })
     dia?: string;
@@ -119,8 +119,8 @@ class ActividadDocenteAdministrativaDataDto {
     categoriaDocenteAdministrativo?: string;
 
     @IsOptional()
-    @IsString({ message: 'La carga horaria debe ser texto.' })
-    cargaHoraria?: string;
+    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
+    cargaHoraria?: number;
 
     @IsOptional()
     @IsArray({ message: 'Los horarios deben ser un array.' })
@@ -161,8 +161,8 @@ class ActividadExtraUniversitariaItemDto {
     actividadPublicaPrivada?: string;
 
     @IsOptional()
-    @IsString({ message: 'La carga horaria debe ser texto.' })
-    tiempoCompletoCargaHoraria?: string;
+    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
+    tiempoCompletoCargaHoraria?: number;
 
     @IsOptional()
     @IsArray({ message: 'Los horarios deben ser un array.' })
@@ -191,8 +191,8 @@ class ActividadAdministrativaItemDto {
     modalidadContrato?: string;
 
     @IsOptional()
-    @IsString({ message: 'La carga horaria debe ser texto.' })
-    cargaHoraria?: string;
+    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
+    cargaHoraria?: number;
 
     @IsOptional()
     @IsArray({ message: 'Los horarios deben ser un array.' })
@@ -256,6 +256,15 @@ class CompatibilidadSumatoriaItemDto {
     sumatoriaTotal?: number;
 }
 
+class DatosFormularioDeclaracionDto {
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de declaración debe ser una cadena de fecha válida (ej. YYYY-MM-DDTHH:mm:ss.sssZ).' })
+    fechaDeclarada?: Date;
+    @IsOptional()
+    @IsNumber({}, { message: 'La remuneración del sector debe ser un número en formato number' })
+    remuneracionSector?: number;
+}
+
 
 export class CreateDeclaracionJuradaDto {
     @ValidateNested({ message: 'Datos personales inválidos.' })
@@ -286,8 +295,12 @@ export class CreateDeclaracionJuradaDto {
     @Type(() => OtraInformacionItemDto)
     otraInformacion: OtraInformacionItemDto[];
 
-    @ValidateNested({ message: 'Elementos de otra información inválidos.' })
+    @ValidateNested({ message: 'Elementos de compatibilidad inválidos.' })
     @Type(() => CompatibilidadSumatoriaItemDto)
     compatibilidadSumatoria: CompatibilidadSumatoriaItemDto;
+
+    @ValidateNested({ message: 'Datos de formulario inválidos.' })
+    @Type(() => DatosFormularioDeclaracionDto)
+    datosFormulario: DatosFormularioDeclaracionDto;
 
 }

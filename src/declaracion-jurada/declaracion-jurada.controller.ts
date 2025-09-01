@@ -48,6 +48,19 @@ export class DeclaracionJuradaController {
     }
   }
 
+  @Get('personas')
+  async findAllPersonas(@Query() paginationDto: PaginationDto, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findAllPersonas(paginationDto);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al obtener a los usuarios.',
+      });
+    }
+  }
+
 
   @Get('departamento/:expedido')
   async findAllExpedido(@Param('expedido') expedido: string, @Res() res) {

@@ -37,7 +37,7 @@ interface ActividadDocenteAdministrativaData {
     carreraInstituto?: string;
     materiaCargo?: string;
     categoriaDocenteAdministrativo?: string;
-    cargaHoraria?: string;
+    cargaHoraria?: number;
     horarios?: Horarios[];
     totalGanadoBs?: number;
 }
@@ -52,7 +52,7 @@ interface ActividadExtraUniversitaria {
     nombreInstitucion?: string;
     nivelCargoOcupacional?: string;
     actividadPublicaPrivada?: string;
-    tiempoCompletoCargaHoraria?: string;
+    tiempoCompletoCargaHoraria?: number;
     horarios?: Horarios[];
     totalGanado?: number;
 }
@@ -62,7 +62,7 @@ interface ActividadAdministrativa {
     nivelCargoOcupacional?: string;
     actividadPublicaPrivada?: string;
     modalidadContrato?: string;
-    cargaHoraria?: string;
+    cargaHoraria?: number;
     horarios?: Horarios[];
     totalGanado?: number;
 }
@@ -88,6 +88,12 @@ interface CompatibilidadSumatoria {
 }
 
 
+class DatosFormularioDeclaracionDto {
+    fechaDeclarada?: Date;
+    remuneracionSector?: number;
+}
+
+
 
 export interface DeclaracionData {
     _id: string;
@@ -99,5 +105,6 @@ export interface DeclaracionData {
     profesionalJubilado: ProfesionalJubilado[];
     otraInformacion: OtraInformacion[];
     compatibilidadSumatoria?: CompatibilidadSumatoria;
+    datosFormulario?: DatosFormularioDeclaracionDto;
     __v: number;
 }

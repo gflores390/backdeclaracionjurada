@@ -27,7 +27,7 @@ class Data {
     @Prop()
     categoriaDocenteAdministrativo?: string;
     @Prop()
-    cargaHoraria?: string;
+    cargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
     horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
@@ -55,7 +55,7 @@ class ActividadExtraUniversitaria {
     @Prop()
     actividadPublicaPrivada?: string;
     @Prop()
-    tiempoCompletoCargaHoraria?: string;
+    tiempoCompletoCargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
     horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
@@ -74,7 +74,7 @@ class ActividadAdministrativa {
     @Prop()
     modalidadContrato?: string;
     @Prop()
-    cargaHoraria?: string;
+    cargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
     horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
@@ -121,8 +121,15 @@ class CompatibilidadSumatoria {
 }
 const CompatibilidadSumatoriaSchema = SchemaFactory.createForClass(CompatibilidadSumatoria);
 
+@Schema({ _id: false })
+class DatosFormularioDeclaracion {
+    @Prop()
+    fechaDeclarada?: Date;
+    @Prop()
+    remuneracionSector?: number;
+}
 
-
+const DatosFormularioDeclaracionSchema = SchemaFactory.createForClass(DatosFormularioDeclaracion);
 
 @Schema({ collection: 'declaracion_jurada' })
 export class DeclaracionJurada extends Document {
@@ -140,6 +147,8 @@ export class DeclaracionJurada extends Document {
     otraInformacion: OtraInformacionAdecuacion[];
     @Prop({ type: CompatibilidadSumatoriaSchema, _id: false })
     compatibilidadSumatoria: CompatibilidadSumatoria;
+    @Prop({ type: DatosFormularioDeclaracionSchema, _id: false })
+    datosFormulario: DatosFormularioDeclaracion;
 }
 
 export const DeclaracionJuradaSchema = SchemaFactory.createForClass(DeclaracionJurada);
