@@ -78,7 +78,7 @@ export class DeclaracionJuradaController {
   @Get('persona/:parametro')
   async findPersona(@Param('parametro') parametro: string, @Res() res) {
     try {
-      const declaracion = await this.declaracionJuradaService.findPersona(parametro);
+      const declaracion = await this.declaracionJuradaService.findOneDeclaracion(parametro);
       return res.status(HttpStatus.OK).json(declaracion);
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({

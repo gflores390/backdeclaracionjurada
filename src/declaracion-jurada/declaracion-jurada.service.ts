@@ -170,6 +170,34 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
+  async findOneDeclaracion(ci: string): Promise<DeclaracionJurada> {
+    const persona = await this.datosPersonalesModel.findOne({
+      'documentoIdentidad.numero': ci.trim()
+    }).exec();
+
+    if (!persona) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se encontró la persona con ese CI.'
+      });
+    }
+    const declaracion = await this.declaracionModel
+      .findOne({ datosPersonales: persona._id })
+      .sort({ _id: -1 })
+      .populate({ path: 'datosPersonales', select: '-__v -_id' })
+      .exec();
+
+    if (!declaracion) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se encontró la declaración jurada.'
+      });
+    }
+
+    return declaracion;
+  }
+
+
   async findOnePersona(id: string): Promise<DatosPersonales> {
     const declaracion = await this.datosPersonalesModel.findOne(
       { _id: id },
