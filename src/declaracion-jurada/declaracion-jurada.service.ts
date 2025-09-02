@@ -1,4 +1,4 @@
-import { HttpStatus, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
 import { CreateDeclaracionJuradaDto, HorariosDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import { InjectModel } from '@nestjs/mongoose';
@@ -35,8 +35,8 @@ export class DeclaracionJuradaService {
 
     await declaracion.save();
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo crear la declaración jurada.'
       });
     }
@@ -93,8 +93,8 @@ export class DeclaracionJuradaService {
     )
       .exec();
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la declaración jurada.'
       });
     }
@@ -143,8 +143,8 @@ export class DeclaracionJuradaService {
     })
       .exec();
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la persona.'
       });
     }
@@ -156,8 +156,8 @@ export class DeclaracionJuradaService {
       .populate({ path: "datosPersonales", select: "-__v -_id" })
       .exec();
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la declaración jurada.'
       });
     }
@@ -182,9 +182,9 @@ export class DeclaracionJuradaService {
       .exec();
 
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
-        message: 'No se encontró la declaración jurada.'
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
+        message: `No se encontró la declaración jurada con el numero: ${ci}.`
       });
     }
 
@@ -202,8 +202,8 @@ export class DeclaracionJuradaService {
     )
       .exec();
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la persona.'
       });
     }
@@ -219,8 +219,8 @@ export class DeclaracionJuradaService {
     ).exec();
 
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la declaración jurada.'
       });
     }
@@ -232,8 +232,8 @@ export class DeclaracionJuradaService {
       .populate({ path: "datosPersonales", select: "-__v -_id" })
       .exec();
     if (!declaracion) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la declaración jurada.'
       });
     }
