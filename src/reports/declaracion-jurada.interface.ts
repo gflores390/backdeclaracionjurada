@@ -88,7 +88,7 @@ interface CompatibilidadSumatoria {
 }
 
 
-class DatosFormularioDeclaracionDto {
+interface DatosFormularioDeclaracionDto {
     fechaDeclarada?: Date;
     remuneracionSector?: number;
 }
