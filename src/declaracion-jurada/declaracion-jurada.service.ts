@@ -58,12 +58,12 @@ export class DeclaracionJuradaService {
       .limit(limit).exec();
     const count = await this.declaracionModel.countDocuments().exec();
     const totalPages = Math.ceil(count / limit);
-    if (declaracion.length === 0) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
-        message: 'No se pudo encontrar la declaración jurada.'
-      });
-    }
+    // if (declaracion.length === 0) {
+    //   throw new NotAcceptableException({
+    //     status: HttpStatus.NOT_FOUND,
+    //     message: 'No hay ninguna declaración jurada.'
+    //   });
+    // }
     return { declaracion, totalPages };
   }
 
