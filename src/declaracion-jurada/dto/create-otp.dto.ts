@@ -3,7 +3,7 @@ import { IsOptional, IsString, IsEmail, Matches } from 'class-validator';
 export class CreateOtpDto {
     @IsString()
     @Matches(/^\d{7,15}$/, { message: 'El teléfono debe ser válido (solo números, 7 a 15 dígitos)' })
-    telefono: string;
+    celular: string;
 
     @IsOptional()
     @IsEmail({}, { message: 'El correo debe ser válido' })

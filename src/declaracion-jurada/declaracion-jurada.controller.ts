@@ -148,13 +148,13 @@ export class DeclaracionJuradaController {
       const step = Number(process.env.TIME_OTP) || 30; // duración en segundos      
       const otp = this.declaracionJuradaService.generaOtp();
       await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
-        numeroDestino: createOtpDto.telefono,
+        numeroDestino: createOtpDto.celular,
         mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
       });
       const serverTime = Date.now();
       const expiresAt = serverTime + step * 1000;
       return res.status(HttpStatus.OK).json({
-        mensaje: `OTP enviado correctamente al numero ${createOtpDto.telefono}`,
+        mensaje: `OTP enviado correctamente al numero ${createOtpDto.celular}`,
         otpInfo: {
           duracionSegundos: step,            // duración en segundos
           expiracionTimestamp: expiresAt, // timestamp en ms
