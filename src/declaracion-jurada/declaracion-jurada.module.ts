@@ -5,9 +5,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { DeclaracionJurada, DeclaracionJuradaSchema } from './schemas/declaracion-jurada.schema';
 import { PrinterModule } from 'src/printer/printer.module';
 import { DatosPersonales, DatosPersonalesSchema } from './schemas/datos-personales.schema';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
+    HttpModule,
     MongooseModule.forFeature(
       [
         {

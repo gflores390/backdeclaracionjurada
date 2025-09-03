@@ -13,7 +13,9 @@ services:
     networks:
       - db_network
       - web_network
-    
+    extra_hosts:
+      - "dev.api.declaracion.posgrado.edu.bo:172.19.0.2"
+
 networks:
   db_network:
     external: true

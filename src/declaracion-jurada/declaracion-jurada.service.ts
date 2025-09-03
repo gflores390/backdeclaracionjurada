@@ -1,4 +1,4 @@
-import { BadRequestException, HttpStatus, Injectable, NotAcceptableException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, NotAcceptableException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { CreateDeclaracionJuradaDto, HorariosDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import { InjectModel } from '@nestjs/mongoose';
@@ -9,6 +9,7 @@ import { getDeclaracionJuradaByIDReport } from 'src/reports';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
 import { DatosPersonales } from './schemas/datos-personales.schema';
 import mongoose from 'mongoose';
+import * as speakeasy from 'speakeasy';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -357,5 +358,29 @@ export class DeclaracionJuradaService {
     return true; // sin choques
   }
 
+  // aquí generamos un OTP temporal (válido 30s)
+  generaOtp(): speakeasy.TotpOptions {
+    const token = speakeasy.totp({
+      secret: process.env.OTP_SECRET || 'default-secret', // clave base32
+      encoding: 'base32',
+      step: process.env.TIME_OTP || 30, // tiempo en segundos
+    });
+
+    return token;
+  }
+
+  // validar el OTP que el usuario manda
+  verificaOtp(userToken: string): boolean {
+    const verified = speakeasy.totp.verify({
+      secret: process.env.OTP_SECRET || 'default-secret',
+      encoding: 'base32',
+      token: userToken,
+      step: process.env.TIME_OTP || 30,
+      window: process.env.OTP_WINDOW || 1, // permite +-30s de tolerancia
+    });
+
+    if (!verified) throw new UnauthorizedException('Código OTP inválido o expirado');
+    return verified;
+  }
 
 }

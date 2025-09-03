@@ -3,11 +3,16 @@ import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import type { Response } from 'express';
+import { HttpService } from '@nestjs/axios';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
+import { CreateOtpDto, CheckOtpDto } from './dto/create-otp.dto';
 
 @Controller('declaracion-jurada')
 export class DeclaracionJuradaController {
-  constructor(private readonly declaracionJuradaService: DeclaracionJuradaService) { }
+  constructor(
+    private readonly declaracionJuradaService: DeclaracionJuradaService,
+    private readonly httpService: HttpService,
+  ) { }
 
   @Post()
   async create(@Body() createDeclaracionJuradaDto: CreateDeclaracionJuradaDto, @Res() res) {
@@ -135,4 +140,49 @@ export class DeclaracionJuradaController {
     pdfDoc.pipe(response);
     pdfDoc.end();
   }
+
+
+  @Post('otp/enviar')
+  async enviarOtp(@Body() createOtpDto: CreateOtpDto, @Res() res) {
+    try {
+      const step = Number(process.env.TIME_OTP) || 30; // duración en segundos      
+      const otp = this.declaracionJuradaService.generaOtp();
+      // todo
+      console.log(`${process.env.SERVICE_WHAT}/enviar-mensaje`, otp)
+      await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
+        numeroDestino: createOtpDto.telefono,
+        mensaje: `Tu código para verificar es: ${otp}. Tiene una duración de ${step} segundos.`,
+      });
+      const serverTime = Date.now();
+      const expiresAt = serverTime + step * 1000;
+      return res.status(HttpStatus.OK).json({
+        mensaje: `OTP enviado correctamente al numero ${createOtpDto.telefono}`,
+        otpInfo: {
+          duracionSegundos: step,            // duración en segundos
+          expiracionTimestamp: expiresAt, // timestamp en ms
+          expiracionLegible: new Date(expiresAt).toLocaleTimeString('es-BO'), // hora legible en español
+        }
+      });
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al eliminar la declaración jurada.',
+      });
+    }
+  }
+
+  @Post('otp/verificar')
+  verificarOtp(@Body() CheckOtpDto: CheckOtpDto, @Res() res) {
+    try {
+      const valido = this.declaracionJuradaService.verificaOtp(CheckOtpDto.codigo);
+      return res.status(HttpStatus.OK).json({ valido });
+      // return { status: valido ? 'ok' : 'error' };
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al eliminar la declaración jurada.',
+      });
+    }
+  }
+
 }
