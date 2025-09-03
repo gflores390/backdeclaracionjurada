@@ -213,18 +213,58 @@ export class DeclaracionJuradaService {
 
   async update(id: string, updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
     updateDeclaracionJuradaDto.compatibilidadSumatoria = this.calcularCompatibilidadSumatoria(updateDeclaracionJuradaDto);
-    const declaracion = await this.declaracionModel.findByIdAndUpdate(
-      { _id: id },
-      { $set: updateDeclaracionJuradaDto },
-      { new: true }
-    ).exec();
-
-    if (!declaracion) {
+    // buscar si existe la declaración
+    const declaracionExistente = await this.declaracionModel.findById(id).exec();
+    if (!declaracionExistente) {
       throw new BadRequestException({
         status: HttpStatus.BAD_REQUEST,
         message: 'No se pudo encontrar la declaración jurada.'
       });
     }
+
+    // referencia del id de datos personales
+    let datosPersonalesId: mongoose.Types.ObjectId | string =
+      (declaracionExistente.datosPersonales && (declaracionExistente.datosPersonales as any)._id)
+        ? (declaracionExistente.datosPersonales as any)._id
+        : declaracionExistente.datosPersonales;
+
+    // si el DTO trae datosPersonales, los actualizamos
+    if (updateDeclaracionJuradaDto.datosPersonales) {
+      const datosPersonales = await this.datosPersonalesModel.findOneAndUpdate(
+        { 'documentoIdentidad.numero': updateDeclaracionJuradaDto.datosPersonales.documentoIdentidad.numero },
+        updateDeclaracionJuradaDto.datosPersonales,
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+      );
+
+      if (!datosPersonales) {
+        throw new BadRequestException({
+          status: HttpStatus.BAD_REQUEST,
+          message: 'No se pudo actualizar los datos personales.'
+        });
+      }
+
+      datosPersonalesId = datosPersonales._id as mongoose.Types.ObjectId;
+    }
+
+    // actualizar la declaración jurada
+    const declaracion = await this.declaracionModel.findByIdAndUpdate(
+      id,
+      {
+        $set: {
+          ...updateDeclaracionJuradaDto,
+          datosPersonales: datosPersonalesId,
+        }
+      },
+      { new: true }
+    ).populate({ path: "datosPersonales", select: "-__v -_id" });
+
+    if (!declaracion) {
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
+        message: 'No se pudo actualizar la declaración jurada.'
+      });
+    }
+
     return declaracion;
   }
 
@@ -358,7 +398,7 @@ export class DeclaracionJuradaService {
     return true; // sin choques
   }
 
-  // aquí generamos un OTP temporal (válido 30s)
+  // aquí generamos un OTP temporal 
   generaOtp(): speakeasy.TotpOptions {
     const token = speakeasy.totp({
       secret: process.env.OTP_SECRET || 'default-secret', // clave base32
