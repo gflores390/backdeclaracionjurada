@@ -16,16 +16,17 @@ class Horarios {
 
 const HorariosSchema = SchemaFactory.createForClass(Horarios);
 
+
 @Schema({ _id: false })
-class Data {
+class ActividadDocente {
     @Prop()
     dependenciaDecanaturaArea?: string;
     @Prop()
     carreraInstituto?: string;
     @Prop()
-    materiaCargo?: string;
+    materiaSigla?: string;
     @Prop()
-    categoriaDocenteAdministrativo?: string;
+    categoriaDocente?: string;
     @Prop()
     cargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
@@ -33,18 +34,7 @@ class Data {
     @Prop({ type: Number, default: 0 })
     totalGanadoBs?: number;
 }
-const DataSchema = SchemaFactory.createForClass(Data);
-
-@Schema({ _id: false })
-class ActividadDocenteAdministrativa {
-    @Prop(type => [DataSchema])
-    data?: Data[];
-    @Prop({ type: Number, default: 0 })
-    bonoDeAntiguedad?: number;
-    @Prop({ type: Number, default: 0 })
-    totalGanadoTotalBs?: number;
-}
-const ActividadDocenteAdministrativaSchema = SchemaFactory.createForClass(ActividadDocenteAdministrativa);
+const ActividadDocenteAdministrativaSchema = SchemaFactory.createForClass(ActividadDocente);
 
 @Schema({ _id: false })
 class ActividadExtraUniversitaria {
@@ -54,10 +44,12 @@ class ActividadExtraUniversitaria {
     nivelCargoOcupacional?: string;
     @Prop()
     actividadPublicaPrivada?: string;
-    @Prop()
-    tiempoCompletoCargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
     horarios?: Horarios[];
+    @Prop()
+    cargaHoraria?: number;
+    @Prop()
+    tiempoCompleto?: number;
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
 }
