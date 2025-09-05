@@ -453,13 +453,16 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.totalGanadoBs ?? 0, style: 'dataT' },
                             ]) ?? [],
                             [
-                                ``, ``, ``, {
-                                    text: 'TOTAL GANADO (Bs.)',
-                                    style: 'dataT',
-                                    colSpan: 3,
+                                ``, ``, ``, '', {
+                                    text: (actividadDocente ?? [])
+                                        .reduce(
+                                            (acc, actividad) => acc + (actividad.cargaHoraria ?? 0),
+                                            0
+                                        ) || 0,
                                     bold: true,
-                                    alignment: 'center'
-                                }, {}, {}, {
+                                    alignment: 'center',
+                                    fontSize: 9,
+                                }, {}, {
                                     text: new Intl.NumberFormat('es-BO', {
                                         style: 'currency',
                                         currency: 'BOB',
@@ -503,7 +506,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
                                 { text: `NIVEL O CARGO OCUPACIONAL`, bold: true, style: 'labelT' },
                                 { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
-                                { text: `DÍAS LABORALES`, bold: true, style: 'labelT' },
+                                { text: `CARGA HORARIA `, bold: true, style: 'labelT' },
                                 { text: `TIEMPO COMPLETO / MEDIO TIEMPO O CARGA HORARIA`, bold: true, style: 'labelT' },
                                 { text: `TOTAL GANADO(Bs)`, bold: true, style: 'labelT' },
                             ],
@@ -521,7 +524,16 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
                             [
-                                ``, '', ``, ``, ``, {
+                                ``, '', ``, {
+                                    text: (actividadExtraUniversitaria ?? [])
+                                        .reduce(
+                                            (acc, actividad) => acc + (actividad.cargaHoraria ?? 0),
+                                            0
+                                        ) || 0,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9,
+                                }, ``, {
                                     text: new Intl.NumberFormat('es-BO', {
                                         style: 'currency',
                                         currency: 'BOB'
@@ -579,7 +591,16 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
                             [
-                                ``, '', '', ``, ``, {
+                                ``, '', '', ``, {
+                                    text: (actividadAdministrativa ?? [])
+                                        .reduce(
+                                            (acc, actividad) => acc + (actividad.cargaHoraria ?? 0),
+                                            0
+                                        ) || 0,
+                                    bold: true,
+                                    alignment: 'center',
+                                    fontSize: 9,
+                                }, {
                                     text: new Intl.NumberFormat('es-BO', {
                                         style: 'currency',
                                         currency: 'BOB'
