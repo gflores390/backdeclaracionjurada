@@ -296,11 +296,9 @@ export class DeclaracionJuradaService {
     const { datosFormulario = { remuneracionSector: 20000 } } = dto;
     let sumatoria = 0;
     let sw = true;
-    sumatoria += dto.actividadDocenteAdministrativa?.data?.reduce(
+    sumatoria += dto.actividadDocente?.reduce(
       (acc, act) => acc + ((act.totalGanadoBs || 0)), 0
     ) || 0;
-
-    sumatoria += dto.actividadDocenteAdministrativa?.bonoDeAntiguedad || 0;
 
     sumatoria += dto.actividadExtraUniversitaria?.reduce(
       (acc, act) => acc + ((act.totalGanado || 0)), 0
@@ -315,20 +313,20 @@ export class DeclaracionJuradaService {
     ) || 0;
 
 
-    dto.actividadDocenteAdministrativa?.data?.forEach(act => {
+    dto.actividadDocente?.forEach(act => {
       if (act.cargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
     });
     dto.actividadExtraUniversitaria?.forEach(act => {
-      if (act.tiempoCompletoCargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
+      if (act.cargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
     });
     dto.actividadAdministrativa?.forEach(act => {
       if (act.cargaHoraria != this.calcularTotalHoras(act.horarios || [])) sw = false;
     });
 
-    const horariosAD = dto.actividadDocenteAdministrativa?.data?.flatMap(a => a.horarios || []) || [];
+    const horariosAD = dto.actividadDocente?.flatMap(a => a.horarios || []) || [];
     const horariosAE = dto.actividadExtraUniversitaria?.flatMap(a => a.horarios || []) || [];
     const horariosAA = dto.actividadAdministrativa?.flatMap(a => a.horarios || []) || [];
-
+    console.log({ horariosAD, horariosAE, horariosAA });
     // TODO: HAY QUE AVERIGUAR COMO FUNCIONA LA LOGICA DE LA COMPATIBILIDAD SALARIAL.
     const sinChoques = this.validarHorarios(horariosAD, horariosAE, horariosAA);
     const compatHorario = sinChoques ? "NO TENER COLISIÓN DE HORARIOS " : "TENER COLISIÓN DE HORARIOS";
@@ -336,9 +334,9 @@ export class DeclaracionJuradaService {
     const remuneracionSector = datosFormulario?.remuneracionSector ?? 0;
     const compatSalarial = sumatoria > remuneracionSector ? "NO SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE" : "SÍ SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE";
     return {
-      CompatibilidadHorario: compatHorario,
-      CompatibilidadCargaHorario: compatCarga,
-      CompatibilidadSalarial: compatSalarial,
+      compatibilidadHorario: compatHorario,
+      compatibilidadCargaHorario: compatCarga,
+      compatibilidadSalarial: compatSalarial,
       sumatoriaTotal: sumatoria
     };
   }

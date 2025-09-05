@@ -145,7 +145,7 @@ export const getDeclaracionJuradaByIDReport =
     (values: Omit<DeclaracionData, '_id' | '__v'>): TDocumentDefinitions => {
         const {
             datosPersonales,
-            actividadDocenteAdministrativa,
+            actividadDocente,
             actividadExtraUniversitaria,
             actividadAdministrativa,
             profesionalJubilado,
@@ -438,11 +438,11 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `DÍAS`, bold: true, style: 'labelT' },
                                 { text: `TOTALGANADO(Bs)`, bold: true, style: 'labelT' },
                             ],
-                            ...actividadDocenteAdministrativa.data?.map((actividad) => [
+                            ...actividadDocente?.map((actividad) => [
                                 { text: actividad.dependenciaDecanaturaArea, style: 'dataT' },
                                 { text: actividad.carreraInstituto, style: 'dataT' },
-                                { text: actividad.materiaCargo, style: 'dataT' },
-                                { text: actividad.categoriaDocenteAdministrativo, style: 'dataT' },
+                                { text: actividad.materiaSigla, style: 'dataT' },
+                                { text: actividad.categoriaDocente, style: 'dataT' },
                                 { text: actividad.cargaHoraria, style: 'dataT' },
                                 {
                                     text: actividad.horarios
@@ -452,15 +452,6 @@ export const getDeclaracionJuradaByIDReport =
                                 },
                                 { text: actividad.totalGanadoBs ?? 0, style: 'dataT' },
                             ]) ?? [],
-                            [
-                                ``, ``, ``, {
-                                    text: 'BONO DE ANTIGUEDAD',
-                                    style: 'dataT',
-                                    colSpan: 3,
-                                    bold: true,
-                                    alignment: 'center'
-                                }, {}, {}, ``,
-                            ],
                             [
                                 ``, ``, ``, {
                                     text: 'TOTAL GANADO (Bs.)',
@@ -473,7 +464,7 @@ export const getDeclaracionJuradaByIDReport =
                                         style: 'currency',
                                         currency: 'BOB',
                                     }).format(
-                                        (actividadDocenteAdministrativa?.data ?? [])
+                                        (actividadDocente ?? [])
                                             .reduce(
                                                 (acc, actividad) => acc + (actividad.totalGanadoBs ?? 0),
                                                 0
@@ -520,13 +511,13 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
                                 { text: actividad.nivelCargoOcupacional, style: 'dataT' },
                                 { text: actividad.actividadPublicaPrivada, style: 'dataT' },
+                                { text: actividad.cargaHoraria, style: 'dataT' },
                                 {
                                     text: actividad.horarios
                                         ?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`)
                                         .join("\n") || "",
                                     style: 'dataT'
                                 },
-                                { text: actividad.tiempoCompletoCargaHoraria, style: 'dataT' },
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
                             [
@@ -564,13 +555,12 @@ export const getDeclaracionJuradaByIDReport =
                     table: {
                         dontBreakRows: true,
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', '*'],
                         body: [
                             [
                                 { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
                                 { text: `NIVEL O CARGO OCUPACIONAL`, bold: true, style: 'labelT' },
                                 { text: `ACTIVIDAD PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
-                                { text: `MODALIDAD DE CONTRATO`, bold: true, style: 'labelT' },
                                 { text: `DÍAS Y HORARIO DE FUNCIONES`, bold: true, style: 'labelT' },
                                 { text: `CARGA HORARIA T / C M / T`, bold: true, style: 'labelT' },
                                 { text: `TOTAL GANADO SOLO INST.PÚBLICAS(Bs)`, bold: true, style: 'labelT' },
@@ -579,7 +569,6 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
                                 { text: actividad.nivelCargoOcupacional, style: 'dataT' },
                                 { text: actividad.actividadPublicaPrivada, style: 'dataT' },
-                                { text: actividad.modalidadContrato, style: 'dataT' },
                                 {
                                     text: actividad.horarios
                                         ?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`)
@@ -590,7 +579,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
                             [
-                                ``, '', '', ``, ``, ``, {
+                                ``, '', '', ``, ``, {
                                     text: new Intl.NumberFormat('es-BO', {
                                         style: 'currency',
                                         currency: 'BOB'
@@ -637,7 +626,7 @@ export const getDeclaracionJuradaByIDReport =
                             ...profesionalJubilado.map((actividad) => [
                                 { text: actividad.nombreInstitucion, style: 'dataT' },
                                 { text: actividad.nivelCargo, style: 'dataT' },
-                                { text: actividad.fechaDeJubilacion, style: 'dataT' },
+                                { text: actividad.fechaDeJubilacion ? DateFormatter.getDate(actividad.fechaDeJubilacion) : '', style: 'dataT' },
                                 { text: actividad.montoTitular, style: 'dataT' },
                             ]),
                             [
@@ -684,7 +673,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `MONTO DESCUENTO CUT(Bs.)`, bold: true, style: 'labelT' },
                             ],
                             ...otraInformacion.map((actividad) => [
-                                { text: actividad.descripcionAdecuacionSalarial, style: 'dataT' },
+                                { text: actividad.descripcionAdecuacion, style: 'dataT' },
                                 { text: actividad.institucion, style: 'dataT' },
                                 { text: actividad.documentoRespaldo, style: 'dataT' },
                                 { text: actividad.montoDescuento, style: 'dataT' },
@@ -738,9 +727,9 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: `SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO(Bs.)`, bold: true, style: 'labelT' },
                             ],
                             [
-                                { text: compatibilidadSumatoria?.CompatibilidadHorario || '', style: 'dataT' },
-                                { text: compatibilidadSumatoria?.CompatibilidadCargaHorario || '', style: 'dataT' },
-                                { text: compatibilidadSumatoria?.CompatibilidadSalarial || '', style: 'dataT' },
+                                { text: compatibilidadSumatoria?.compatibilidadHorario || '', style: 'dataT' },
+                                { text: compatibilidadSumatoria?.compatibilidadCargaHorario || '', style: 'dataT' },
+                                { text: compatibilidadSumatoria?.compatibilidadSalarial || '', style: 'dataT' },
                                 {
                                     text: new Intl.NumberFormat('es-Bo', {
                                         style: 'currency',

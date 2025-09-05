@@ -100,7 +100,7 @@ export class HorariosDto {
     orden?: number;
 }
 
-class ActividadDocenteAdministrativaDataDto {
+class ActividadDocenteDto {
 
     @IsOptional()
     @IsString({ message: 'La dependencia/decanatura/área debe ser texto.' })
@@ -112,11 +112,15 @@ class ActividadDocenteAdministrativaDataDto {
 
     @IsOptional()
     @IsString({ message: 'La materia/cargo debe ser texto.' })
-    materiaCargo?: string;
+    materiaSigla?: string;
 
     @IsOptional()
     @IsString({ message: 'La categoría docente/administrativo debe ser texto.' })
-    categoriaDocenteAdministrativo?: string;
+    categoriaDocente?: string;
+
+    @IsOptional()
+    @IsString({ message: 'El cargo debe ser texto.' })
+    cargo?: string;
 
     @IsOptional()
     @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
@@ -131,22 +135,7 @@ class ActividadDocenteAdministrativaDataDto {
     totalGanadoBs?: number;
 }
 
-class ActividadDocenteAdministrativaItemDto {
-    @IsArray({ message: 'Otra información debe ser un array.' })
-    @ValidateNested({ message: 'Datos de actividad docente/administrativa inválidos.' })
-    @Type(() => ActividadDocenteAdministrativaDataDto)
-    data?: ActividadDocenteAdministrativaDataDto[];
-
-    @IsOptional()
-    @IsNumber({}, { message: 'Debe ser un número en formato texto.' })
-    bonoDeAntiguedad?: number;
-
-    @IsOptional()
-    @IsNumber({}, { message: 'El total ganado total (Bs) debe ser un número.' })
-    totalGanadoTotalBs?: number;
-}
-
-class ActividadExtraUniversitariaItemDto {
+class ActividadExtraUniversitariaDto {
 
     @IsOptional()
     @IsString({ message: 'El nombre de la institución debe ser texto.' })
@@ -161,19 +150,19 @@ class ActividadExtraUniversitariaItemDto {
     actividadPublicaPrivada?: string;
 
     @IsOptional()
-    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
-    tiempoCompletoCargaHoraria?: number;
-
-    @IsOptional()
     @IsArray({ message: 'Los horarios deben ser un array.' })
     horarios?: HorariosDto[];
+
+    @IsOptional()
+    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
+    cargaHoraria?: number;
 
     @IsOptional()
     @IsNumber({}, { message: 'El total ganado debe ser un número en formato texto.' })
     totalGanado?: number;
 }
 
-class ActividadAdministrativaItemDto {
+class ActividadAdministrativaDto {
     @IsOptional()
     @IsString({ message: 'El nombre de la institución debe ser texto.' })
     nombreInstitucion?: string;
@@ -191,18 +180,18 @@ class ActividadAdministrativaItemDto {
     modalidadContrato?: string;
 
     @IsOptional()
-    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
-    cargaHoraria?: number;
-
-    @IsOptional()
     @IsArray({ message: 'Los horarios deben ser un array.' })
     horarios?: HorariosDto[];
+
+    @IsOptional()
+    @IsNumber({}, { message: 'La carga horaria debe ser un número.' })
+    cargaHoraria?: number;
 
     @IsOptional()
     @IsNumber({}, { message: 'El total ganado debe ser un número en formato texto.' })
     totalGanado?: number;
 }
-class ProfesionalJubiladoItemDto {
+class ProfesionalJubiladoDto {
     @IsOptional()
     @IsString({ message: 'El nombre de la institución debe ser texto.' })
     nombreInstitucion?: string;
@@ -220,10 +209,10 @@ class ProfesionalJubiladoItemDto {
     montoTitular?: number;
 }
 
-class OtraInformacionItemDto {
+class OtraInformacionDto {
     @IsOptional()
     @IsString({ message: 'La descripción de adecuación salarial debe ser texto.' })
-    descripcionAdecuacionSalarial?: string;
+    descripcionAdecuacion?: string;
 
     @IsOptional()
     @IsString({ message: 'La institución debe ser texto.' })
@@ -238,18 +227,18 @@ class OtraInformacionItemDto {
     montoDescuento?: number;
 }
 
-class CompatibilidadSumatoriaItemDto {
+class CompatibilidadSumatoriaDto {
     @IsOptional()
     @IsString({ message: 'La compatibilidad de horario debe ser texto.' })
-    CompatibilidadHorario?: string;
+    compatibilidadHorario?: string;
 
     @IsOptional()
     @IsString({ message: 'La compatibilidad de carga horaria debe ser un número en formato texto.' })
-    CompatibilidadCargaHorario?: string;
+    compatibilidadCargaHorario?: string;
 
     @IsOptional()
     @IsString({ message: 'La institución debe ser texto.' })
-    CompatibilidadSalarial?: string;
+    compatibilidadSalarial?: string;
 
     @IsOptional()
     @IsNumber({}, { message: 'La sumatoria total debe ser un número en formato texto.' })
@@ -271,33 +260,34 @@ export class CreateDeclaracionJuradaDto {
     @Type(() => DatosPersonalesDto)
     datosPersonales: DatosPersonalesDto;
 
-    @ValidateNested({ message: 'Elementos de actividad docente administrativa inválidos.' })
-    @Type(() => ActividadDocenteAdministrativaItemDto)
-    actividadDocenteAdministrativa: ActividadDocenteAdministrativaItemDto;
+    @IsArray({ message: 'La actividad docente administrativa debe ser un array.' })
+    @ValidateNested({ message: 'Elementos de actividad docente inválidos.' })
+    @Type(() => ActividadDocenteDto)
+    actividadDocente: ActividadDocenteDto[];
 
     @IsArray({ message: 'La actividad extra universitaria debe ser un array.' })
     @ValidateNested({ message: 'Elementos de actividad extra universitaria inválidos.' })
-    @Type(() => ActividadExtraUniversitariaItemDto)
-    actividadExtraUniversitaria: ActividadExtraUniversitariaItemDto[];
+    @Type(() => ActividadExtraUniversitariaDto)
+    actividadExtraUniversitaria: ActividadExtraUniversitariaDto[];
 
     @IsArray({ message: 'La actividad administrativa debe ser un array.' })
     @ValidateNested({ message: 'Elementos de actividad administrativa inválidos.' })
-    @Type(() => ActividadAdministrativaItemDto)
-    actividadAdministrativa: ActividadAdministrativaItemDto[];
+    @Type(() => ActividadAdministrativaDto)
+    actividadAdministrativa: ActividadAdministrativaDto[];
 
     @IsArray({ message: 'Los profesionales jubilados deben ser un array.' })
     @ValidateNested({ message: 'Elementos de profesional jubilado inválidos.' })
-    @Type(() => ProfesionalJubiladoItemDto)
-    profesionalJubilado: ProfesionalJubiladoItemDto[];
+    @Type(() => ProfesionalJubiladoDto)
+    profesionalJubilado: ProfesionalJubiladoDto[];
 
     @IsArray({ message: 'Otra información debe ser un array.' })
     @ValidateNested({ message: 'Elementos de otra información inválidos.' })
-    @Type(() => OtraInformacionItemDto)
-    otraInformacion: OtraInformacionItemDto[];
+    @Type(() => OtraInformacionDto)
+    otraInformacion: OtraInformacionDto[];
 
     @ValidateNested({ message: 'Elementos de compatibilidad inválidos.' })
-    @Type(() => CompatibilidadSumatoriaItemDto)
-    compatibilidadSumatoria: CompatibilidadSumatoriaItemDto;
+    @Type(() => CompatibilidadSumatoriaDto)
+    compatibilidadSumatoria: CompatibilidadSumatoriaDto;
 
     @ValidateNested({ message: 'Datos de formulario inválidos.' })
     @Type(() => DatosFormularioDeclaracionDto)

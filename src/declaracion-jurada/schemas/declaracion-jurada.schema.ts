@@ -28,13 +28,15 @@ class ActividadDocente {
     @Prop()
     categoriaDocente?: string;
     @Prop()
+    cargo?: string;
+    @Prop()
     cargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
     horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
     totalGanadoBs?: number;
 }
-const ActividadDocenteAdministrativaSchema = SchemaFactory.createForClass(ActividadDocente);
+const ActividadDocenteSchema = SchemaFactory.createForClass(ActividadDocente);
 
 @Schema({ _id: false })
 class ActividadExtraUniversitaria {
@@ -48,8 +50,6 @@ class ActividadExtraUniversitaria {
     horarios?: Horarios[];
     @Prop()
     cargaHoraria?: number;
-    @Prop()
-    tiempoCompleto?: number;
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
 }
@@ -65,10 +65,10 @@ class ActividadAdministrativa {
     actividadPublicaPrivada?: string;
     @Prop()
     modalidadContrato?: string;
-    @Prop()
-    cargaHoraria?: number;
     @Prop({ type: [HorariosSchema] })
     horarios?: Horarios[];
+    @Prop()
+    cargaHoraria?: number;
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
 }
@@ -88,9 +88,9 @@ class ProfesionalJubilado {
 const ProfesionalJubiladoSchema = SchemaFactory.createForClass(ProfesionalJubilado);
 
 @Schema({ _id: false })
-class OtraInformacionAdecuacion {
+class OtraInformacion {
     @Prop()
-    descripcionAdecuacionSalarial?: string;
+    descripcionAdecuacion?: string;
     @Prop()
     institucion?: string;
     @Prop()
@@ -98,16 +98,16 @@ class OtraInformacionAdecuacion {
     @Prop({ type: Number, default: 0 })
     montoDescuento?: number;
 }
-const OtraInformacionAdecuacionSchema = SchemaFactory.createForClass(OtraInformacionAdecuacion);
+const OtraInformacionSchema = SchemaFactory.createForClass(OtraInformacion);
 
 @Schema({ _id: false })
 class CompatibilidadSumatoria {
     @Prop()
-    CompatibilidadHorario?: string;
+    compatibilidadHorario?: string;
     @Prop()
-    CompatibilidadCargaHorario?: string;
+    compatibilidadCargaHorario?: string;
     @Prop()
-    CompatibilidadSalarial?: string;
+    compatibilidadSalarial?: string;
     @Prop({ type: Number, default: 0 })
     sumatoriaTotal?: number;
 }
@@ -127,16 +127,16 @@ const DatosFormularioDeclaracionSchema = SchemaFactory.createForClass(DatosFormu
 export class DeclaracionJurada extends Document {
     @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'DatosPersonales', required: true })
     datosPersonales: DatosPersonales;
-    @Prop({ type: ActividadDocenteAdministrativaSchema, _id: false })
-    actividadDocenteAdministrativa: ActividadDocenteAdministrativa;
+    @Prop({ type: [ActividadDocenteSchema], _id: false })
+    actividadDocente: ActividadDocente[];
     @Prop({ type: [ActividadExtraUniversitariaSchema], _id: false })
     actividadExtraUniversitaria: ActividadExtraUniversitaria[];
     @Prop({ type: [ActividadAdministrativaSchema], _id: false })
     actividadAdministrativa: ActividadAdministrativa[];
     @Prop({ type: [ProfesionalJubiladoSchema], _id: false })
     profesionalJubilado: ProfesionalJubilado[];
-    @Prop({ type: [OtraInformacionAdecuacionSchema], _id: false })
-    otraInformacion: OtraInformacionAdecuacion[];
+    @Prop({ type: [OtraInformacionSchema], _id: false })
+    otraInformacion: OtraInformacion[];
     @Prop({ type: CompatibilidadSumatoriaSchema, _id: false })
     compatibilidadSumatoria: CompatibilidadSumatoria;
     @Prop({ type: DatosFormularioDeclaracionSchema, _id: false })
