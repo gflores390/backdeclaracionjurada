@@ -424,10 +424,8 @@ export const getDeclaracionJuradaByIDReport =
                 {
                     layout: dottedBorderTableLayout,
                     table: {
-                        // headers are automatically repeated if the table spans over multiple pages
-                        // you can declare how many rows should be treated as headers
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        widths: ['*', 60, 50, 60, 40, 70, 60],
                         body: [
                             [
                                 { text: `DEPENDENCIA, DECANATURA, AREA O ADMINISTRATIVA`, bold: true, style: 'labelT' },
@@ -452,7 +450,7 @@ export const getDeclaracionJuradaByIDReport =
                                 },
                                 { text: actividad.totalGanadoBs ?? 0, style: 'dataT' },
                             ]) ?? [],
-                            [
+                            (actividadDocente?.length ?? 0) > 0 ? [
                                 ``, ``, ``, '', {
                                     text: (actividadDocente ?? [])
                                         .reduce(
@@ -477,7 +475,18 @@ export const getDeclaracionJuradaByIDReport =
                                     alignment: 'center',
                                     fontSize: 9,
                                 },
-                            ],
+                            ] :
+                                [
+                                    {
+                                        text: 'No aplica',
+                                        bold: true,
+                                        alignment: 'center',
+                                        fontSize: 9,
+                                        colSpan: 7,
+                                    },
+                                    "", "", "", "", "", ""
+                                ]
+
                         ],
                     },
                     margin: [0, 0, 0, 5]
@@ -500,7 +509,7 @@ export const getDeclaracionJuradaByIDReport =
                     table: {
                         dontBreakRows: true,
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        widths: ['*', 80, 50, 50, 80, 60],
                         body: [
                             [
                                 { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
@@ -523,7 +532,7 @@ export const getDeclaracionJuradaByIDReport =
                                 },
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
-                            [
+                            (actividadExtraUniversitaria.length > 0) ? [
                                 ``, '', ``, {
                                     text: (actividadExtraUniversitaria ?? [])
                                         .reduce(
@@ -544,7 +553,17 @@ export const getDeclaracionJuradaByIDReport =
                                     alignment: 'center',
                                     fontSize: 9
                                 },
-                            ],
+                            ] :
+                                [
+                                    {
+                                        text: 'No aplica',
+                                        bold: true,
+                                        alignment: 'center',
+                                        fontSize: 9,
+                                        colSpan: 6,
+                                    },
+                                    "", "", "", "", ""
+                                ],
                         ],
                     },
                     margin: [0, 0, 0, 5]
@@ -567,7 +586,7 @@ export const getDeclaracionJuradaByIDReport =
                     table: {
                         dontBreakRows: true,
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', 'auto', 'auto', '*'],
+                        widths: ['*', 80, 70, 70, 50, 60],
                         body: [
                             [
                                 { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
@@ -590,7 +609,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.cargaHoraria, style: 'dataT' },
                                 { text: actividad.totalGanado, style: 'dataT' },
                             ]),
-                            [
+                            (actividadAdministrativa.length > 0) ? [
                                 ``, '', '', ``, {
                                     text: (actividadAdministrativa ?? [])
                                         .reduce(
@@ -612,7 +631,17 @@ export const getDeclaracionJuradaByIDReport =
                                     alignment: 'center',
                                     fontSize: 9
                                 },
-                            ],
+                            ] :
+                                [
+                                    {
+                                        text: 'No aplica',
+                                        bold: true,
+                                        alignment: 'center',
+                                        fontSize: 9,
+                                        colSpan: 6,
+                                    },
+                                    "", "", "", "", ""
+                                ],
                         ],
                     },
                     margin: [0, 0, 0, 5]
@@ -636,7 +665,7 @@ export const getDeclaracionJuradaByIDReport =
                         dontBreakRows: true,
                         keepWithHeaderRows: 1,
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', '*'],
+                        widths: ['*', 90, 80, 150],
                         body: [
                             [
                                 { text: `NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA`, bold: true, style: 'labelT' },
@@ -650,7 +679,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.fechaDeJubilacion ? DateFormatter.getDate(actividad.fechaDeJubilacion) : '', style: 'dataT' },
                                 { text: actividad.montoTitular, style: 'dataT' },
                             ]),
-                            [
+                            (profesionalJubilado.length > 0) ? [
                                 ``, ``, ``, {
                                     text: new Intl.NumberFormat('es-BO', {
                                         style: 'currency',
@@ -662,7 +691,17 @@ export const getDeclaracionJuradaByIDReport =
                                     alignment: 'center',
                                     fontSize: 9
                                 },
-                            ],
+                            ] :
+                                [
+                                    {
+                                        text: 'No aplica',
+                                        bold: true,
+                                        alignment: 'center',
+                                        fontSize: 9,
+                                        colSpan: 4,
+                                    },
+                                    "", "", ""
+                                ],
                         ],
                     },
                     margin: [0, 0, 0, 5]
@@ -685,7 +724,7 @@ export const getDeclaracionJuradaByIDReport =
                     table: {
                         dontBreakRows: true,
                         headerRows: 1,
-                        widths: ['auto', 'auto', 'auto', '*'],
+                        widths: ['*', 80, 80, 70],
                         body: [
                             [
                                 { text: `DESCRIPCIÓN DE LA FORMA DE ADECUACIÓN EFECTUADA U OTRA INFORMACIÓN DE LA PRESENTE DECLARACIÓN JURADA`, bold: true, style: 'labelT' },
@@ -699,7 +738,7 @@ export const getDeclaracionJuradaByIDReport =
                                 { text: actividad.documentoRespaldo, style: 'dataT' },
                                 { text: actividad.montoDescuento, style: 'dataT' },
                             ]),
-                            [
+                            (otraInformacion.length > 0) ? [
                                 ``, ``, ``, {
                                     text: new Intl.NumberFormat('es-BO', {
                                         style: 'currency',
@@ -712,7 +751,17 @@ export const getDeclaracionJuradaByIDReport =
                                     alignment: 'center',
                                     fontSize: 9
                                 },
-                            ],
+                            ] :
+                                [
+                                    {
+                                        text: 'No aplica',
+                                        bold: true,
+                                        alignment: 'center',
+                                        fontSize: 9,
+                                        colSpan: 4,
+                                    },
+                                    "", "", ""
+                                ],
                         ],
                     },
                     margin: [0, 0, 0, 5]
