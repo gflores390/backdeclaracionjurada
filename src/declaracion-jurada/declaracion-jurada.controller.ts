@@ -31,7 +31,7 @@ export class DeclaracionJuradaController {
   async existeCarnet(@Param('ci') ci: string, @Res() res) {
     try {
       const existe = await this.declaracionJuradaService.existeCarnet(ci);
-      return res.status(HttpStatus.OK).json({ existe });
+      return res.status(HttpStatus.OK).json(existe);
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
         status: 'error',
@@ -145,8 +145,8 @@ export class DeclaracionJuradaController {
   @Post('otp/enviar')
   async enviarOtp(@Body() createOtpDto: CreateOtpDto, @Res() res) {
     try {
-      const step = Number(process.env.TIME_OTP) || 30; // duración en segundos      
-      const otp = this.declaracionJuradaService.generaOtp();
+      const step = Number(process.env.TIME_OTP) || 30; // duración en segundos
+      const otp = await this.declaracionJuradaService.verificaNumero(createOtpDto.celular, createOtpDto.persona);
       await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
         numeroDestino: createOtpDto.celular,
         mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,

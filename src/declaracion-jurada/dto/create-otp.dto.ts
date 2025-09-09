@@ -8,6 +8,14 @@ export class CreateOtpDto {
     @IsOptional()
     @IsEmail({}, { message: 'El correo debe ser válido' })
     correo?: string;
+
+    @IsOptional()
+    @IsString({ message: 'El campo persona debe ser una cadena de texto' })
+    persona: string;
+
+    @IsOptional()
+    @IsString({ message: 'El campo persona debe ser una cadena de texto' })
+    declaracion?: string;
 }
 
 export class CheckOtpDto {

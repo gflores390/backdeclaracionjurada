@@ -44,10 +44,36 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
-  async existeCarnet(ci: string): Promise<boolean> {
-    return (await this.datosPersonalesModel.findOne({
+  async existeCarnet(ci: string): Promise<Object> {
+    const res = await this.datosPersonalesModel.findOne({
       "documentoIdentidad.numero": ci
-    })) ? true : false;
+    }).exec();
+    if (!res) {
+      throw new NotAcceptableException({
+        status: HttpStatus.NOT_FOUND,
+        message: 'No se encontró la persona con ese CI.'
+      });
+    }
+    const declaracion = await this.declaracionModel
+      .findOne({ datosPersonales: res._id })
+      .sort({ _id: -1 })
+      .populate({ path: 'datosPersonales', select: '-__v -_id' })
+      .exec();
+    return {
+      numero: res?.celular ? this.maskPhone(res.celular) : null,
+      existe: true,
+      persona: res?._id || null,
+      declaracion: declaracion?._id || null,
+    };
+  }
+
+
+  private maskPhone(phone: string): string {
+    if (!phone || phone.length < 4) return phone;
+    const first = phone[0];
+    const second = phone[1];
+    const last = phone.slice(-2);
+    return first + second + '****' + last;
   }
 
   async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
@@ -394,6 +420,16 @@ export class DeclaracionJuradaService {
     }
 
     return true; // sin choques
+  }
+
+  async verificaNumero(numero: string, persona: string): Promise<string> {
+    const res = await this.datosPersonalesModel.findOne({
+      _id: persona
+    }).exec();
+    if (res?.celular !== numero) {
+      throw new BadRequestException('El número de celular no coincide con el registrado.');
+    }
+    return this.generaOtp();
   }
 
   // aquí generamos un OTP temporal 
