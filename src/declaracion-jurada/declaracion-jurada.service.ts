@@ -354,11 +354,12 @@ export class DeclaracionJuradaService {
     const horariosAA = dto.actividadAdministrativa?.flatMap(a => a.horarios || []) || [];
     console.log({ horariosAD, horariosAE, horariosAA });
     // TODO: HAY QUE AVERIGUAR COMO FUNCIONA LA LOGICA DE LA COMPATIBILIDAD SALARIAL.
-    const sinChoques = this.validarHorarios(horariosAD, horariosAE, horariosAA);
+    const sinChoques = this.validarHorarios(horariosAD, horariosAA);
     const compatHorario = sinChoques ? "NO TENER COLISIÓN DE HORARIOS " : "TENER COLISIÓN DE HORARIOS";
     const compatCarga = sw ? "NO SUPERO EL TIEMPO COMPLETO Y MEDIO ESTABLECIDO" : "SÍ SUPERO EL TIEMPO COMPLETO Y MEDIO ESTABLECIDO";
     const remuneracionSector = datosFormulario?.remuneracionSector ?? 0;
-    const compatSalarial = sumatoria > remuneracionSector ? "NO SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE" : "SÍ SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE";
+    console.log({ sumatoria, remuneracionSector });
+    const compatSalarial = sumatoria < remuneracionSector ? "NO SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE" : "SÍ SUPERO LA REMUNERACIÓN MAXIMA EN EL SECTOR PUBLICO VIGENTE";
     return {
       compatibilidadHorario: compatHorario,
       compatibilidadCargaHorario: compatCarga,
