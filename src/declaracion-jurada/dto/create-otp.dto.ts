@@ -9,7 +9,7 @@ export class CreateOtpDto {
     @IsEmail({}, { message: 'El correo debe ser válido' })
     correo?: string;
 
-    @IsOptional()
+    @IsString()
     @IsString({ message: 'El campo persona debe ser una cadena de texto' })
     persona: string;
 
