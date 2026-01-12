@@ -1,35 +1,42 @@
 import { Content, ContextPageSize } from "pdfmake/interfaces";
 import { DateFormatter } from "src/helpers/date-formatter";
 
-export const footerSection = (currentPage: number, pageCount: number, pageSize: ContextPageSize, user: string): Content => {
+export const footerSection = (
+    currentPage: number, 
+    pageCount: number, 
+    pageSize: ContextPageSize, 
+    user: string
+): Content => {
     return {
         columns: [
             {
-                // Columna para el lado izquierdo
                 stack: [
-                    // {
-                    //     text: `Usuario: ____ /  ${user}`,
-                    //     alignment: 'left',
-                    //     fontSize: 7,
-                    // },
+                    // Líneas decorativas superiores
                     {
                         canvas: [
+                            // Línea principal
                             {
                                 type: 'line',
-                                x1: 0, y1: 5,
-                                x2: 523, y2: 5,
+                                x1: 0,
+                                y1: 5,
+                                x2: 552,
+                                y2: 5,
                                 lineWidth: 1,
-                                lineColor: '#0083B8'
+                                lineColor: '#6B7280'
                             },
+                            // Línea secundaria
                             {
                                 type: 'line',
-                                x1: 0, y1: 7,
-                                x2: 523, y2: 7,
+                                x1: 0,
+                                y1: 7,
+                                x2: 552,
+                                y2: 7,
                                 lineWidth: 0.5,
-                                lineColor: '#0083B8'
+                                lineColor: '#6B7280'
                             }
-                        ],
+                        ]
                     },
+                    // Información del footer
                     {
                         columns: [
                             {
@@ -48,10 +55,10 @@ export const footerSection = (currentPage: number, pageCount: number, pageSize: 
                                 margin: [0, 5, 0, 0]
                             }
                         ],
-                        fontSize: 6,
+                        fontSize: 6
                     }
                 ],
-                margin: [50, 0]
+                margin: [30, 0]
             }
         ]
     };

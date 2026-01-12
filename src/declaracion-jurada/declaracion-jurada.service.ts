@@ -76,17 +76,53 @@ export class DeclaracionJuradaService {
     return first + second + '****' + last;
   }
 
+  // async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
+  //   const { limit = 10, offset = 1 } = paginationDTO;
+  //   const declaracion = await this.declaracionModel.find()
+  //     .populate({ path: "datosPersonales", select: "-__v -_id", })
+  //     .sort({ _id: -1 })
+  //     .skip((offset - 1) * limit)
+  //     .limit(limit).exec();
+  //   const count = await this.declaracionModel.countDocuments().exec();
+  //   const totalPages = Math.ceil(count / limit);
+  //   return { declaracion, totalPages };
+  // }
+
+  ///nuevG
   async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
-    const { limit = 10, offset = 1 } = paginationDTO;
-    const declaracion = await this.declaracionModel.find()
-      .populate({ path: "datosPersonales", select: "-__v -_id", })
-      .sort({ _id: -1 })
-      .skip((offset - 1) * limit)
-      .limit(limit).exec();
-    const count = await this.declaracionModel.countDocuments().exec();
-    const totalPages = Math.ceil(count / limit);
-    return { declaracion, totalPages };
-  }
+  const { limit = 10, offset = 1 } = paginationDTO;
+  
+  // ✅ FILTRO AGREGADO: Solo traer declaraciones con datosPersonales válidos
+  const declaracion = await this.declaracionModel.find({
+    datosPersonales: { $ne: null } // No sea null
+  })
+    .populate({ 
+      path: "datosPersonales", 
+      select: "-__v -_id",
+      match: { 
+        nombres: { $exists: true, $ne: null } // Asegurar que tenga nombres
+      }
+    })
+    .sort({ _id: -1 })
+    .skip((offset - 1) * limit)
+    .limit(limit)
+    .exec();
+  
+  // ✅ FILTRAR después del populate (por si populate devuelve null)
+  const declaracionesFiltradas = declaracion.filter(d => d.datosPersonales !== null);
+  
+  // ✅ CONTAR solo documentos válidos
+  const count = await this.declaracionModel.countDocuments({
+    datosPersonales: { $ne: null }
+  }).exec();
+  
+  const totalPages = Math.ceil(count / limit);
+  
+  return { 
+    declaracion: declaracionesFiltradas, 
+    totalPages 
+  };
+}
 
   async findAllPersonas(paginationDTO: PaginationDto): Promise<{ personas: DatosPersonales[]; totalPages: number }> {
     const { limit = 10, offset = 1 } = paginationDTO;
