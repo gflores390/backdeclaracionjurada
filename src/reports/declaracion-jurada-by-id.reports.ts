@@ -40,7 +40,7 @@ const style: StyleDictionary = {
         alignment: 'justify',
         margin: [0, 0, 0, 70]
     },
-    signature: { 
+    signature: {
         fontSize: 14,
         bold: true,
         alignment: 'left',
@@ -117,7 +117,7 @@ interface TableLayoutOptions {
     showRightBorder?: boolean;
     hideLastRowBorders?: boolean;
     shortenSideLines?: boolean;
-    
+
 }
 
 const createTableLayout = (options: TableLayoutOptions = {}) => {
@@ -141,33 +141,33 @@ const createTableLayout = (options: TableLayoutOptions = {}) => {
             if (hideLastRowBorders && i === node.table.body.length) {
                 return 0;
             }
-            
+
             if (showAllBorders) return 1;
-            
+
             if (i === 0) {
                 if (showTopBorder) return 1;
                 if (skipFirstHLine) return 0;
             }
-            
+
             if (i === 1 && skipSecondHLine) return 0;
-            
+
             if (i === node.table.body.length) {
                 return showBottomBorder ? 1 : 0;
             }
-            
+
             return 1;
         },
         vLineWidth: (i: number, node: any) => {
             if (showAllBorders) return 1;
-            
+
             if (i === 0) {
                 return showLeftBorder ? 1 : 0;
             }
-            
+
             if (i === node.table.widths.length) {
                 return showRightBorder ? 1 : 0;
             }
-            
+
             return 1;
         },
         hLineColor: (i: number, node: any) => {
@@ -204,21 +204,21 @@ const createTableLayout = (options: TableLayoutOptions = {}) => {
 // ==================== LAYOUTS PRE-CONFIGURADOS ====================
 const roundedTableLayout = createTableLayout();
 
-const roundedTableLayoutWithBorders = createTableLayout({ 
+const roundedTableLayoutWithBorders = createTableLayout({
     showAllBorders: true,
     hideLastRowBorders: true,
-    shortenSideLines: true 
+    shortenSideLines: true
 });
 
-const roundedTableLayoutIV = createTableLayout({ 
-    skipSecondHLine: true, 
+const roundedTableLayoutIV = createTableLayout({
+    skipSecondHLine: true,
     paddingRight: 3.6,
     showAllBorders: true,
     hideLastRowBorders: true,
     shortenSideLines: true
 });
 
-const roundedTableLayoutV = createTableLayout({ 
+const roundedTableLayoutV = createTableLayout({
     paddingRight: 3.6,
     showAllBorders: true,
     hideLastRowBorders: true,
@@ -271,7 +271,7 @@ const signatureLayout = {
 };
 
 // ==================== MARCADORES DE DEBUG ====================
-const DEBUG_ENABLED = false; 
+const DEBUG_ENABLED = false;
 
 const safeMarkers = {
     inicio: (nombre: string, altura?: number): Content[] => {
@@ -319,89 +319,89 @@ const createTableHeaderCanvas = (): Content => ({
 ///TABLA III
 const circleRadius = 7.5; // tamaño del círculo
 const createTableFooterCanvas = (tableWidth = 552, tableBottomY = 0): Content => {
-  const height = 20; // altura del footer
-  const radius = TABLE_CONFIG.borderRadius;
-  const steps = 20;
-  const offsetY = -0.8; // <--- mover todo arriba/abajo
+    const height = 20; // altura del footer
+    const radius = TABLE_CONFIG.borderRadius;
+    const steps = 20;
+    const offsetY = -0.8; // <--- mover todo arriba/abajo
 
-  const points: { x: number; y: number }[] = [];
+    const points: { x: number; y: number }[] = [];
 
-  // Parte superior recta
-  points.push({ x: 0, y: tableBottomY + offsetY });
-  points.push({ x: tableWidth, y: tableBottomY + offsetY });
+    // Parte superior recta
+    points.push({ x: 0, y: tableBottomY + offsetY });
+    points.push({ x: tableWidth, y: tableBottomY + offsetY });
 
-  // Línea vertical derecha hasta curva
-  points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
+    // Línea vertical derecha hasta curva
+    points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
 
-  // Curva inferior derecha
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior derecha
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Línea inferior hasta curva izquierda
-  points.push({ x: radius, y: tableBottomY + height + offsetY });
+    // Línea inferior hasta curva izquierda
+    points.push({ x: radius, y: tableBottomY + height + offsetY });
 
-  // Curva inferior izquierda
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: radius * (1 - Math.cos((Math.PI / 2) * t)),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior izquierda
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: radius * (1 - Math.cos((Math.PI / 2) * t)),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Último punto esquina inferior izquierda
-  points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
+    // Último punto esquina inferior izquierda
+    points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
 
-  // --- Definir las 4 líneas verticales ---
-  const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
-  const verticalLinesX = [
-    tableWidth * 0.5174,
-    tableWidth * 0.643,
-    tableWidth * 0.7427,
-    tableWidth * 0.914,
-  ]; // posiciones X de las 4 líneas
+    // --- Definir las 4 líneas verticales ---
+    const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
+    const verticalLinesX = [
+        tableWidth * 0.5174,
+        tableWidth * 0.643,
+        tableWidth * 0.7427,
+        tableWidth * 0.914,
+    ]; // posiciones X de las 4 líneas
 
-  const verticalLines: any[] = verticalLinesX.map(x => ({
-    type: 'line',
-    x1: x,
-    y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
-    x2: x,
-    y2: tableBottomY + offsetY + lineHeight, // altura de la línea
-    lineWidth: 1,
-    lineColor: COLORS.primary,
-    dash: { length: 2, space: 2 }, // opcional: línea punteada
-  }));
-
-  return {
-    canvas: [
-      {
-        type: 'polyline',
-        points,
-        lineWidth: TABLE_CONFIG.lineWidth,
+    const verticalLines: any[] = verticalLinesX.map(x => ({
+        type: 'line',
+        x1: x,
+        y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
+        x2: x,
+        y2: tableBottomY + offsetY + lineHeight, // altura de la línea
+        lineWidth: 1,
         lineColor: COLORS.primary,
-        dash: { length: 3, space: 2 },
-        closePath: true,
-      },
-      // Círculo blanco en la esquina inferior izquierda
-      {
-        type: 'ellipse',
-        x: radius,
-        y: tableBottomY + height - radius + offsetY,
-        r1: circleRadius,
-        r2: circleRadius,
-        lineWidth: 0,
-        color: 'white',
-      },
-      // Añadir las 4 líneas verticales
-      ...verticalLines,
-    ],
-    margin: [0, 0, 0, 0] as [number, number, number, number],
-  };
+        dash: { length: 2, space: 2 }, // opcional: línea punteada
+    }));
+
+    return {
+        canvas: [
+            {
+                type: 'polyline',
+                points,
+                lineWidth: TABLE_CONFIG.lineWidth,
+                lineColor: COLORS.primary,
+                dash: { length: 3, space: 2 },
+                closePath: true,
+            },
+            // Círculo blanco en la esquina inferior izquierda
+            {
+                type: 'ellipse',
+                x: radius,
+                y: tableBottomY + height - radius + offsetY,
+                r1: circleRadius,
+                r2: circleRadius,
+                lineWidth: 0,
+                color: 'white',
+            },
+            // Añadir las 4 líneas verticales
+            ...verticalLines,
+        ],
+        margin: [0, 0, 0, 0] as [number, number, number, number],
+    };
 };
 
 
@@ -409,362 +409,362 @@ const createTableFooterCanvas = (tableWidth = 552, tableBottomY = 0): Content =>
 
 
 const createTableFooterCanvasIV = (tableWidth = 552, tableBottomY = 0): Content => {
-  const height = 20; // altura del footer
-  const radius = TABLE_CONFIG.borderRadius;
-  const steps = 20;
-  const offsetY = -0.8; // <--- mover todo arriba/abajo
+    const height = 20; // altura del footer
+    const radius = TABLE_CONFIG.borderRadius;
+    const steps = 20;
+    const offsetY = -0.8; // <--- mover todo arriba/abajo
 
-  const points: { x: number; y: number }[] = [];
+    const points: { x: number; y: number }[] = [];
 
-  // Parte superior recta
-  points.push({ x: 0, y: tableBottomY + offsetY });
-  points.push({ x: tableWidth, y: tableBottomY + offsetY });
+    // Parte superior recta
+    points.push({ x: 0, y: tableBottomY + offsetY });
+    points.push({ x: tableWidth, y: tableBottomY + offsetY });
 
-  // Línea vertical derecha hasta curva
-  points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
+    // Línea vertical derecha hasta curva
+    points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
 
-  // Curva inferior derecha
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior derecha
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Línea inferior hasta curva izquierda
-  points.push({ x: radius, y: tableBottomY + height + offsetY });
+    // Línea inferior hasta curva izquierda
+    points.push({ x: radius, y: tableBottomY + height + offsetY });
 
-  // Curva inferior izquierda
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: radius * (1 - Math.cos((Math.PI / 2) * t)),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior izquierda
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: radius * (1 - Math.cos((Math.PI / 2) * t)),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Último punto esquina inferior izquierda
-  points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
+    // Último punto esquina inferior izquierda
+    points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
 
-  // --- Definir las 4 líneas verticales ---
-  const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
-  const verticalLinesX = [
-    tableWidth * 0.597121,
-    tableWidth * 0.6967,
-    tableWidth * 0.869,
-  ]; // posiciones X de las 4 líneas
+    // --- Definir las 4 líneas verticales ---
+    const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
+    const verticalLinesX = [
+        tableWidth * 0.597121,
+        tableWidth * 0.6967,
+        tableWidth * 0.869,
+    ]; // posiciones X de las 4 líneas
 
-  const verticalLines: any[] = verticalLinesX.map(x => ({
-    type: 'line',
-    x1: x,
-    y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
-    x2: x,
-    y2: tableBottomY + offsetY + lineHeight, // altura de la línea
-    lineWidth: 1,
-    lineColor: COLORS.primary,
-    dash: { length: 2, space: 2 }, // opcional: línea punteada
-  }));
-
-  return {
-    canvas: [
-      {
-        type: 'polyline',
-        points,
-        lineWidth: TABLE_CONFIG.lineWidth,
+    const verticalLines: any[] = verticalLinesX.map(x => ({
+        type: 'line',
+        x1: x,
+        y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
+        x2: x,
+        y2: tableBottomY + offsetY + lineHeight, // altura de la línea
+        lineWidth: 1,
         lineColor: COLORS.primary,
-        dash: { length: 3, space: 2 },
-        closePath: true,
-      },
-      // Círculo blanco en la esquina inferior izquierda
-      {
-        type: 'ellipse',
-        x: radius,
-        y: tableBottomY + height - radius + offsetY,
-        r1: circleRadius,
-        r2: circleRadius,
-        lineWidth: 0,
-        color: 'white',
-      },
-      // Añadir las 4 líneas verticales
-      ...verticalLines,
-    ],
-    margin: [0, 0, 0, 0] as [number, number, number, number],
-  };
+        dash: { length: 2, space: 2 }, // opcional: línea punteada
+    }));
+
+    return {
+        canvas: [
+            {
+                type: 'polyline',
+                points,
+                lineWidth: TABLE_CONFIG.lineWidth,
+                lineColor: COLORS.primary,
+                dash: { length: 3, space: 2 },
+                closePath: true,
+            },
+            // Círculo blanco en la esquina inferior izquierda
+            {
+                type: 'ellipse',
+                x: radius,
+                y: tableBottomY + height - radius + offsetY,
+                r1: circleRadius,
+                r2: circleRadius,
+                lineWidth: 0,
+                color: 'white',
+            },
+            // Añadir las 4 líneas verticales
+            ...verticalLines,
+        ],
+        margin: [0, 0, 0, 0] as [number, number, number, number],
+    };
 };
 
 
 const createTableFooterCanvasV = (tableWidth = 552, tableBottomY = 0): Content => {
-  const height = 20; // altura del footer
-  const radius = TABLE_CONFIG.borderRadius;
-  const steps = 20;
-  const offsetY = -0.8; // <--- mover todo arriba/abajo
+    const height = 20; // altura del footer
+    const radius = TABLE_CONFIG.borderRadius;
+    const steps = 20;
+    const offsetY = -0.8; // <--- mover todo arriba/abajo
 
-  const points: { x: number; y: number }[] = [];
+    const points: { x: number; y: number }[] = [];
 
-  // Parte superior recta
-  points.push({ x: 0, y: tableBottomY + offsetY });
-  points.push({ x: tableWidth, y: tableBottomY + offsetY });
+    // Parte superior recta
+    points.push({ x: 0, y: tableBottomY + offsetY });
+    points.push({ x: tableWidth, y: tableBottomY + offsetY });
 
-  // Línea vertical derecha hasta curva
-  points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
+    // Línea vertical derecha hasta curva
+    points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
 
-  // Curva inferior derecha
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior derecha
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Línea inferior hasta curva izquierda
-  points.push({ x: radius, y: tableBottomY + height + offsetY });
+    // Línea inferior hasta curva izquierda
+    points.push({ x: radius, y: tableBottomY + height + offsetY });
 
-  // Curva inferior izquierda
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: radius * (1 - Math.cos((Math.PI / 2) * t)),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior izquierda
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: radius * (1 - Math.cos((Math.PI / 2) * t)),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Último punto esquina inferior izquierda
-  points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
+    // Último punto esquina inferior izquierda
+    points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
 
-  // --- Definir las 4 líneas verticales ---
-  const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
-  const verticalLinesX = [
-    tableWidth * 0.7696,
-    tableWidth * 0.859,
-  ]; // posiciones X de las 4 líneas
+    // --- Definir las 4 líneas verticales ---
+    const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
+    const verticalLinesX = [
+        tableWidth * 0.7696,
+        tableWidth * 0.859,
+    ]; // posiciones X de las 4 líneas
 
-  const verticalLines: any[] = verticalLinesX.map(x => ({
-    type: 'line',
-    x1: x,
-    y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
-    x2: x,
-    y2: tableBottomY + offsetY + lineHeight, // altura de la línea
-    lineWidth: 1,
-    lineColor: COLORS.primary,
-    dash: { length: 2, space: 2 }, // opcional: línea punteada
-  }));
-
-  return {
-    canvas: [
-      {
-        type: 'polyline',
-        points,
-        lineWidth: TABLE_CONFIG.lineWidth,
+    const verticalLines: any[] = verticalLinesX.map(x => ({
+        type: 'line',
+        x1: x,
+        y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
+        x2: x,
+        y2: tableBottomY + offsetY + lineHeight, // altura de la línea
+        lineWidth: 1,
         lineColor: COLORS.primary,
-        dash: { length: 3, space: 2 },
-        closePath: true,
-      },
-      // Círculo blanco en la esquina inferior izquierda
-      {
-        type: 'ellipse',
-        x: radius,
-        y: tableBottomY + height - radius + offsetY,
-        r1: circleRadius,
-        r2: circleRadius,
-        lineWidth: 0,
-        color: 'white',
-      },
-      // Añadir las 4 líneas verticales
-      ...verticalLines,
-    ],
-    margin: [0, 0, 0, 0] as [number, number, number, number],
-  };
+        dash: { length: 2, space: 2 }, // opcional: línea punteada
+    }));
+
+    return {
+        canvas: [
+            {
+                type: 'polyline',
+                points,
+                lineWidth: TABLE_CONFIG.lineWidth,
+                lineColor: COLORS.primary,
+                dash: { length: 3, space: 2 },
+                closePath: true,
+            },
+            // Círculo blanco en la esquina inferior izquierda
+            {
+                type: 'ellipse',
+                x: radius,
+                y: tableBottomY + height - radius + offsetY,
+                r1: circleRadius,
+                r2: circleRadius,
+                lineWidth: 0,
+                color: 'white',
+            },
+            // Añadir las 4 líneas verticales
+            ...verticalLines,
+        ],
+        margin: [0, 0, 0, 0] as [number, number, number, number],
+    };
 };
 
 const createTableFooterCanvasVI = (tableWidth = 552, tableBottomY = 0): Content => {
-  const height = 20; // altura del footer
-  const radius = TABLE_CONFIG.borderRadius;
-  const steps = 20;
-  const offsetY = -0.8; // <--- mover todo arriba/abajo
+    const height = 20; // altura del footer
+    const radius = TABLE_CONFIG.borderRadius;
+    const steps = 20;
+    const offsetY = -0.8; // <--- mover todo arriba/abajo
 
-  const points: { x: number; y: number }[] = [];
+    const points: { x: number; y: number }[] = [];
 
-  // Parte superior recta
-  points.push({ x: 0, y: tableBottomY + offsetY });
-  points.push({ x: tableWidth, y: tableBottomY + offsetY });
+    // Parte superior recta
+    points.push({ x: 0, y: tableBottomY + offsetY });
+    points.push({ x: tableWidth, y: tableBottomY + offsetY });
 
-  // Línea vertical derecha hasta curva
-  points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
+    // Línea vertical derecha hasta curva
+    points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
 
-  // Curva inferior derecha
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior derecha
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Línea inferior hasta curva izquierda
-  points.push({ x: radius, y: tableBottomY + height + offsetY });
+    // Línea inferior hasta curva izquierda
+    points.push({ x: radius, y: tableBottomY + height + offsetY });
 
-  // Curva inferior izquierda
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: radius * (1 - Math.cos((Math.PI / 2) * t)),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior izquierda
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: radius * (1 - Math.cos((Math.PI / 2) * t)),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Último punto esquina inferior izquierda
-  points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
+    // Último punto esquina inferior izquierda
+    points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
 
-  // --- Definir las 4 líneas verticales ---
-  const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
-  const verticalLinesX = [
-    tableWidth * 0.6967,
-  ]; // posiciones X de las 4 líneas
+    // --- Definir las 4 líneas verticales ---
+    const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
+    const verticalLinesX = [
+        tableWidth * 0.6967,
+    ]; // posiciones X de las 4 líneas
 
-  const verticalLines: any[] = verticalLinesX.map(x => ({
-    type: 'line',
-    x1: x,
-    y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
-    x2: x,
-    y2: tableBottomY + offsetY + lineHeight, // altura de la línea
-    lineWidth: 1,
-    lineColor: COLORS.primary,
-    dash: { length: 2, space: 2 }, // opcional: línea punteada
-  }));
-
-  return {
-    canvas: [
-      {
-        type: 'polyline',
-        points,
-        lineWidth: TABLE_CONFIG.lineWidth,
+    const verticalLines: any[] = verticalLinesX.map(x => ({
+        type: 'line',
+        x1: x,
+        y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
+        x2: x,
+        y2: tableBottomY + offsetY + lineHeight, // altura de la línea
+        lineWidth: 1,
         lineColor: COLORS.primary,
-        dash: { length: 3, space: 2 },
-        closePath: true,
-      },
-      // Círculo blanco en la esquina inferior izquierda
-      {
-        type: 'ellipse',
-        x: radius,
-        y: tableBottomY + height - radius + offsetY,
-        r1: circleRadius,
-        r2: circleRadius,
-        lineWidth: 0,
-        color: 'white',
-      },
-      // Añadir las 4 líneas verticales
-      ...verticalLines,
-    ],
-    margin: [0, 0, 0, 0] as [number, number, number, number],
-  };
+        dash: { length: 2, space: 2 }, // opcional: línea punteada
+    }));
+
+    return {
+        canvas: [
+            {
+                type: 'polyline',
+                points,
+                lineWidth: TABLE_CONFIG.lineWidth,
+                lineColor: COLORS.primary,
+                dash: { length: 3, space: 2 },
+                closePath: true,
+            },
+            // Círculo blanco en la esquina inferior izquierda
+            {
+                type: 'ellipse',
+                x: radius,
+                y: tableBottomY + height - radius + offsetY,
+                r1: circleRadius,
+                r2: circleRadius,
+                lineWidth: 0,
+                color: 'white',
+            },
+            // Añadir las 4 líneas verticales
+            ...verticalLines,
+        ],
+        margin: [0, 0, 0, 0] as [number, number, number, number],
+    };
 };
 
 const createTableFooterCanvasVII = (tableWidth = 552, tableBottomY = 0): Content => {
-  const height = 20; // altura del footer
-  const radius = TABLE_CONFIG.borderRadius;
-  const steps = 20;
-  const offsetY = -0.8; // <--- mover todo arriba/abajo
+    const height = 20; // altura del footer
+    const radius = TABLE_CONFIG.borderRadius;
+    const steps = 20;
+    const offsetY = -0.8; // <--- mover todo arriba/abajo
 
-  const points: { x: number; y: number }[] = [];
+    const points: { x: number; y: number }[] = [];
 
-  // Parte superior recta
-  points.push({ x: 0, y: tableBottomY + offsetY });
-  points.push({ x: tableWidth, y: tableBottomY + offsetY });
+    // Parte superior recta
+    points.push({ x: 0, y: tableBottomY + offsetY });
+    points.push({ x: tableWidth, y: tableBottomY + offsetY });
 
-  // Línea vertical derecha hasta curva
-  points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
+    // Línea vertical derecha hasta curva
+    points.push({ x: tableWidth, y: tableBottomY + height - radius + offsetY });
 
-  // Curva inferior derecha
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior derecha
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: tableWidth - radius + radius * Math.cos((Math.PI / 2) * t),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Línea inferior hasta curva izquierda
-  points.push({ x: radius, y: tableBottomY + height + offsetY });
+    // Línea inferior hasta curva izquierda
+    points.push({ x: radius, y: tableBottomY + height + offsetY });
 
-  // Curva inferior izquierda
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    points.push({
-      x: radius * (1 - Math.cos((Math.PI / 2) * t)),
-      y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
-    });
-  }
+    // Curva inferior izquierda
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        points.push({
+            x: radius * (1 - Math.cos((Math.PI / 2) * t)),
+            y: tableBottomY + height - radius + radius * Math.sin((Math.PI / 2) * t) + offsetY,
+        });
+    }
 
-  // Último punto esquina inferior izquierda
-  points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
+    // Último punto esquina inferior izquierda
+    points.push({ x: 0, y: tableBottomY + height - radius + offsetY });
 
-  // --- Definir las 4 líneas verticales ---
-  const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
-  const verticalLinesX = [
-    tableWidth * 0.8381,
-  ]; // posiciones X de las 4 líneas
+    // --- Definir las 4 líneas verticales ---
+    const lineHeight = height - 4; // altura interna de las líneas (puedes ajustar)
+    const verticalLinesX = [
+        tableWidth * 0.8381,
+    ]; // posiciones X de las 4 líneas
 
-  const verticalLines: any[] = verticalLinesX.map(x => ({
-    type: 'line',
-    x1: x,
-    y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
-    x2: x,
-    y2: tableBottomY + offsetY + lineHeight, // altura de la línea
-    lineWidth: 1,
-    lineColor: COLORS.primary,
-    dash: { length: 2, space: 2 }, // opcional: línea punteada
-  }));
-
-  return {
-    canvas: [
-      {
-        type: 'polyline',
-        points,
-        lineWidth: TABLE_CONFIG.lineWidth,
+    const verticalLines: any[] = verticalLinesX.map(x => ({
+        type: 'line',
+        x1: x,
+        y1: tableBottomY + offsetY + 2,      // margen superior dentro del recuadro
+        x2: x,
+        y2: tableBottomY + offsetY + lineHeight, // altura de la línea
+        lineWidth: 1,
         lineColor: COLORS.primary,
-        dash: { length: 3, space: 2 },
-        closePath: true,
-      },
-      // Círculo blanco en la esquina inferior izquierda
-      {
-        type: 'ellipse',
-        x: radius,
-        y: tableBottomY + height - radius + offsetY,
-        r1: circleRadius,
-        r2: circleRadius,
-        lineWidth: 0,
-        color: 'white',
-      },
-      // Añadir las 4 líneas verticales
-      ...verticalLines,
-    ],
-    margin: [0, 0, 0, 0] as [number, number, number, number],
-  };
+        dash: { length: 2, space: 2 }, // opcional: línea punteada
+    }));
+
+    return {
+        canvas: [
+            {
+                type: 'polyline',
+                points,
+                lineWidth: TABLE_CONFIG.lineWidth,
+                lineColor: COLORS.primary,
+                dash: { length: 3, space: 2 },
+                closePath: true,
+            },
+            // Círculo blanco en la esquina inferior izquierda
+            {
+                type: 'ellipse',
+                x: radius,
+                y: tableBottomY + height - radius + offsetY,
+                r1: circleRadius,
+                r2: circleRadius,
+                lineWidth: 0,
+                color: 'white',
+            },
+            // Añadir las 4 líneas verticales
+            ...verticalLines,
+        ],
+        margin: [0, 0, 0, 0] as [number, number, number, number],
+    };
 };
 
 const createTableFooterCanvasVIII = (tableWidth = 552, tableBottomY = 0): Content => {
-  const height = 60; // altura del recuadro
-  const radius = TABLE_CONFIG.borderRadius; // radio del borde redondeado
-  const offsetY = -58; // posición vertical
+    const height = 60; // altura del recuadro
+    const radius = TABLE_CONFIG.borderRadius; // radio del borde redondeado
+    const offsetY = -58; // posición vertical
 
-  return {
-    canvas: [
-      {
-        type: 'rect',
-        x: 0,
-        y: tableBottomY + offsetY,
-        w: tableWidth,
-        h: height,
-        r: radius, // 🔹 redondea las 4 esquinas
-        lineWidth: TABLE_CONFIG.lineWidth,
-        lineColor: COLORS.primary,
-        dash: { length: 3, space: 2 }, // línea discontinua (puedes quitarla si quieres continua)
-      },
-    ],
-    margin: [0, -2, 0, 0] as [number, number, number, number],
-  };
+    return {
+        canvas: [
+            {
+                type: 'rect',
+                x: 0,
+                y: tableBottomY + offsetY,
+                w: tableWidth,
+                h: height,
+                r: radius, // 🔹 redondea las 4 esquinas
+                lineWidth: TABLE_CONFIG.lineWidth,
+                lineColor: COLORS.primary,
+                dash: { length: 3, space: 2 }, // línea discontinua (puedes quitarla si quieres continua)
+            },
+        ],
+        margin: [0, -2, 0, 0] as [number, number, number, number],
+    };
 };
 
 
@@ -820,9 +820,9 @@ const buildAddress = (direccion: any) => {
     const calle = direccion?.calle?.trim() || '';
     const avenida = direccion?.avenida?.trim() || '';
     let numeroDomicilio = direccion?.numeroDomicilio?.trim() || '';
-    
+
     numeroDomicilio = numeroDomicilio.replace(/^#+|#+$/g, '');
-    
+
     let address = '';
     if (calle && avenida) {
         address = `${calle}, ${avenida}`;
@@ -831,11 +831,11 @@ const buildAddress = (direccion: any) => {
     } else if (avenida) {
         address = avenida;
     }
-    
+
     if (numeroDomicilio) {
         address += address ? ` #${numeroDomicilio}` : `#${numeroDomicilio}`;
     }
-    
+
     return address;
 };
 
@@ -850,7 +850,7 @@ const createInstructions = (texts: string[]) => {
 export const getDeclaracionJuradaByIDReport = (
     values: Omit<DeclaracionData, '_id' | '__v'>
 ): TDocumentDefinitions => {
-    
+
     const {
         datosPersonales,
         actividadDocente,
@@ -990,7 +990,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'NOMBRES Y APELLIDOS:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: buildFullName(datosPersonales),
                                                 style: 'data',
                                                 width: '*',
@@ -1005,7 +1005,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'TIPO DE DOCUMENTO:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: datosPersonales.documentoIdentidad.tipo,
                                                 style: 'data',
                                                 width: '*',
@@ -1019,7 +1019,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'ZONA:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: datosPersonales.direccion?.zona ?? '',
                                                 style: 'data',
                                                 width: '*',
@@ -1033,7 +1033,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'CALLE/AVENIDA:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: buildAddress(datosPersonales.direccion),
                                                 style: 'data',
                                                 width: '*',
@@ -1047,7 +1047,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'CORREO ELECTRÓNICO INSTITUCIONAL / PERSONAL:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: datosPersonales.correoElectronico ?? datosPersonales.telefonoDomicilio ?? '',
                                                 style: 'data',
                                                 width: '*',
@@ -1068,7 +1068,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'FECHA DE NACIMIENTO:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: DateFormatter.getDate(datosPersonales.fechaNacimiento),
                                                 style: 'data',
                                                 width: '*',
@@ -1083,7 +1083,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'NÚMERO DE CI:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: `${datosPersonales.documentoIdentidad.numero} ${datosPersonales.documentoIdentidad.expedido ?? ''}`,
                                                 style: 'data',
                                                 width: '*',
@@ -1098,7 +1098,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'NÚMERO CELULAR:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: datosPersonales.celular ?? '',
                                                 style: 'data',
                                                 width: '*',
@@ -1113,7 +1113,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'URBANIZACIÓN:', style: 'label', width: 'auto', noWrap: true },
-                                            { 
+                                            {
                                                 text: datosPersonales.direccion?.urbanizacion ?? '',
                                                 style: 'data',
                                                 width: '*',
@@ -1173,9 +1173,9 @@ export const getDeclaracionJuradaByIDReport = (
                                     { text: actividad.totalGanadoBs ?? 0, fontSize: 6.5, alignment: 'right' }
                                 ]) ?? [],
                                 (actividadDocente?.length ?? 0) > 0 ? [
-                                    {  text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8  }, 
-                                    {}, 
-                                    {}, 
+                                    { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
+                                    {},
+                                    {},
                                     {},
                                     {
                                         text: (actividadDocente ?? []).reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0) || 0,
@@ -1200,7 +1200,7 @@ export const getDeclaracionJuradaByIDReport = (
                     },
                     createTableFooterCanvas(),
                 ],
-                margin: [0, 0, 0, 23] 
+                margin: [0, 0, 0, 23]
             } as any,
             ...safeMarkers.fin('TABLA_DOCENTE'),
             ...createInstructions([
@@ -1248,7 +1248,7 @@ export const getDeclaracionJuradaByIDReport = (
                                 ...(actividadExtraUniversitaria && actividadExtraUniversitaria.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
-                                        {}, 
+                                        {},
                                         {},
                                         {
                                             text: actividadExtraUniversitaria.reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0),
@@ -1323,8 +1323,8 @@ export const getDeclaracionJuradaByIDReport = (
                                 ...(actividadAdministrativa && actividadAdministrativa.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 4, alignment: 'right', fontSize: 8 },
-                                        {}, 
-                                        {}, 
+                                        {},
+                                        {},
                                         {},
                                         {
                                             text: actividadAdministrativa.reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0),
@@ -1391,7 +1391,7 @@ export const getDeclaracionJuradaByIDReport = (
                                 ...(profesionalJubilado && profesionalJubilado.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
-                                        {}, 
+                                        {},
                                         {},
                                         {
                                             text: formatCurrency(profesionalJubilado.reduce((acc, act) => acc + (act.montoTitular ?? 0), 0)),
@@ -1452,7 +1452,7 @@ export const getDeclaracionJuradaByIDReport = (
                                 ...(otraInformacion && otraInformacion.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
-                                        {}, 
+                                        {},
                                         {},
                                         {
                                             text: formatCurrency(otraInformacion.reduce((acc, act) => acc + (act.montoDescuento ?? 0), 0)),
@@ -1481,52 +1481,52 @@ export const getDeclaracionJuradaByIDReport = (
                 'Describir si existe alguna otra información para los verificadores de la presente declaración Jurada.'
             ]),
 
-            // VIII. COMPATIBILIDAD Y SUMATORIA
-            {
-                text: 'VIII. COMPATIBILIDAD Y SUMATORIA:',
-                style: 'titleDos',
-                margin: [0, 10, 0, 8] as [number, number, number, number]
-            },
-            ...safeMarkers.inicio('TABLA_COMPATIBILIDAD'),
-            {
-                stack: [
-                    createTableHeaderCanvas(),
-                    {
-                        layout: roundedTableLayoutVIII,
-                        table: {
-                            widths: [130, 130, 136, 99],
-                            body: [
-                                [
-                                    { text: 'COMPATIBILIDAD DE HORARIOS', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'COMPATIBILIDAD DE CARGA HORARIA', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'COMPATIBILIDAD SALARIAL', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO (Bs.)', bold: true, fontSize: 7, alignment: 'center' }
-                                ],
-                                [
-                                    { text: compatibilidadSumatoria?.compatibilidadHorario || '', fontSize: 6.5 },
-                                    { text: compatibilidadSumatoria?.compatibilidadCargaHorario || '', fontSize: 6.5 },
-                                    { text: compatibilidadSumatoria?.compatibilidadSalarial || '', fontSize: 6.5 },
-                                    {
-                                        text: formatCurrency(compatibilidadSumatoria?.sumatoriaTotal ?? 0),
-                                        fontSize: 6.5,
-                                        alignment: 'right'
-                                    }
-                                ]
-                            ]
-                        },
-                        margin: [0, MARGINS.contentVerticalOffset, 0, 0] as [number, number, number, number]
-                    },
-                    createTableFooterCanvasVIII(),
-                ],
-                margin: [0, 0, 0, 4] as [number, number, number, number]
-            },
-            ...safeMarkers.fin('TABLA_COMPATIBILIDAD'),
+            // // VIII. COMPATIBILIDAD Y SUMATORIA
+            // {
+            //     text: 'VIII. COMPATIBILIDAD Y SUMATORIA:',
+            //     style: 'titleDos',
+            //     margin: [0, 10, 0, 8] as [number, number, number, number]
+            // },
+            // ...safeMarkers.inicio('TABLA_COMPATIBILIDAD'),
+            // {
+            //     stack: [
+            //         createTableHeaderCanvas(),
+            //         {
+            //             layout: roundedTableLayoutVIII,
+            //             table: {
+            //                 widths: [130, 130, 136, 99],
+            //                 body: [
+            //                     [
+            //                         { text: 'COMPATIBILIDAD DE HORARIOS', bold: true, fontSize: 7, alignment: 'center' },
+            //                         { text: 'COMPATIBILIDAD DE CARGA HORARIA', bold: true, fontSize: 7, alignment: 'center' },
+            //                         { text: 'COMPATIBILIDAD SALARIAL', bold: true, fontSize: 7, alignment: 'center' },
+            //                         { text: 'SUMATORIA DE TOTAL GANADO SECTOR PÚBLICO (Bs.)', bold: true, fontSize: 7, alignment: 'center' }
+            //                     ],
+            //                     [
+            //                         { text: compatibilidadSumatoria?.compatibilidadHorario || '', fontSize: 6.5 },
+            //                         { text: compatibilidadSumatoria?.compatibilidadCargaHorario || '', fontSize: 6.5 },
+            //                         { text: compatibilidadSumatoria?.compatibilidadSalarial || '', fontSize: 6.5 },
+            //                         {
+            //                             text: formatCurrency(compatibilidadSumatoria?.sumatoriaTotal ?? 0),
+            //                             fontSize: 6.5,
+            //                             alignment: 'right'
+            //                         }
+            //                     ]
+            //                 ]
+            //             },
+            //             margin: [0, MARGINS.contentVerticalOffset, 0, 0] as [number, number, number, number]
+            //         },
+            //         createTableFooterCanvasVIII(),
+            //     ],
+            //     margin: [0, 0, 0, 4] as [number, number, number, number]
+            // },
+            // ...safeMarkers.fin('TABLA_COMPATIBILIDAD'),
 
             // DECLARACIONES FINALES
             {
                 text: 'Si acaso incurriere en incompatibilidad funcionaria comprobada, autorizo expresamente el descuento de lo percibido en demasía, incluido los aportes patronales. De igual manera con referencia a los ingresos percibidos con recursos públicos, rentas del Sistema de Reparto o pago de compensación de Cotizaciones mensual, declaro lo siguiente:',
                 style: 'text',
-                margin: [0, 0, 0, 5] as [number, number, number, number]
+                margin: [0, 30, 0, 5] as [number, number, number, number]
             },
             {
                 text: '¿Son iguales o superiores al del Presidente del Estado Plurinacional de Bolivia? SI [   ]    NO [   ]',
