@@ -218,6 +218,51 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
+  async findOneCiFechas(id: string): Promise<DeclaracionJurada> {
+    const hoy = new Date();
+
+    // 1️⃣ Obtener el ID de DatosPersonales
+    const datosPersonales = await this.datosPersonalesModel
+      .findOne({ 'documentoIdentidad.numero': id })
+      .select('_id')
+      .exec();
+
+    if (!datosPersonales) {
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
+        message: 'No se encontró la persona con ese número de documento.',
+      });
+    }
+
+    // 2️⃣ Obtener la última declaración registrada
+    const declaracion = await this.declaracionModel
+      .findOne({ datosPersonales: datosPersonales._id })
+      .sort({ fechaRegistro: -1 })
+      .populate({ path: 'datosPersonales', select: '-__v -_id' })
+      .lean()
+      .exec();
+
+    if (!declaracion) {
+      throw new BadRequestException({
+        status: HttpStatus.BAD_REQUEST,
+        message: 'No se pudo encontrar la declaración jurada.',
+      });
+    }
+
+    // 3️⃣ Filtrar subdocumentos por fechaFin
+    const filtrarVigentes = (arr?: any[]) =>
+      arr?.filter(item => !item.fechaFin || new Date(item.fechaFin) >= hoy) || [];
+
+    return {
+      ...declaracion,
+      actividadDocente: filtrarVigentes(declaracion.actividadDocente),
+      actividadAdministrativa: filtrarVigentes(declaracion.actividadAdministrativa),
+      actividadExtraUniversitaria: filtrarVigentes(declaracion.actividadExtraUniversitaria),
+      profesionalJubilado: filtrarVigentes(declaracion.profesionalJubilado),
+      otraInformacion: filtrarVigentes(declaracion.otraInformacion),
+    };
+  }
+
   async findOne(id: string): Promise<DeclaracionJurada> {
     const declaracion = await this.declaracionModel.findOne({ _id: id })
       .populate({ path: "datosPersonales", select: "-__v -_id" })

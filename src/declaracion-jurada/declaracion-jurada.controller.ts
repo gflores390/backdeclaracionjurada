@@ -106,6 +106,19 @@ export class DeclaracionJuradaController {
     }
   }
 
+  @Get('fechas/:id')
+  async findOneCiFechas(@Param('id') id: string, @Res() res) {
+    try {
+      const declaracion = await this.declaracionJuradaService.findOneCiFechas(id);
+      return res.status(HttpStatus.OK).json(declaracion);
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al obtener la declaración jurada.',
+      });
+    }
+  }
+
   @Patch(':id')
   async update(@Param('id') id: string, @Body() updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto, @Res() res) {
     try {

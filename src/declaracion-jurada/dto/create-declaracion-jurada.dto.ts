@@ -133,6 +133,14 @@ class ActividadDocenteDto {
     @IsOptional()
     @IsNumber({}, { message: 'El total ganado (Bs) debe ser un número.' })
     totalGanadoBs?: number;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de inicio debe ser una cadena de fecha válida.' })
+    fechaInicio?: string;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de fin debe ser una cadena de fecha válida.' })
+    fechaFin?: string;
 }
 
 class ActividadExtraUniversitariaDto {
@@ -160,6 +168,14 @@ class ActividadExtraUniversitariaDto {
     @IsOptional()
     @IsNumber({}, { message: 'El total ganado debe ser un número en formato texto.' })
     totalGanado?: number;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de inicio debe ser una cadena de fecha válida.' })
+    fechaInicio?: string;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de fin debe ser una cadena de fecha válida.' })
+    fechaFin?: string;
 }
 
 class ActividadAdministrativaDto {
@@ -190,6 +206,14 @@ class ActividadAdministrativaDto {
     @IsOptional()
     @IsNumber({}, { message: 'El total ganado debe ser un número en formato texto.' })
     totalGanado?: number;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de inicio debe ser una cadena de fecha válida.' })
+    fechaInicio?: string;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de fin debe ser una cadena de fecha válida.' })
+    fechaFin?: string;
 }
 class ProfesionalJubiladoDto {
     @IsOptional()
@@ -225,6 +249,14 @@ class OtraInformacionDto {
     @IsOptional()
     @IsNumber({}, { message: 'El monto de descuento debe ser un número.' })
     montoDescuento?: number;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de inicio debe ser una cadena de fecha válida.' })
+    fechaInicio?: string;
+
+    @IsOptional()
+    @IsDateString({}, { message: 'La fecha de fin debe ser una cadena de fecha válida.' })
+    fechaFin?: string;
 }
 
 class CompatibilidadSumatoriaDto {

@@ -35,6 +35,10 @@ class ActividadDocente {
     horarios?: Horarios[];
     @Prop({ type: Number, default: 0 })
     totalGanadoBs?: number;
+    @Prop({ required: true })
+    fechaInicio?: Date;
+    @Prop({ required: true })
+    fechaFin?: Date;
 }
 const ActividadDocenteSchema = SchemaFactory.createForClass(ActividadDocente);
 
@@ -52,6 +56,10 @@ class ActividadExtraUniversitaria {
     cargaHoraria?: number;
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
+    @Prop({ required: true })
+    fechaInicio?: Date;
+    @Prop({ required: true })
+    fechaFin?: Date;
 }
 const ActividadExtraUniversitariaSchema = SchemaFactory.createForClass(ActividadExtraUniversitaria);
 
@@ -71,6 +79,10 @@ class ActividadAdministrativa {
     cargaHoraria?: number;
     @Prop({ type: Number, default: 0 })
     totalGanado?: number;
+    @Prop({ required: true })
+    fechaInicio?: Date;
+    @Prop({ required: true })
+    fechaFin?: Date;
 }
 const ActividadAdministrativaSchema = SchemaFactory.createForClass(ActividadAdministrativa);
 
@@ -97,6 +109,10 @@ class OtraInformacion {
     documentoRespaldo?: string;
     @Prop({ type: Number, default: 0 })
     montoDescuento?: number;
+    @Prop({ required: true })
+    fechaInicio?: Date;
+    @Prop({ required: true })
+    fechaFin?: Date;
 }
 const OtraInformacionSchema = SchemaFactory.createForClass(OtraInformacion);
 
