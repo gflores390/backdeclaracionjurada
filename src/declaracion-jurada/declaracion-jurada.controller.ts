@@ -146,12 +146,14 @@ export class DeclaracionJuradaController {
   async enviarOtp(@Body() createOtpDto: CreateOtpDto, @Res() res) {
     try {
       const step = Number(process.env.TIME_OTP) || 30; // duración en segundos
-      console.log('TIME_OTP:', createOtpDto.celular, createOtpDto.persona);
+      console.log('TIME_OTP:', createOtpDto.celular, createOtpDto.persona, process.env.SESSION_NAME);
       const otp = await this.declaracionJuradaService.verificaNumero(createOtpDto.celular, createOtpDto.persona);
       await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
+        sesion: String(process.env.SESSION_NAME),
         numeroDestino: createOtpDto.celular,
         mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
       });
+      console.log('oli', process.env.SERVICE_WHAT + '/enviar-mensaje' + createOtpDto.celular + process.env.SESSION_NAME);
       const serverTime = Date.now();
       const expiresAt = serverTime + step * 1000;
       return res.status(HttpStatus.OK).json({
