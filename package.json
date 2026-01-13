@@ -32,6 +32,7 @@
     "axios": "^1.11.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
+    "html2canvas": "^1.4.1",
     "mongoose": "^8.17.1",
     "mongose": "^0.0.2-security",
     "pdfmake": "^0.2.20",
