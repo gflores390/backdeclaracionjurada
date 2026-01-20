@@ -178,6 +178,7 @@ export class DeclaracionJuradaController {
         }
       });
     } catch (error) {
+      console.log('error otp:', error);
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
         status: 'error',
         message: error.message || 'Error al eliminar la declaración jurada.',
