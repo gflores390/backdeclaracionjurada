@@ -159,12 +159,22 @@ export class DeclaracionJuradaController {
   async enviarOtp(@Body() createOtpDto: CreateOtpDto, @Res() res) {
     try {
       const step = Number(process.env.TIME_OTP) || 30; // duración en segundos
+      const minutos = Math.ceil(step / 60);
       console.log('TIME_OTP:', createOtpDto.celular, createOtpDto.persona, process.env.SESSION_NAME);
       const otp = await this.declaracionJuradaService.verificaNumero(createOtpDto.celular, createOtpDto.persona);
       await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
         sesion: String(process.env.SESSION_NAME),
         numeroDestino: createOtpDto.celular,
-        mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
+        // mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
+        mensaje: `🎓 Verificación de acceso *Declaración Jurada*
+
+        Estimado/a usuario/a,
+
+        Su código de verificación es: *${otp}*
+
+        Este código tiene una vigencia de *${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}*.
+        Por razones de seguridad, no comparta este código con terceros.`
+
       });
       console.log('oli', process.env.SERVICE_WHAT + '/enviar-mensaje' + createOtpDto.celular + process.env.SESSION_NAME);
       const serverTime = Date.now();
