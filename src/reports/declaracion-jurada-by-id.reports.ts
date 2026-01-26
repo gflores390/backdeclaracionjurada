@@ -1018,23 +1018,9 @@ export const getDeclaracionJuradaByIDReport = (
                                     },
                                     {
                                         columns: [
-                                            { text: 'ZONA:', style: 'label', width: 'auto', noWrap: true },
-                                            // {
-                                            //     text: datosPersonales.direccion?.zona ?? '',
-                                            //     style: 'data',
-                                            //     width: '*',
-                                            //     margin: [5, 0, 0, 0]
-                                            // }
-                                        ],
-                                        margin: [0, 0, 0, 0],
-                                        columnGap: 3,
-                                        lineHeight: 1.7
-                                    },
-                                    {
-                                        columns: [
-                                            { text: 'CALLE/AVENIDA:', style: 'label', width: 'auto', noWrap: true },
+                                            { text: 'DIRECCIÓN:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: buildAddress(datosPersonales.direccion),
+                                                text: datosPersonales.direccion ?? '',
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0]
@@ -1044,6 +1030,20 @@ export const getDeclaracionJuradaByIDReport = (
                                         columnGap: 3,
                                         lineHeight: 1.7
                                     },
+                                    // {
+                                    //     columns: [
+                                    //         { text: 'CALLE/AVENIDA:', style: 'label', width: 'auto', noWrap: true },
+                                    //         {
+                                    //             text: buildAddress(datosPersonales.direccion),
+                                    //             style: 'data',
+                                    //             width: '*',
+                                    //             margin: [5, 0, 0, 0]
+                                    //         }
+                                    //     ],
+                                    //     margin: [0, 0, 0, 0],
+                                    //     columnGap: 3,
+                                    //     lineHeight: 1.7
+                                    // },
                                     {
                                         columns: [
                                             { text: 'CORREO ELECTRÓNICO INSTITUCIONAL / PERSONAL:', style: 'label', width: 'auto', noWrap: true },
