@@ -3,15 +3,13 @@ import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import type { Response } from 'express';
-import { HttpService } from '@nestjs/axios';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
-import { CreateOtpDto, CheckOtpDto } from './dto/create-otp.dto';
+import { CreateOtpDto, CheckOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
 
 @Controller('declaracion-jurada')
 export class DeclaracionJuradaController {
   constructor(
     private readonly declaracionJuradaService: DeclaracionJuradaService,
-    private readonly httpService: HttpService,
   ) { }
 
   @Post()
@@ -159,37 +157,32 @@ export class DeclaracionJuradaController {
   @Post('otp/enviar')
   async enviarOtp(@Body() createOtpDto: CreateOtpDto, @Res() res) {
     try {
-      const step = Number(process.env.TIME_OTP) || 30; // duración en segundos
-      const minutos = Math.ceil(step / 60);
-      console.log('TIME_OTP:', createOtpDto.celular, createOtpDto.persona, process.env.SESSION_NAME);
-      const otp = await this.declaracionJuradaService.verificaNumero(createOtpDto.celular, createOtpDto.persona);
-      await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
-        sesion: String(process.env.SESSION_NAME),
-        numeroDestino: createOtpDto.celular,
-        // mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
-        mensaje: `🎓 Verificación de acceso *Declaración Jurada*
-
-        Estimado/a usuario/a,
-
-        Su código de verificación es: *${otp}*
-
-        Este código tiene una vigencia de *${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}*.
-        Por razones de seguridad, no comparta este código con terceros.`
-
-      });
-      console.log('oli', process.env.SERVICE_WHAT + '/enviar-mensaje' + createOtpDto.celular + process.env.SESSION_NAME);
-      const serverTime = Date.now();
-      const expiresAt = serverTime + step * 1000;
+      const otp = await this.declaracionJuradaService.enviaOtpWhatsapp(createOtpDto);
       return res.status(HttpStatus.OK).json({
-        mensaje: `OTP enviado correctamente al número ${createOtpDto.celular}`,
+        mensaje: otp.mensaje,
         otpInfo: {
-          duracionSegundos: step,            // duración en segundos
-          expiracionTimestamp: expiresAt, // timestamp en ms
-          expiracionLegible: new Date(expiresAt).toLocaleTimeString('es-BO'), // hora legible en español
+          duracionSegundos: otp.otpInfo.duracionSegundos,
+          expiracionTimestamp: otp.otpInfo.expiracionTimestamp,
+          expiracionLegible: otp.otpInfo.expiracionLegible,
         }
       });
     } catch (error) {
-      console.log('error otp:', error);
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al enviar el OTP.',
+      });
+    }
+  }
+
+  @Post('otp/soporte/enviar')
+  async soporteCelularCorreo(@Body() createOtpDto: OtpSoporteDto, @Res() res) {
+    try {
+      const otp = await this.declaracionJuradaService.soporteCelularCorreo(createOtpDto);
+      return res.status(HttpStatus.OK).json({
+        mensaje: 'Se actualizó correctamente los datos de contacto.',
+        statusCode: HttpStatus.OK,
+      });
+    } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
         status: 'error',
         message: error.message || 'Error al eliminar la declaración jurada.',

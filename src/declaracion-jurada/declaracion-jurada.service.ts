@@ -1,4 +1,4 @@
-import { BadRequestException, HttpStatus, Injectable, NotAcceptableException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { CreateDeclaracionJuradaDto, HorariosDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import { InjectModel } from '@nestjs/mongoose';
@@ -12,6 +12,7 @@ import { HttpService } from '@nestjs/axios';
 import mongoose from 'mongoose';
 import * as speakeasy from 'speakeasy';
 import { error } from 'console';
+import { CreateOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -115,14 +116,14 @@ export class DeclaracionJuradaService {
       }
     }
 
-    // 3️⃣ Buscar la declaración
+    // Buscar la declaración
     const declaracion = await this.declaracionModel
       .findOne({ datosPersonales: res._id })
       .sort({ _id: -1 })
       .populate({ path: 'datosPersonales', select: '-__v -_id' })
       .exec();
 
-    // 4️⃣ Retornar resultado
+    //  Retornar resultado
     return {
       numero: res.celular ? this.maskPhone(res.celular) : null,
       existe: true,
@@ -131,7 +132,38 @@ export class DeclaracionJuradaService {
     };
   }
 
+  async soporteCelularCorreo(createOtpDto: OtpSoporteDto): Promise<boolean> {
+    const res = await this.datosPersonalesModel.findOne({
+      "documentoIdentidad.numero": createOtpDto.persona_ci,
+    }).exec();
+    if (!res) {
+      throw new NotFoundException(`No se encontró la persona con el Ci:  ${createOtpDto.persona_ci}.`);
+    }
+    let updateData: any;
+    let mensaje: string;
 
+    if (createOtpDto.celular) {
+      updateData = { celular: createOtpDto.celular };
+      mensaje = `La Dirección de *Posgrado UPEA* le informa que su número de contacto ha sido actualizado correctamente, pasando de ${res.celular} a ${createOtpDto.celular}.`;
+    }
+    else {
+      updateData = { correoElectronico: createOtpDto.correo };
+      mensaje = `La Dirección de *Posgrado UPEA* le informa que su correo electrónico ha sido actualizado correctamente, pasando de ${res.correoElectronico} a ${createOtpDto.correo}.`;
+    }
+    //! todo         
+    await this.datosPersonalesModel.updateOne(
+      { '_id': res._id },
+      { $set: updateData }
+    );
+    await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
+      sesion: String(process.env.SESSION_NAME),
+      numeroDestino: createOtpDto.celular || res.celular,
+      mensaje: mensaje
+    });
+
+
+    return true;
+  }
 
   private maskPhone(phone: string): string {
     if (!phone || phone.length < 4) return phone;
@@ -153,11 +185,41 @@ export class DeclaracionJuradaService {
   //   return { declaracion, totalPages };
   // }
 
+  async enviaOtpWhatsapp(createOtpDto: CreateOtpDto) {
+    const step = Number(process.env.TIME_OTP) || 30; // duración en segundos
+    const minutos = Math.ceil(step / 60);
+    const otp = await this.verificaNumero(createOtpDto.celular, createOtpDto.persona);
+    await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
+      sesion: String(process.env.SESSION_NAME),
+      numeroDestino: createOtpDto.celular,
+      // mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
+      mensaje: `🎓La Dirección de *Posgrado UPEA* le informa
+
+        Estimado/a usuario/a,
+
+        Su código de verificación es: *${otp}*
+
+        Este código tiene una vigencia de *${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}*.
+        Por razones de seguridad, no comparta este código con terceros.`
+
+    });
+    const serverTime = Date.now();
+    const expiresAt = serverTime + step * 1000;
+    return {
+      mensaje: `OTP enviado correctamente al número ${createOtpDto.celular}`,
+      otpInfo: {
+        duracionSegundos: step,            // duración en segundos
+        expiracionTimestamp: expiresAt, // timestamp en ms
+        expiracionLegible: new Date(expiresAt).toLocaleTimeString('es-BO'), // hora legible en español
+      }
+    }
+  }
+
   ///nuevG
   async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
     const { limit = 10, offset = 1 } = paginationDTO;
 
-    // ✅ FILTRO AGREGADO: Solo traer declaraciones con datosPersonales válidos
+    // FILTRO AGREGADO: Solo traer declaraciones con datosPersonales válidos
     const declaracion = await this.declaracionModel.find({
       datosPersonales: { $ne: null } // No sea null
     })
