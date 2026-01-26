@@ -1,17 +1,18 @@
 import { Types } from "mongoose";
 
 interface DocumentoIdentidad {
+    id_api: number;
     tipo: string;
     numero: string;
     expedido?: string;
 }
-interface Direccion {
-    zona?: string;
-    urbanizacion?: string;
-    avenida?: string;
-    calle?: string;
-    numeroDomicilio?: string;
-}
+// interface Direccion {
+//     zona?: string;
+//     urbanizacion?: string;
+//     avenida?: string;
+//     calle?: string;
+//     numeroDomicilio?: string;
+// }
 interface DatosPersonales {
     documentoIdentidad: DocumentoIdentidad;
     nombres: string;
@@ -19,7 +20,8 @@ interface DatosPersonales {
     materno?: string;
     apellidoCasada?: string;
     fechaNacimiento: Date;
-    direccion: Direccion;
+    // direccion: Direccion;
+    direccion?: string;
     telefonoDomicilio?: string;
     celular: string;
     correoElectronico: string;

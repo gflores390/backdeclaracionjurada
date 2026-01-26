@@ -1019,12 +1019,12 @@ export const getDeclaracionJuradaByIDReport = (
                                     {
                                         columns: [
                                             { text: 'ZONA:', style: 'label', width: 'auto', noWrap: true },
-                                            {
-                                                text: datosPersonales.direccion?.zona ?? '',
-                                                style: 'data',
-                                                width: '*',
-                                                margin: [5, 0, 0, 0]
-                                            }
+                                            // {
+                                            //     text: datosPersonales.direccion?.zona ?? '',
+                                            //     style: 'data',
+                                            //     width: '*',
+                                            //     margin: [5, 0, 0, 0]
+                                            // }
                                         ],
                                         margin: [0, 0, 0, 0],
                                         columnGap: 3,
@@ -1110,21 +1110,21 @@ export const getDeclaracionJuradaByIDReport = (
                                         columnGap: 3,
                                         lineHeight: 1.7
                                     },
-                                    {
-                                        columns: [
-                                            { text: 'URBANIZACIÓN:', style: 'label', width: 'auto', noWrap: true },
-                                            {
-                                                text: datosPersonales.direccion?.urbanizacion ?? '',
-                                                style: 'data',
-                                                width: '*',
-                                                margin: [5, 0, 0, 0],
-                                                noWrap: true
-                                            }
-                                        ],
-                                        margin: [0, 0, 0, 0],
-                                        columnGap: 3,
-                                        lineHeight: 1.7
-                                    }
+                                    // {
+                                    //     columns: [
+                                    //         { text: 'URBANIZACIÓN:', style: 'label', width: 'auto', noWrap: true },
+                                    //         {
+                                    //             text: datosPersonales.direccion?.urbanizacion ?? '',
+                                    //             style: 'data',
+                                    //             width: '*',
+                                    //             margin: [5, 0, 0, 0],
+                                    //             noWrap: true
+                                    //         }
+                                    //     ],
+                                    //     margin: [0, 0, 0, 0],
+                                    //     columnGap: 3,
+                                    //     lineHeight: 1.7
+                                    // }
                                 ],
                                 width: '48%',
                                 margin: [111, 0, 0, 0]

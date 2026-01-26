@@ -87,8 +87,9 @@ export class DeclaracionJuradaController {
       return res.status(HttpStatus.OK).json(declaracion);
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
         message: error.message || `Error al obtener las declaraciones jurada de la persona ${parametro}.`,
+        status: HttpStatus.NOT_FOUND,
+        statusCode: error.status || HttpStatus.INTERNAL_SERVER_ERROR,
       });
     }
   }

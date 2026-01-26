@@ -8,8 +8,10 @@ import { PrinterService } from 'src/printer/printer.service';
 import { getDeclaracionJuradaByIDReport } from 'src/reports';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
 import { DatosPersonales } from './schemas/datos-personales.schema';
+import { HttpService } from '@nestjs/axios';
 import mongoose from 'mongoose';
 import * as speakeasy from 'speakeasy';
+import { error } from 'console';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -17,8 +19,10 @@ export class DeclaracionJuradaService {
     @InjectModel(DeclaracionJurada.name) private readonly declaracionModel: Model<DeclaracionJurada>,
     private readonly printerService: PrinterService,
     @InjectModel(DatosPersonales.name)
-    private readonly datosPersonalesModel: Model<DatosPersonales>
+    private readonly datosPersonalesModel: Model<DatosPersonales>,
+    private readonly httpService: HttpService
   ) { }
+
 
   async upsertDeclaracion(createDeclaracionJuradaDto: CreateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
     createDeclaracionJuradaDto.compatibilidadSumatoria = this.calcularCompatibilidadSumatoria(createDeclaracionJuradaDto);
@@ -48,28 +52,85 @@ export class DeclaracionJuradaService {
     return declaracion;
   }
 
-  async existeCarnet(ci: string): Promise<Object> {
-    const res = await this.datosPersonalesModel.findOne({
-      "documentoIdentidad.numero": ci
+  // TODO: SI NO EXISTE LLENAR EL FORMULARIO.
+  async existeCarnet(ci: string): Promise<{
+    numero: string | null;
+    existe: boolean;
+    persona: string | any;
+    declaracion: string | any;
+  }> {
+    // Buscar en DB
+    let res = await this.datosPersonalesModel.findOne({
+      "documentoIdentidad.numero": ci,
     }).exec();
+
+    //  Si no está, consultar API y hacer upsert
     if (!res) {
-      throw new NotAcceptableException({
-        status: HttpStatus.NOT_FOUND,
-        message: 'No se encontró la persona con ese CI.'
-      });
+      try {
+        const response = await this.httpService.axiosRef.get(
+          `${process.env.SERVICE_API_PERSONA}/${ci}`,
+          {
+            headers: { Authorization: `Bearer ${process.env.SERVICE_API_PERSONA_TOKEN}` },
+          }
+        );
+
+        await this.upsertDeclaracion({
+          datosPersonales: {
+            documentoIdentidad: {
+              tipo: response.data.data.tipo_documento,
+              numero: response.data.data.ci,
+              expedido: response.data.data.expedido,
+              id_api: response.data.data.id,
+            },
+            celular: response.data.data.celular,
+            correoElectronico: response.data.data.email,
+            fechaNacimiento: response.data.data.fecha_nacimiento,
+            materno: response.data.data.materno,
+            paterno: response.data.data.paterno,
+            nombres: response.data.data.nombre,
+            direccion: response.data.data.direccion,
+            apellidoCasada: response.data.data.apellido_casada,
+            telefonoDomicilio: response.data.data.telefono,
+          },
+          actividadDocente: [],
+          actividadExtraUniversitaria: [],
+          actividadAdministrativa: [],
+          profesionalJubilado: [],
+          otraInformacion: [],
+          compatibilidadSumatoria: {},
+          datosFormulario: {},
+        });
+
+        res = await this.datosPersonalesModel.findOne({
+          "documentoIdentidad.numero": ci,
+        }).exec();
+
+        if (!res) {
+          // Si sigue sin existir, lanzar NotFound
+          throw new NotFoundException(`No se pudo crear la persona con CI ${ci}`);
+        }
+
+      } catch (error) {
+        throw new NotFoundException(`No se encontró la persona con CI ${ci}`);
+      }
     }
+
+    // 3️⃣ Buscar la declaración
     const declaracion = await this.declaracionModel
       .findOne({ datosPersonales: res._id })
       .sort({ _id: -1 })
       .populate({ path: 'datosPersonales', select: '-__v -_id' })
       .exec();
+
+    // 4️⃣ Retornar resultado
     return {
-      numero: res?.celular ? this.maskPhone(res.celular) : null,
+      numero: res.celular ? this.maskPhone(res.celular) : null,
       existe: true,
-      persona: res?._id || null,
+      persona: res._id || null,
       declaracion: declaracion?._id || null,
     };
   }
+
 
 
   private maskPhone(phone: string): string {
@@ -282,7 +343,7 @@ export class DeclaracionJuradaService {
     }).exec();
 
     if (!persona) {
-      throw new NotAcceptableException({
+      throw new NotFoundException({
         status: HttpStatus.NOT_FOUND,
         message: 'No se encontró la persona con ese CI.'
       });
@@ -294,8 +355,8 @@ export class DeclaracionJuradaService {
       .exec();
 
     if (!declaracion) {
-      throw new BadRequestException({
-        status: HttpStatus.BAD_REQUEST,
+      throw new NotFoundException({
+        status: HttpStatus.NOT_FOUND,
         message: `No se encontró la declaración jurada con el numero: ${ci}.`
       });
     }

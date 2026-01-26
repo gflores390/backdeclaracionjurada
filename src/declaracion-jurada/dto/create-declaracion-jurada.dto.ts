@@ -3,6 +3,9 @@ import { IsArray, IsDateString, IsEmail, IsNotEmpty, IsNumber, IsNumberString, I
 
 
 class DocumentoIdentidadDto {
+    @IsNumber({}, { message: 'El id_api debe ser un número.' })
+    id_api: number;
+
     @IsString({ message: 'El tipo de documento debe ser texto.' })
     @IsNotEmpty({ message: 'El tipo de documento es obligatorio.' })
     tipo: string;
@@ -64,9 +67,13 @@ class DatosPersonalesDto {
     @IsNotEmpty({ message: 'La fecha de nacimiento es obligatoria.' })
     fechaNacimiento: string;
 
-    @ValidateNested({ message: 'Datos de dirección inválidos.' })
-    @Type(() => DireccionDto)
-    direccion: DireccionDto;
+    // @ValidateNested({ message: 'Datos de dirección inválidos.' })
+    // @Type(() => DireccionDto)
+    // direccion: DireccionDto;
+
+    @IsOptional()
+    @IsString({ message: 'La dirección debe ser texto.' })
+    direccion?: string;
 
     @IsOptional()
     @IsString({ message: 'El teléfono de domicilio debe ser texto.' })

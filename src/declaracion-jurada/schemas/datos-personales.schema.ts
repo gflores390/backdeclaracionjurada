@@ -3,6 +3,8 @@ import { Document } from "mongoose";
 
 @Schema({ _id: false })
 class DocumentoIdentidad {
+    @Prop({ required: true, name: 'id_api' })
+    id_api: number;
     @Prop({ required: true })
     tipo: string;
     @Prop({ required: true })
@@ -45,8 +47,10 @@ export class DatosPersonales extends Document {
     apellidoCasada?: string;
     @Prop({ required: true })
     fechaNacimiento: Date;
-    @Prop(type => DireccionSchema)
-    direccion: Direccion;
+    // @Prop(type => DireccionSchema)
+    // direccion: Direccion;
+    @Prop()
+    direccion?: string;
     @Prop()
     telefonoDomicilio?: string;
     @Prop({ required: true })
