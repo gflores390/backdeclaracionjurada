@@ -6,6 +6,10 @@ import { DeclaracionJurada, DeclaracionJuradaSchema } from './schemas/declaracio
 import { PrinterModule } from 'src/printer/printer.module';
 import { DatosPersonales, DatosPersonalesSchema } from './schemas/datos-personales.schema';
 import { HttpModule } from '@nestjs/axios';
+import { JwtStrategy } from 'src/declaracion-jurada/strategies/jwt.strategy';
+import { PassportModule } from '@nestjs/passport';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
@@ -23,9 +27,21 @@ import { HttpModule } from '@nestjs/axios';
       ]
     ),
     PrinterModule,
+    ConfigModule,
+    PassportModule.register({ defaultStrategy: 'jwt' }),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => {
+        return {
+          secret: configService.get('JWT_SECRET'),
+          signOptions: { expiresIn: '2h' },
+        };
+      },
+    }),
   ],
   controllers: [DeclaracionJuradaController],
-  providers: [DeclaracionJuradaService],
+  providers: [DeclaracionJuradaService, JwtStrategy],
   exports: [DeclaracionJuradaService]
 })
 export class DeclaracionJuradaModule { }

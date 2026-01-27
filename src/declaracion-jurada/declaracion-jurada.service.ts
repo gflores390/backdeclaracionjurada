@@ -11,8 +11,9 @@ import { DatosPersonales } from './schemas/datos-personales.schema';
 import { HttpService } from '@nestjs/axios';
 import mongoose from 'mongoose';
 import * as speakeasy from 'speakeasy';
-import { error } from 'console';
+import { JwtService } from '@nestjs/jwt';
 import { CreateOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -21,7 +22,8 @@ export class DeclaracionJuradaService {
     private readonly printerService: PrinterService,
     @InjectModel(DatosPersonales.name)
     private readonly datosPersonalesModel: Model<DatosPersonales>,
-    private readonly httpService: HttpService
+    private readonly httpService: HttpService,
+    private readonly jwtService: JwtService
   ) { }
 
 
@@ -132,6 +134,22 @@ export class DeclaracionJuradaService {
     };
   }
 
+  // todo: generar JWT
+  async generateJwt(scope: string) {
+    return this.jwtService.sign(
+      {
+        data: {
+          dominio_origen: process.env.HOST_API, scope
+        },
+      },
+      {
+        jwtid: randomBytes(16).toString('base64'),
+        expiresIn: '10m',
+      },
+    );
+  }
+
+  // todo: VERIFICAR SI EL NÚMERO YA TIENE OTP VIGENTE
   async soporteCelularCorreo(createOtpDto: OtpSoporteDto): Promise<boolean> {
     const res = await this.datosPersonalesModel.findOne({
       "documentoIdentidad.numero": createOtpDto.persona_ci,

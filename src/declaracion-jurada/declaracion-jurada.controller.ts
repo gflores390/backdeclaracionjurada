@@ -1,10 +1,13 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Res, HttpStatus, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Res, HttpStatus, Query, UseGuards } from '@nestjs/common';
 import { DeclaracionJuradaService } from './declaracion-jurada.service';
 import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto';
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import type { Response } from 'express';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
 import { CreateOtpDto, CheckOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
+import { AuthGuard } from '@nestjs/passport';
+
+
 
 @Controller('declaracion-jurada')
 export class DeclaracionJuradaController {
@@ -174,6 +177,27 @@ export class DeclaracionJuradaController {
     }
   }
 
+  @Post('otp/soporte/generate-jwt')
+  async generateJwt(@Res() res) {
+    try {
+      const token = await this.declaracionJuradaService.generateJwt(
+        'otp-soporte-jwt'
+      );
+      return res.status(HttpStatus.OK).json({
+        statusCode: HttpStatus.OK,
+        message: 'Token generado correctamente',
+        data: { access_token: token }
+      });
+    } catch (error) {
+      return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
+        status: 'error',
+        message: error.message || 'Error al generar el token JWT.',
+      });
+    }
+  }
+
+  // todo: 
+  @UseGuards(AuthGuard('jwt'))
   @Post('otp/soporte/enviar')
   async soporteCelularCorreo(@Body() createOtpDto: OtpSoporteDto, @Res() res) {
     try {
