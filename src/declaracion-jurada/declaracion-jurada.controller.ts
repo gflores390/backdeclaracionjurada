@@ -4,6 +4,7 @@ import { CreateDeclaracionJuradaDto } from './dto/create-declaracion-jurada.dto'
 import { UpdateDeclaracionJuradaDto } from './dto/update-declaracion-jurada.dto';
 import type { Response } from 'express';
 import { PaginationDto } from 'src/common/dtos/pagination.dto';
+import { ResponseStatus } from 'src/common/response';
 import { CreateOtpDto, CheckOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -19,11 +20,18 @@ export class DeclaracionJuradaController {
   async create(@Body() createDeclaracionJuradaDto: CreateDeclaracionJuradaDto, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.upsertDeclaracion(createDeclaracionJuradaDto);
-      return res.status(HttpStatus.CREATED).json(declaracion);
+      return res.status(HttpStatus.CREATED).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.CREATED,
+        message: `Declaración jurada creada con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al crear la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -32,11 +40,20 @@ export class DeclaracionJuradaController {
   async existeCarnet(@Param('ci') ci: string, @Res() res) {
     try {
       const existe = await this.declaracionJuradaService.existeCarnet(ci);
-      return res.status(HttpStatus.OK).json(existe);
+      return res.status(HttpStatus.OK).json(
+        {
+          status: ResponseStatus.Success,
+          statusCode: HttpStatus.OK,
+          message: `Verificación de existencia del carnet ${ci} realizada con éxito.`,
+          data: existe
+        }
+      );
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
         message: error.message || 'Error al verificar la existencia del carnet.',
+        error: error
       });
     }
   }
@@ -45,11 +62,18 @@ export class DeclaracionJuradaController {
   async findAll(@Query() paginationDto: PaginationDto, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.findAll(paginationDto);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Lista de declaraciones juradas obtenida con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al obtener las declaraciones juradas.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -58,25 +82,38 @@ export class DeclaracionJuradaController {
   async findAllPersonas(@Query() paginationDto: PaginationDto, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.findAllPersonas(paginationDto);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Lista de personas obtenida con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al obtener a los usuarios.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
-
 
   @Get('departamento/:expedido')
   async findAllExpedido(@Param('expedido') expedido: string, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.findAllExpedido(expedido);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Lista obtenida con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al obtener las declaraciones juradas.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -85,12 +122,18 @@ export class DeclaracionJuradaController {
   async findPersona(@Param('parametro') parametro: string, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.findOneDeclaracion(parametro);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Lista obtenida con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        message: error.message || `Error al obtener las declaraciones jurada de la persona ${parametro}.`,
-        status: HttpStatus.NOT_FOUND,
-        statusCode: error.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -99,11 +142,18 @@ export class DeclaracionJuradaController {
   async findOne(@Param('id') id: string, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.findOne(id);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Lista obtenida con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al obtener la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -112,11 +162,18 @@ export class DeclaracionJuradaController {
   async findOneCiFechas(@Param('id') id: string, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.findOneCiFechas(id);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Lista obtenida con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al obtener la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -125,11 +182,18 @@ export class DeclaracionJuradaController {
   async update(@Param('id') id: string, @Body() updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.update(id, updateDeclaracionJuradaDto);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: `Declaración jurada actualizada con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al actualizar la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -138,11 +202,18 @@ export class DeclaracionJuradaController {
   async remove(@Param('id') id: string, @Res() res) {
     try {
       const declaracion = await this.declaracionJuradaService.remove(id);
-      return res.status(HttpStatus.OK).json(declaracion);
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.NO_CONTENT,
+        message: `Declaración jurada eliminada con éxito.`,
+        data: declaracion
+      });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al eliminar la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -162,8 +233,10 @@ export class DeclaracionJuradaController {
     try {
       const otp = await this.declaracionJuradaService.enviaOtpWhatsapp(createOtpDto);
       return res.status(HttpStatus.OK).json({
-        mensaje: otp.mensaje,
-        otpInfo: {
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: otp.mensaje,
+        data: {
           duracionSegundos: otp.otpInfo.duracionSegundos,
           expiracionTimestamp: otp.otpInfo.expiracionTimestamp,
           expiracionLegible: otp.otpInfo.expiracionLegible,
@@ -171,8 +244,10 @@ export class DeclaracionJuradaController {
       });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al enviar el OTP.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -184,14 +259,17 @@ export class DeclaracionJuradaController {
         'otp-soporte-jwt'
       );
       return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
         statusCode: HttpStatus.OK,
         message: 'Token generado correctamente',
         data: { access_token: token }
       });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al generar el token JWT.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -203,13 +281,16 @@ export class DeclaracionJuradaController {
     try {
       const otp = await this.declaracionJuradaService.soporteCelularCorreo(createOtpDto);
       return res.status(HttpStatus.OK).json({
-        mensaje: 'Se actualizó correctamente los datos de contacto.',
+        status: ResponseStatus.Success,
         statusCode: HttpStatus.OK,
+        message: 'OTP enviado con éxito.',
       });
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al eliminar la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
@@ -218,12 +299,19 @@ export class DeclaracionJuradaController {
   verificarOtp(@Body() CheckOtpDto: CheckOtpDto, @Res() res) {
     try {
       const valido = this.declaracionJuradaService.verificaOtp(CheckOtpDto.codigo);
-      return res.status(HttpStatus.OK).json({ valido });
+      return res.status(HttpStatus.OK).json({
+        status: ResponseStatus.Success,
+        statusCode: HttpStatus.OK,
+        message: 'Código verificado correctamente.',
+        data: valido
+      });
       // return { status: valido ? 'ok' : 'error' };
     } catch (error) {
       return res.status(error.status || HttpStatus.INTERNAL_SERVER_ERROR).json({
-        status: 'error',
-        message: error.message || 'Error al eliminar la declaración jurada.',
+        status: ResponseStatus.Error,
+        statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+        message: error.message,
+        error: error
       });
     }
   }
