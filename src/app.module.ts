@@ -3,13 +3,12 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { DeclaracionJuradaModule } from './declaracion-jurada/declaracion-jurada.module';
-import { MongooseModule } from '@nestjs/mongoose';
 import { PrinterModule } from './printer/printer.module';
 import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
-import * as mongoose from 'mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PsgUnidadAcademicaModule } from './psg_unidad_academica/psg_unidad_academica.module';
+import { PsgPersonaModule } from './psg_persona/psg_persona.module';
 
 @Module({
   // .env
@@ -38,23 +37,13 @@ import { PsgUnidadAcademicaModule } from './psg_unidad_academica/psg_unidad_acad
       password: process.env.DB_PASSWORD,
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: true,
       logging: true,
     }),
-
-    // Conexion a MongoDB
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGO_URI_DEV'),
-        dbName: configService.get<string>('MONGO_DB_NAME'),
-      }),
-      inject: [ConfigService],
-    }),
-
     DeclaracionJuradaModule,
     PrinterModule,
     PsgUnidadAcademicaModule,
+    PsgPersonaModule,
   ],
   controllers: [AppController],
   providers: [{
@@ -63,8 +52,4 @@ import { PsgUnidadAcademicaModule } from './psg_unidad_academica/psg_unidad_acad
   }, AppService],
 })
 export class AppModule {
-  // Habilita el debug de Mongoose en el constructor
-  constructor() {
-    mongoose.set('debug', true);
-  }
 }

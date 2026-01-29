@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+
 
 interface DocumentoIdentidad {
     id_api: number;

@@ -7,40 +7,46 @@ export class PsgUnidadAcademica {
     @PrimaryGeneratedColumn({
         name: 'id_unidad_academica'
     })
-    id_unidad_academica: number;
+    idUnidadAcademica: number;
 
     @Column({
         type: 'text',
-        name: 'nombre_unidad_academica'
+        name: 'nombre_unidad_academica',
+        nullable: true
     })
-    nombre_unidad_academica: string;
+    nombreUnidadAcademica: string;
 
     @Column({
-        type: 'text'
+        type: 'text',
+        nullable: true
     })
     abreviatura: string;
 
     @Column({
         type: 'text',
-        name: 'tipo_unidad_academica'
+        name: 'tipo_unidad_academica',
+        nullable: true
     })
-    tipo_unidad_academica: string;
+    tipoUnidadAcademica: string;
 
     @Column({
         type: 'text',
-        name: 'sede_unidad_academica'
+        name: 'sede_unidad_academica',
+        nullable: true
     })
-    sede_unidad_academica: string;
+    sedeUnidadAcademica: string;
 
     @Column({
         type: 'text',
-        name: 'categoria_unidad_academica'
+        name: 'categoria_unidad_academica',
+        nullable: true
     })
-    categoria_unidad_academica: string;
+    categoriaUnidadAcademica: string;
 
     @Column({
         type: 'text',
-        name: 'estado_unidad_academica'
+        name: 'estado_unidad_academica',
+        nullable: true
     })
-    estado_unidad_academica: string;
+    estadoUnidadAcademica: string;
 }

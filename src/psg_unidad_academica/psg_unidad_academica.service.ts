@@ -29,14 +29,14 @@ export class PsgUnidadAcademicaService {
   }
 
   findOne(id: number) {
-    return this.psgUnidadAcademicaRepository.findOne({ where: { id_unidad_academica: id } });
+    return this.psgUnidadAcademicaRepository.findOne({ where: { idUnidadAcademica: id } });
   }
 
   update(id: number, updatePsgUnidadAcademicaDto: UpdatePsgUnidadAcademicaDto) {
-    return this.psgUnidadAcademicaRepository.update({ id_unidad_academica: id }, updatePsgUnidadAcademicaDto);
+    return this.psgUnidadAcademicaRepository.update({ idUnidadAcademica: id }, updatePsgUnidadAcademicaDto);
   }
 
   remove(id: number) {
-    return this.psgUnidadAcademicaRepository.delete({ id_unidad_academica: id });
+    return this.psgUnidadAcademicaRepository.delete({ idUnidadAcademica: id });
   }
 }
