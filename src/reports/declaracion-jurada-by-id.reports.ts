@@ -1,6 +1,6 @@
 import type { StyleDictionary, TDocumentDefinitions, Content } from "pdfmake/interfaces";
 import { headerSection } from "./sections/header.sections";
-import { DeclaracionData } from "./declaracion-jurada.interface";
+import { FormularioPdf } from "./declaracion-jurada.interface";
 import { DateFormatter } from "src/helpers/date-formatter";
 import { footerSection } from "./sections/footer.sections";
 
@@ -847,19 +847,7 @@ const createInstructions = (texts: string[]) => {
 };
 
 // ==================== FUNCIÓN PRINCIPAL ====================
-export const getDeclaracionJuradaByIDReport = (
-    values: Omit<DeclaracionData, '_id' | '__v'>
-): TDocumentDefinitions => {
-
-    const {
-        datosPersonales,
-        actividadDocente,
-        actividadExtraUniversitaria,
-        actividadAdministrativa,
-        profesionalJubilado,
-        otraInformacion,
-        compatibilidadSumatoria
-    } = values;
+export const declaracionByIDPDF = (values: FormularioPdf): TDocumentDefinitions => {
 
     const docDefinition: TDocumentDefinitions = {
         pageSize: 'LEGAL',
@@ -870,7 +858,7 @@ export const getDeclaracionJuradaByIDReport = (
             showDate: false,
         }),
         footer: (currentPage, pageCount, pageSize) => {
-            const username = buildFullName(datosPersonales);
+            const username = buildFullName(values.persona.nombresApellidos);
             return footerSection(currentPage, pageCount, pageSize, username);
         },
         info: {
@@ -991,7 +979,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'NOMBRES Y APELLIDOS:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: buildFullName(datosPersonales),
+                                                text: values.persona.nombresApellidos,
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0] as [number, number, number, number],
@@ -1006,7 +994,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'TIPO DE DOCUMENTO:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: datosPersonales.documentoIdentidad.tipo,
+                                                text: values.persona.tipoDocumento,
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0]
@@ -1020,7 +1008,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'DIRECCIÓN:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: datosPersonales.direccion ?? '',
+                                                text: values.persona.domicilio ?? '',
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0]
@@ -1048,7 +1036,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'CORREO ELECTRÓNICO INSTITUCIONAL / PERSONAL:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: datosPersonales.correoElectronico ?? datosPersonales.telefonoDomicilio ?? '',
+                                                text: values.persona.correo ?? '',
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0]
@@ -1069,7 +1057,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'FECHA DE NACIMIENTO:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: DateFormatter.getDate(datosPersonales.fechaNacimiento),
+                                                text: DateFormatter.getDate(values.persona.fechaNacimiento),
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0],
@@ -1084,7 +1072,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'NÚMERO DE CI:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: `${datosPersonales.documentoIdentidad.numero} ${datosPersonales.documentoIdentidad.expedido ?? ''}`,
+                                                text: `${values.persona.ci} ${values.persona.tipoDocumento ?? ''}`,
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0],
@@ -1099,7 +1087,7 @@ export const getDeclaracionJuradaByIDReport = (
                                         columns: [
                                             { text: 'NÚMERO CELULAR:', style: 'label', width: 'auto', noWrap: true },
                                             {
-                                                text: datosPersonales.celular ?? '',
+                                                text: values.persona.celular ?? '',
                                                 style: 'data',
                                                 width: '*',
                                                 margin: [5, 0, 0, 0],
@@ -1149,50 +1137,60 @@ export const getDeclaracionJuradaByIDReport = (
                     {
                         layout: roundedTableLayoutWithBorders,
                         table: {
-                            widths: [120.8, 55, 65, 55, 40, 80, 33.2],
+                            widths: [120.8, 55, 65, 55, 40, 60, 60, 45, '*'],
                             body: [
                                 [
                                     { text: 'DEPENDENCIA,\nDECANATURA, ÁREA O\nADMINISTRATIVA', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'CARRERA O\nINSTITUTO', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'MATERIA/SIGLA O\nCARGO\nADMINISTRATIVO', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'CATEGORÍA', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'CARGO', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'CARGA\nHORARIA', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'DÍAS', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'TOTAL\nGANADO\n(Bs)', bold: true, fontSize: 7, alignment: 'center' }
+                                    { text: 'INTERVALO DE FECHA', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'TOTAL\nGANADO\n(Bs)', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'HORARIOS', bold: true, fontSize: 7, alignment: 'center' }
                                 ],
-                                ...actividadDocente?.map((actividad) => [
+                                // !revisar
+                                ...values.actividadesDocentes?.map((actividad) => [
                                     { text: actividad.dependenciaDecanaturaArea || '', fontSize: 6.5 },
                                     { text: actividad.carreraInstituto || '', fontSize: 6.5 },
                                     { text: actividad.materiaSigla || '', fontSize: 6.5 },
                                     { text: actividad.categoriaDocente || '', fontSize: 6.5 },
+                                    { text: actividad.cargo || '', fontSize: 6.5 },
                                     { text: actividad.cargaHoraria || '', fontSize: 6.5, alignment: 'center' },
                                     {
-                                        text: actividad.horarios?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`).join("\n") || "",
+                                        text: `${DateFormatter.getDate(actividad.fechaInicio)} - ${DateFormatter.getDate(actividad.fechaFin)}`
+                                        , fontSize: 6.5, alignment: 'center'
+                                    },
+                                    { text: actividad.totalGanado || '', fontSize: 6.5, alignment: 'center' },
+                                    {
+                                        text: actividad.horarios?.map(h => `${h.horaInicio ?? ""}: ${h.horaFin ?? ""} - ${h.dia ?? ""}`).join("\n") || "",
                                         fontSize: 6.5
                                     },
-                                    { text: actividad.totalGanadoBs ?? 0, fontSize: 6.5, alignment: 'right' }
                                 ]) ?? [],
-                                (actividadDocente?.length ?? 0) > 0 ? [
+                                (values.actividadesDocentes?.length ?? 0) > 0 ? [
                                     { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
                                     {},
                                     {},
                                     {},
+                                    {},
+                                    {},
                                     {
-                                        text: (actividadDocente ?? []).reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0) || 0,
+                                        text: (values.actividadesDocentes ?? []).reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0) || 0,
                                         bold: true,
                                         alignment: 'center',
                                         fontSize: 8
                                     },
                                     { text: '' },
                                     {
-                                        text: formatCurrency((actividadDocente ?? []).reduce((acc, act) => acc + (act.totalGanadoBs ?? 0), 0) || 0),
+                                        text: formatCurrency((values.actividadesDocentes ?? []).reduce((acc, act) => acc + (act.totalGanado ?? 0), 0) || 0),
                                         bold: true,
                                         alignment: 'center',
                                         fontSize: 8
                                     }
                                 ] : [
-                                    { text: 'No aplica', bold: true, alignment: 'center', fontSize: 8, colSpan: 7 },
-                                    '', '', '', '', '', ''
+                                    { text: 'No aplica', bold: true, alignment: 'center', fontSize: 8, colSpan: 9 },
+                                    '', '', '', '', '', '', '', ''
                                 ]
                             ]
                         },
@@ -1221,52 +1219,59 @@ export const getDeclaracionJuradaByIDReport = (
                     {
                         layout: roundedTableLayoutIV,
                         table: {
-                            widths: [150.5, 85, 50, 40, 80.5, 58],
+                            widths: [150.5, 85, 50, 40, 80.5, 58, '*'],
                             body: [
                                 [
                                     { text: 'NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'NIVEL O CARGO OCUPACIONAL', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'ACTIVIDAD PÚBLICA O PRIVADA', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'CARGA HORARIA', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'TIEMPO COMPLETO / MEDIO TIEMPO O CARGA HORARIA', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'TOTAL GANADO(Bs)', bold: true, fontSize: 7, alignment: 'center' }
+                                    { text: 'INTERVALO DE FECHA', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'TOTAL\nGANADO\n(Bs)', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'HORARIOS', bold: true, fontSize: 7, alignment: 'center' }
                                 ],
-                                ...(actividadExtraUniversitaria && actividadExtraUniversitaria.length > 0
-                                    ? actividadExtraUniversitaria.map((actividad) => [
+                                ...(values.actividadesExtra && values.actividadesExtra.length > 0
+                                    ? values.actividadesExtra.map((actividad) => [
                                         { text: actividad.nombreInstitucion || '', fontSize: 6.5 },
                                         { text: actividad.nivelCargoOcupacional || '', fontSize: 6.5 },
                                         { text: actividad.actividadPublicaPrivada || '', fontSize: 6.5 },
                                         { text: actividad.cargaHoraria || '', fontSize: 6.5, alignment: 'center' },
                                         {
-                                            text: actividad.horarios?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`).join("\n") || "",
+                                            text: `${DateFormatter.getDate(actividad.fechaInicio)} - ${DateFormatter.getDate(actividad.fechaFin)}`
+                                            , fontSize: 6.5, alignment: 'center'
+                                        },
+                                        { text: actividad.totalGanado || '', fontSize: 6.5, alignment: 'center' },
+                                        {
+                                            text: actividad.horarios?.map(h => `${h.horaInicio ?? ""}: ${h.horaFin ?? ""} - ${h.dia ?? ""}`).join("\n") || "",
                                             fontSize: 6.5
                                         },
-                                        { text: formatNumber(actividad.totalGanado ?? 0), fontSize: 6.5, alignment: 'right' }
                                     ])
                                     : []
                                 ),
-                                ...(actividadExtraUniversitaria && actividadExtraUniversitaria.length > 0
+                                ...(values.actividadesExtra && values.actividadesExtra.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
                                         {},
                                         {},
+                                        {},
                                         {
-                                            text: actividadExtraUniversitaria.reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0),
+                                            text: values.actividadesExtra.reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0),
                                             bold: true,
                                             alignment: 'center',
                                             fontSize: 8
                                         },
                                         { text: '' },
                                         {
-                                            text: formatCurrency(actividadExtraUniversitaria.reduce((acc, act) => acc + (act.totalGanado ?? 0), 0)),
+                                            text: formatCurrency(values.actividadesExtra.reduce((acc, act) => acc + (act.totalGanado ?? 0), 0)),
                                             bold: true,
                                             alignment: 'right',
                                             fontSize: 8
                                         }
                                     ]]
                                     : [[
-                                        { text: 'No aplica', bold: true, alignment: 'center', fontSize: 8, colSpan: 6 },
-                                        '', '', '', '', ''
+                                        { text: 'No aplica', bold: true, alignment: 'center', fontSize: 8, colSpan: 7 },
+                                        '', '', '', '', '', ''
+
                                     ]]
                                 )
                             ]
@@ -1296,44 +1301,50 @@ export const getDeclaracionJuradaByIDReport = (
                     {
                         layout: roundedTableLayoutV,
                         table: {
-                            widths: [130.8, 85, 70, 80, 35, 63],
+                            widths: [130.8, 85, 70, 80, 35, 63, '*'],
                             body: [
                                 [
                                     { text: 'NOMBRE DE LA INSTITUCIÓN PÚBLICA O PRIVADA', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'NIVEL O CARGO OCUPACIONAL', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'ACTIVIDAD PÚBLICA O PRIVADA', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'DÍAS Y HORARIO DE FUNCIONES', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'CARGA HORARIA T / C M / T', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'TOTAL GANADO SOLO INST.PÚBLICAS(Bs)', bold: true, fontSize: 7, alignment: 'center' }
+                                    { text: 'CARGA HORARIA', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'INTERVALO DE FECHA', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'TOTAL\nGANADO\n(Bs)', bold: true, fontSize: 7, alignment: 'center' },
+                                    { text: 'HORARIOS', bold: true, fontSize: 7, alignment: 'center' }
                                 ],
-                                ...(actividadAdministrativa && actividadAdministrativa.length > 0
-                                    ? actividadAdministrativa.map((actividad) => [
+                                ...(values.actividadesAdministrativa && values.actividadesAdministrativa.length > 0
+                                    ? values.actividadesAdministrativa.map((actividad) => [
                                         { text: actividad.nombreInstitucion || '', fontSize: 6.5 },
                                         { text: actividad.nivelCargoOcupacional || '', fontSize: 6.5 },
                                         { text: actividad.actividadPublicaPrivada || '', fontSize: 6.5 },
+                                        { text: actividad.cargaHoraria || '', fontSize: 6.5, alignment: 'center' },
                                         {
-                                            text: actividad.horarios?.map(h => `${h.dia ?? ""}: ${h.inicio ?? ""} - ${h.fin ?? ""}`).join("\n") || "",
+                                            text: `${DateFormatter.getDate(actividad.fechaInicio)} - ${DateFormatter.getDate(actividad.fechaFin)}`
+                                            , fontSize: 6.5, alignment: 'center'
+                                        },
+                                        { text: actividad.totalGanado || '', fontSize: 6.5, alignment: 'center' },
+                                        {
+                                            text: actividad.horarios?.map(h => `${h.horaInicio ?? ""}: ${h.horaFin ?? ""} - ${h.dia ?? ""}`).join("\n") || "",
                                             fontSize: 6.5
                                         },
-                                        { text: actividad.cargaHoraria || '', fontSize: 6.5, alignment: 'center' },
-                                        { text: formatNumber(actividad.totalGanado ?? 0), fontSize: 6.5, alignment: 'right' }
                                     ])
                                     : []
                                 ),
-                                ...(actividadAdministrativa && actividadAdministrativa.length > 0
+                                ...(values.actividadesAdministrativa && values.actividadesAdministrativa.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 4, alignment: 'right', fontSize: 8 },
                                         {},
                                         {},
                                         {},
+                                        {},
                                         {
-                                            text: actividadAdministrativa.reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0),
+                                            text: values.actividadesAdministrativa.reduce((acc, act) => acc + (act.cargaHoraria ?? 0), 0),
                                             bold: true,
                                             alignment: 'center',
                                             fontSize: 8
                                         },
                                         {
-                                            text: formatCurrency(actividadAdministrativa.reduce((acc, act) => acc + (act.totalGanado ?? 0), 0)),
+                                            text: formatCurrency(values.actividadesAdministrativa.reduce((acc, act) => acc + (act.totalGanado ?? 0), 0)),
                                             bold: true,
                                             alignment: 'right',
                                             fontSize: 8
@@ -1341,7 +1352,7 @@ export const getDeclaracionJuradaByIDReport = (
                                     ]]
                                     : [[
                                         { text: 'No aplica', bold: true, alignment: 'center', fontSize: 8, colSpan: 6 },
-                                        '', '', '', '', ''
+                                        '', '', '', '', '', ''
                                     ]]
                                 )
                             ]
@@ -1379,22 +1390,23 @@ export const getDeclaracionJuradaByIDReport = (
                                     { text: 'FECHA DE JUBILACIÓN', bold: true, fontSize: 7, alignment: 'center' },
                                     { text: 'MONTO SOLO TITULAR SENASIR COMPENSACIÓN DE COTIZACIÓN CCM MENSUAL(Bs.)', bold: true, fontSize: 7, alignment: 'center' }
                                 ],
-                                ...(profesionalJubilado && profesionalJubilado.length > 0
-                                    ? profesionalJubilado.map((actividad) => [
+                                ...(values.profesionalesJubilados && values.profesionalesJubilados.length > 0
+                                    ? values.profesionalesJubilados.map((actividad) => [
                                         { text: actividad.nombreInstitucion || '', fontSize: 6.5 },
-                                        { text: actividad.nivelCargo || '', fontSize: 6.5 },
-                                        { text: actividad.fechaDeJubilacion ? DateFormatter.getDate(actividad.fechaDeJubilacion) : '', fontSize: 6.5 },
-                                        { text: formatNumber(actividad.montoTitular ?? 0), fontSize: 6.5, alignment: 'right' }
-                                    ])
+                                        { text: actividad.nivelCargoOcupacional || '', fontSize: 6.5 },
+                                        { text: DateFormatter.getDate(actividad.fechaJubilacion), fontSize: 6.5 },
+                                        { text: formatCurrency(actividad.montoTitular ?? 0), fontSize: 6.5, alignment: 'right' }
+                                    ]
+                                    )
                                     : []
                                 ),
-                                ...(profesionalJubilado && profesionalJubilado.length > 0
+                                ...(values.profesionalesJubilados && values.profesionalesJubilados.length > 0
                                     ? [[
                                         { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
                                         {},
                                         {},
                                         {
-                                            text: formatCurrency(profesionalJubilado.reduce((acc, act) => acc + (act.montoTitular ?? 0), 0)),
+                                            text: formatCurrency(values.profesionalesJubilados.reduce((acc, act) => acc + (act.montoTitular ?? 0), 0)),
                                             bold: true,
                                             alignment: 'right',
                                             fontSize: 8
@@ -1418,63 +1430,6 @@ export const getDeclaracionJuradaByIDReport = (
                 'Solo para Docentes Jubilados',
                 'Adjuntar fotocopia de boleta de Renta'
             ]),
-
-            // VII. OTRA INFORMACIÓN
-            {
-                text: 'VII. OTRA INFORMACIÓN DE ADECUACIÓN SALARIAL, DE CARGA HORARIA U HORARIOS DE TRABAJO:',
-                style: 'titleDos',
-                margin: [0, 10, 0, 8] as [number, number, number, number]
-            },
-            ...safeMarkers.inicio('TABLA_OTRA_INFORMACION'),
-            {
-                stack: [
-                    createTableHeaderCanvas(),
-                    {
-                        layout: roundedTableLayoutVII,
-                        table: {
-                            widths: [248, 85, 85, 75.2],
-                            body: [
-                                [
-                                    { text: 'DESCRIPCIÓN DE LA FORMA DE ADECUACIÓN EFECTUADA U OTRA INFORMACIÓN DE LA PRESENTE DECLARACIÓN JURADA', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'INSTITUCIÓN', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'DOCUMENTO DE RESPALDO DE LA ADECUACIÓN', bold: true, fontSize: 7, alignment: 'center' },
-                                    { text: 'MONTO DESCUENTO CUT(Bs.)', bold: true, fontSize: 7, alignment: 'center' }
-                                ],
-                                ...(otraInformacion && otraInformacion.length > 0
-                                    ? otraInformacion.map((actividad) => [
-                                        { text: actividad.descripcionAdecuacion || '', fontSize: 6.5 },
-                                        { text: actividad.institucion || '', fontSize: 6.5 },
-                                        { text: actividad.documentoRespaldo || '', fontSize: 6.5 },
-                                        { text: formatNumber(actividad.montoDescuento ?? 0), fontSize: 6.5, alignment: 'right' }
-                                    ])
-                                    : []
-                                ),
-                                ...(otraInformacion && otraInformacion.length > 0
-                                    ? [[
-                                        { text: 'TOTAL:', bold: true, colSpan: 3, alignment: 'right', fontSize: 8 },
-                                        {},
-                                        {},
-                                        {
-                                            text: formatCurrency(otraInformacion.reduce((acc, act) => acc + (act.montoDescuento ?? 0), 0)),
-                                            bold: true,
-                                            alignment: 'right',
-                                            fontSize: 8
-                                        }
-                                    ]]
-                                    : [[
-                                        { text: 'No aplica', bold: true, alignment: 'center', fontSize: 8, colSpan: 4 },
-                                        '', '', ''
-                                    ]]
-                                )
-                            ]
-                        },
-                        margin: [0, MARGINS.contentVerticalOffset, 0, 0] as [number, number, number, number]
-                    },
-                    createTableFooterCanvasVII(),
-                ],
-                margin: [0, 0, 0, 19] as [number, number, number, number]
-            },
-            ...safeMarkers.fin('TABLA_OTRA_INFORMACION'),
             ...createInstructions([
                 'Adjuntar el documento que demuestra la adecuación',
                 'Adjuntar fotocopia de Boleta de Pago',
@@ -1564,11 +1519,11 @@ export const getDeclaracionJuradaByIDReport = (
                         ],
                         [
                             { text: 'Nombre(s) y Apellidos', italics: true, fontSize: 8, alignment: 'left' },
-                            { text: `: ${buildFullName(datosPersonales)}`, italics: true, fontSize: 8 }
+                            { text: `: ${buildFullName(values.persona.nombresApellidos)}`, italics: true, fontSize: 8 }
                         ],
                         [
                             { text: 'No. de Cédula de Identidad', italics: true, fontSize: 8, alignment: 'left' },
-                            { text: `: ${datosPersonales.documentoIdentidad.numero} ${datosPersonales.documentoIdentidad.expedido || ''}`, italics: true, fontSize: 8 }
+                            { text: `: ${values.persona.ci} `, italics: true, fontSize: 8 }
                         ]
                     ]
                 }

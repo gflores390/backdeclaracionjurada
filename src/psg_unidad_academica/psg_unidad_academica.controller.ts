@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Res, HttpStat
 import { PsgUnidadAcademicaService } from './psg_unidad_academica.service';
 import { CreatePsgUnidadAcademicaDto } from './dto/create-psg_unidad_academica.dto';
 import { UpdatePsgUnidadAcademicaDto } from './dto/update-psg_unidad_academica.dto';
-import { PaginationDto } from 'src/common/dtos/pagination.dto';
+import { PaginationDto } from 'src/common/dto/PaginationParams.dto';
 import { ResponseStatus } from 'src/common/response';
 
 @Controller('psg-unidad-academica')

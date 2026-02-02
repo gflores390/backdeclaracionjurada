@@ -1,0 +1,448 @@
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { QueryRunner, Repository } from "typeorm";
+import {
+    PsgActividadAdministrativaPublicaPrivado,
+    PsgActividadDocente, PsgActividadExtraUniversitaria, PsgDias,
+    PsgFormulario, PsgHorario, PsgProfesionalJubilado
+} from "src/declaracion-jurada/entities";
+import { PsgGestion } from "src/psg_unidad_academica/entities";
+import { PsgPersona } from "src/psg_persona/entities/psg_persona.entity";
+import { CreateFormularioDto } from "./dto/create-declaracion-jurada.dto";
+import { FormularioPdf } from "src/reports/declaracion-jurada.interface";
+
+@Injectable()
+export class DeclaracionJuradaRepository {
+    constructor(
+        @InjectRepository(PsgDias)
+        private readonly diasRepository: Repository<PsgDias>,
+        @InjectRepository(PsgHorario)
+        private readonly horarioRepository: Repository<PsgHorario>,
+
+        @InjectRepository(PsgActividadDocente)
+        private readonly actividadDocenteRepository: Repository<PsgActividadDocente>,
+        @InjectRepository(PsgActividadExtraUniversitaria)
+        private readonly actividadExtraRepository: Repository<PsgActividadExtraUniversitaria>,
+        @InjectRepository(PsgActividadAdministrativaPublicaPrivado)
+        private readonly actividadAdministrativaRepository: Repository<PsgActividadAdministrativaPublicaPrivado>,
+        @InjectRepository(PsgProfesionalJubilado)
+        private readonly profesionalJubiladoRepository: Repository<PsgProfesionalJubilado>,
+
+        @InjectRepository(PsgFormulario)
+        private readonly formularioRepository: Repository<PsgFormulario>,
+
+        @InjectRepository(PsgGestion)
+        private readonly gestionRepository: Repository<PsgGestion>,
+
+        @InjectRepository(PsgPersona)
+        private readonly personaRepository: Repository<PsgPersona>,
+
+    ) { }
+
+    async obtenerCorrelativoFormulario(
+        idGestion: number
+    ): Promise<{ nroDeclaracion: number | null }> {
+        const ultimoRecibo = await this.formularioRepository
+            .createQueryBuilder("pfdj")
+            .select("MAX(pfdj.numero_declaracion)", "nroDeclaracion")
+            .where("pfdj.id_gestion = :idGestion", { idGestion })
+            .getRawOne();
+        return ultimoRecibo;
+    }
+
+    async crearFormulario(dto: CreateFormularioDto, queryRunner?: QueryRunner): Promise<void> {
+        const manager = queryRunner ? queryRunner.manager : this.formularioRepository.manager;
+        const formulario = this.formularioRepository.create({
+            numeroDeclaracion: dto.numeroDeclaracion,
+            mesDeclaracion: dto.mesDeclaracion,
+            idGestion: { idGestion: dto.idGestion },
+            idPersona: { idPersona: dto.idPersona },
+            sumatoriaTotal: dto.sumatoriaTotal,
+            fechaDeclaracion: dto.fechaDeclaracion,
+            estado: dto.estado
+        });
+
+        const savedFormulario = queryRunner
+            ? await manager.save(formulario)
+            : await this.formularioRepository.save(formulario);
+
+        // Actividades Docentes
+        if (dto.actividadesDocentesId?.length) {
+            for (const actividadDocente of dto.actividadesDocentesId) {
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgActividadDocente, "idFormulario")
+                    .of(actividadDocente)
+                    .add(savedFormulario);
+            }
+        }
+
+        if (dto.actividadesDocentes?.length) {
+            for (const actividadDocente of dto.actividadesDocentes) {
+                let savedHorariosDocente: number[] = [];
+                const actividad = this.actividadDocenteRepository.create({
+                    dependenciaDecanaturaArea: actividadDocente.dependenciaDecanaturaArea,
+                    carreraInstituto: actividadDocente.carreraInstituto,
+                    materiaSigla: actividadDocente.materiaSigla,
+                    categoriaDocente: actividadDocente.categoriaDocente,
+                    cargo: actividadDocente.cargo,
+                    cargaHoraria: actividadDocente.cargaHoraria,
+                    fechaInicio: actividadDocente.fechaInicio,
+                    fechaFin: actividadDocente.fechaFin,
+                    totalGanado: actividadDocente.totalGanado
+                });
+                const savedActividad = await manager.save(actividad);
+                if (!savedActividad)
+                    throw new NotFoundException(`Error al guardar la actividad docente.`);
+
+                if (actividadDocente.horarios?.length) {
+                    for (const horario of actividadDocente.horarios) {
+
+                        const nuevoHorario = this.horarioRepository.create({
+                            horaInicio: horario.horaInicio,
+                            horaFin: horario.horaFin,
+                            idDia: horario.idDia
+                        });
+                        const savedHorario = await manager.save(nuevoHorario);
+                        if (!savedHorario)
+                            throw new NotFoundException(`Error al guardar el horario de actividad docente.`);
+                        savedHorariosDocente.push(savedHorario.idHorario);
+                    }
+                }
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgActividadDocente, "idFormulario")
+                    .of(savedActividad)
+                    .add(savedFormulario);
+
+                // Relacionar horarios
+                if (actividadDocente.horarios?.length) {
+                    const horarioIds = savedHorariosDocente;
+                    await manager.createQueryBuilder()
+                        .relation(PsgActividadDocente, "horarios")
+                        .of(savedActividad)
+                        .add(horarioIds);
+                }
+
+            }
+        }
+        // Actividades Extrauniversitarias
+        if (dto.actividadesExtraId?.length) {
+            for (const actividadExtra of dto.actividadesExtraId) {
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgActividadExtraUniversitaria, "idFormulario")
+                    .of(actividadExtra)
+                    .add(savedFormulario);
+            }
+        }
+        if (dto.actividadesExtra?.length) {
+            for (const actividaExtraUni of dto.actividadesExtra) {
+                let savedHorariosExtra: number[] = [];
+                const actividad = this.actividadExtraRepository.create({
+                    nombreInstitucion: actividaExtraUni.nombreInstitucion,
+                    nivelCargoOcupacional: actividaExtraUni.nivelCargoOcupacional,
+                    categoriaDocente: actividaExtraUni.categoriaDocente,
+                    actividadPublicaPrivada: actividaExtraUni.actividadPublicaPrivada,
+                    cargaHoraria: actividaExtraUni.cargaHoraria,
+                    fechaInicio: actividaExtraUni.fechaInicio,
+                    fechaFin: actividaExtraUni.fechaFin,
+                    totalGanado: actividaExtraUni.totalGanado
+                });
+
+                const savedActividadExtra = queryRunner ? await manager.save(actividad) : await this.actividadExtraRepository.save(actividad);
+                if (!savedActividadExtra)
+                    throw new NotFoundException(`Error al guardar la actividad extrauniversitaria.`);
+
+                if (actividaExtraUni.horarios?.length) {
+                    for (const horario of actividaExtraUni.horarios) {
+
+                        const nuevoHorario = this.horarioRepository.create({
+                            horaInicio: horario.horaInicio,
+                            horaFin: horario.horaFin,
+                            idDia: horario.idDia
+                        });
+
+                        const savedHorario = await manager.save(nuevoHorario);
+                        if (!savedHorario)
+                            throw new NotFoundException(`Error al guardar el horario de actividad extrauniversitaria.`);
+                        savedHorariosExtra.push(savedHorario.idHorario);
+                    }
+                }
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgActividadExtraUniversitaria, "idFormulario")
+                    .of(savedActividadExtra)
+                    .add(savedFormulario);
+
+                // Relacionar horarios
+                if (actividaExtraUni.horarios?.length) {
+                    const horarioIds = savedHorariosExtra;
+                    await manager.createQueryBuilder()
+                        .relation(PsgActividadExtraUniversitaria, "horarios")
+                        .of(savedActividadExtra)
+                        .add(horarioIds);
+                }
+            }
+        }
+
+        // Actividades Administrativas
+        if (dto.actividadesAdministrativaId?.length) {
+            for (const actividadAdministrativa of dto.actividadesAdministrativaId) {
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgActividadAdministrativaPublicaPrivado, "idFormulario")
+                    .of(actividadAdministrativa)
+                    .add(savedFormulario);
+            }
+        }
+        if (dto.actividadesAdministrativa?.length) {
+            for (const actividadAdministrativa of dto.actividadesAdministrativa) {
+                let savedHorariosAdministrativa: number[] = [];
+                const actividad = this.actividadAdministrativaRepository.create({
+                    nombreInstitucion: actividadAdministrativa.nombreInstitucion,
+                    nivelCargoOcupacional: actividadAdministrativa.nivelCargoOcupacional,
+                    actividadPublicaPrivada: actividadAdministrativa.actividadPublicaPrivada,
+                    fechaInicio: actividadAdministrativa.fechaInicio,
+                    fechaFin: actividadAdministrativa.fechaFin,
+                    cargaHoraria: actividadAdministrativa.cargaHoraria,
+                    totalGanado: actividadAdministrativa.totalGanado
+                });
+
+                const savedActividad = await manager.save(actividad);
+                if (actividadAdministrativa.horarios?.length) {
+                    for (const horario of actividadAdministrativa.horarios) {
+                        const nuevoHorario = this.horarioRepository.create({
+                            horaInicio: horario.horaInicio,
+                            horaFin: horario.horaFin,
+                            idDia: horario.idDia
+                        });
+
+                        const savedHorario = await manager.save(nuevoHorario);
+                        if (!savedHorario)
+                            throw new NotFoundException(`Error al guardar el horario de actividad administrativa.`);
+                        savedHorariosAdministrativa.push(savedHorario.idHorario);
+                    }
+                }
+
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgActividadAdministrativaPublicaPrivado, "idFormulario")
+                    .of(savedActividad)
+                    .add(savedFormulario);
+
+                // Relacionar horarios
+                if (actividadAdministrativa.horarios?.length) {
+                    const horarioIds = savedHorariosAdministrativa;
+                    await manager.createQueryBuilder()
+                        .relation(PsgActividadAdministrativaPublicaPrivado, "horarios")
+                        .of(savedActividad)
+                        .add(horarioIds);
+                }
+
+            }
+        }
+
+        //  Profesionales Jubilados
+        if (dto.profesionalesJubiladosId?.length) {
+            for (const profesionalJubilado of dto.profesionalesJubiladosId) {
+                // Relacionar con el formulario
+                await manager.createQueryBuilder()
+                    .relation(PsgProfesionalJubilado, "idFormulario")
+                    .of(profesionalJubilado)
+                    .add(savedFormulario);
+            }
+        }
+        if (dto.profesionalesJubilados?.length) {
+            for (const profDto of dto.profesionalesJubilados) {
+                const profesional = this.profesionalJubiladoRepository.create({
+                    nombreInstitucion: profDto.nombreInstitucion,
+                    nivelCargoOcupacional: profDto.nivelCargoOcupacional,
+                    fechaJubilacion: profDto.fechaJubilacion,
+                    montoTitular: profDto.montoTitular
+                });
+
+                const savedProfesional = queryRunner ? await manager.save(profesional) : await this.profesionalJubiladoRepository.save(profesional);
+                if (!savedProfesional)
+                    throw new NotFoundException(`Error al guardar el profesional jubilado.`);
+
+                await manager.createQueryBuilder()
+                    .relation(PsgProfesionalJubilado, "idFormulario")
+                    .of(savedProfesional)
+                    .add(savedFormulario.idFormulario);
+            }
+        }
+    }
+
+    // CONULTA PARA EL REPORTE PDF
+    async obtenerFormularioPdf(idFormulario: string, queryRunner?: QueryRunner): Promise<FormularioPdf> {
+        const manager = queryRunner ? queryRunner.manager : this.formularioRepository.manager;
+        const consulta = `
+            --HORARIOS ACTIVIDAD DOCENTE
+        with cte_horario_ad as (
+            select phad.id_actividad_docente_administrativa_upea, json_agg(json_build_object(
+                'horaInicio', ph.hora_inicio,
+                'horaFin', ph.hora_fin,
+                'dia', pd.dia
+            )) as horario_actividad
+            from declaracion_jurada.psg_horarios_actividad_docente phad 
+            left join declaracion_jurada.psg_horarios ph
+        on(ph.id_horario = phad.id_horario)
+            left join declaracion_jurada.psg_dias pd
+        on(pd.id_dia = ph.id_dia)
+            group by phad.id_actividad_docente_administrativa_upea  
+            ),
+        --ACTIVIDAD DOCENTE
+        actividad_docente as (
+            select padf.id_formulario_declaracion_jurada, json_agg(json_build_object(
+                'dependenciaDecanaturaArea', padau.dependencia_decanatura_area,
+                'carreraInstituto', padau.carrera_instituto,
+                'materiaSigla', padau.materia_sigla,
+                'categoriaDocente', padau.categoria_docente,
+                'cargo', padau.cargo,
+                'cargaHoraria', padau.carga_horaria,
+                'fechaInicio', padau.fecha_inicio,
+                'fechaFin', padau.fecha_fin,
+                'totalGanado', padau.total_ganado,
+                'horarios', coalesce(cteh.horario_actividad, '[]':: json)
+            )) as actividad_docente
+            from declaracion_jurada.psg_actividad_docente_formulario padf 
+            left join declaracion_jurada.psg_actividad_docente_administrativa_upea padau
+        on(padf.id_actividad_docente_administrativa_upea = padau.id_actividad_docente_administrativa_upea)
+            left join cte_horario_ad cteh
+        on(cteh.id_actividad_docente_administrativa_upea = padf.id_actividad_docente_administrativa_upea)
+            group by padf.id_formulario_declaracion_jurada
+            ),
+        --HORARIOS ACTIVIDAD ADMINISTRATIVA
+        cte_horario_aa as (
+            select pha.id_actividad_administrativa_publica_privado, json_agg(json_build_object(
+                'horaInicio', ph.hora_inicio,
+                'horaFin', ph.hora_fin,
+                'dia', pd.dia
+            )) as horario_aa
+            from declaracion_jurada.psg_horarios_administrativa pha 
+            left join declaracion_jurada.psg_horarios ph
+        on(ph.id_horario = pha.id_horario)
+            left join declaracion_jurada.psg_dias pd
+        on(pd.id_dia = ph.id_dia)
+            group by pha.id_actividad_administrativa_publica_privado 
+            ),
+        --ACTIVIDAD ADMINISTRATIVA
+        actividad_administrativa as (
+            select paaf.id_formulario_declaracion_jurada, json_agg(json_build_object(
+                'nombreInstitucion', paapp.nombre_institucion,
+                'nivelCargoOcupacional', paapp.nivel_cargo_ocupacional,
+                'actividadPublicaPrivada', paapp.actividad_publica_privada,
+                'fechaInicio', paapp.fecha_inicio,
+                'fechaFin', paapp.fecha_fin,
+                'cargaHoraria', paapp.carga_horaria,
+                'totalGanado', paapp.total_ganado,
+                'horarios', coalesce(cteha.horario_aa, '[]':: json)
+            )) as actividad_administrativa
+            from declaracion_jurada.psg_actividad_administrativa_publica_privado paapp 
+            right join declaracion_jurada.psg_actividad_administrativa_formulario paaf
+        on(paapp.id_actividad_administrativa_publica_privado = paaf.id_actividad_administrativa_publica_privado)
+            left join cte_horario_aa cteha
+        on(cteha.id_actividad_administrativa_publica_privado = paaf.id_actividad_administrativa_publica_privado)
+            group by paaf.id_formulario_declaracion_jurada 
+            ),
+        --HORARIOS EXTRA UNIVERSITARIA
+        cte_horario_actividad_extrauniversitaria as (
+            select pheu.id_actividad_extra_universitaria, json_agg(json_build_object(
+                'horaInicio', ph.hora_inicio,
+                'horaFin', ph.hora_fin,
+                'dia', pd.dia
+            )) as horario_eu
+            from declaracion_jurada.psg_horarios_extra_universitaria pheu
+            left join declaracion_jurada.psg_horarios ph
+        on(ph.id_horario = pheu.id_horario)
+            left join declaracion_jurada.psg_dias pd
+        on(pd.id_dia = ph.id_dia)
+            group by pheu.id_actividad_extra_universitaria 
+            ),
+        --ACTIVIDAD EXTRA UNIVERSITARIA
+        actividad_extra as (
+            select paef.id_formulario_declaracion_jurada, json_agg(json_build_object(
+                'nombreInstitucion', paeu.nombre_institucion,
+                'nivelCargoOcupacional', paeu.nivel_cargo_ocupacional,
+                'categoriaDocente', paeu.categoria_docente,
+                'actividadPublicaPrivada', paeu.actividad_publica_privada,
+                'cargaHoraria', paeu.carga_horaria,
+                'fechaInicio', paeu.fecha_inicio,
+                'fechaFin', paeu.fecha_fin,
+                'totalGanado', paeu.total_ganado,
+                'horarios', coalesce(cthae.horario_eu, '[]':: json)
+            )) as actividad_extrauniversitaria
+            from declaracion_jurada.psg_actividad_extra_universitaria paeu
+            right join declaracion_jurada.psg_actividad_extra_formulario paef
+        on(paeu.id_actividad_extra_universitaria = paef.id_actividad_extra_universitaria)
+            left join cte_horario_actividad_extrauniversitaria cthae
+        on(paef.id_actividad_extra_universitaria = cthae.id_actividad_extra_universitaria)
+            group by paef.id_formulario_declaracion_jurada  
+            ),
+        profesional_jubilado as (
+            select ppjf.id_formulario_declaracion_jurada, json_agg(json_build_object(
+                'nombreInstitucion', ppj.nombre_institucion,
+                'nivelCargoOcupacional', ppj.nivel_cargo_ocupacional,
+                'fechaJubilacion', ppj.fecha_jubilacion,
+                'montoTitular', ppj.monto_titular
+            )) profesional_jubilado
+            from declaracion_jurada.psg_profesional_jubilado_formulario ppjf 
+            left join declaracion_jurada.psg_profesional_jubilado ppj
+        on(ppjf.id_profesional_jubilado = ppj.id_profesional_jubilado)
+            group by ppjf.id_formulario_declaracion_jurada
+            )
+        --FORMULARIO JSON
+            select json_build_object(
+            'numeroDeclaracion', concat('DJ-', lpad(pfdj.numero_declaracion:: text, 3, '0'), '-', lpad(extract(month from pfdj.fecha_declaracion):: text, 2, '0'), '-', extract(year from pfdj.fecha_declaracion), '/DPG'),
+            'mesDeclaracion', pfdj.mes_declaracion,
+            'gestion', pg.gestion,
+            'persona', jsonb_build_object(
+                'nombresApellidos', concat(pp.nombre, ' ', pp.paterno, ' ', pp.materno,
+											case when pp.apellido_casada is not null and length(trim(pp.apellido_casada)) > 0
+												then concat(' de ', pp.apellido_casada)												
+											end),
+                'ci', pp.ci,
+                'tipoDocumento', pp.tipo_documento,
+                'fechaNacimiento', pp.fecha_nacimiento,
+                'celular', pp.celular,
+                'telefono', pp.telefono,
+                'celularReferencia', pp.celular_referencia,
+                'correo', pp.email,
+                'domicilio', pp.domicilio
+            ),
+            'sumatoriaTotal', pfdj.sumatoria_total,
+            'fechaDeclaracion', pfdj.fecha_declaracion,
+            'estado', pfdj.estado,
+            'actividadesDocentes', COALESCE(cte_ad.actividad_docente, '[]':: json),
+            'actividadesAdministrativa', COALESCE(cte_aa.actividad_administrativa, '[]':: json),
+            'actividadesExtra', COALESCE(cte_ae.actividad_extrauniversitaria, '[]':: json),
+            'profesionalesJubilados', COALESCE(cte_pj.profesional_jubilado, '[]':: json)
+        ) as pdf
+        from principal.psg_persona pp 
+        left join declaracion_jurada.psg_formulario_declaracion_jurada pfdj
+        on(pp.id_persona = pfdj.id_persona)
+        left join academico.psg_gestion pg
+        on(pfdj.id_gestion = pg.id_gestion)
+        left join actividad_docente cte_ad
+        on(cte_ad.id_formulario_declaracion_jurada = pfdj.id_formulario_declaracion_jurada)
+        left join actividad_administrativa cte_aa
+        on(cte_aa.id_formulario_declaracion_jurada = pfdj.id_formulario_declaracion_jurada)
+        left join actividad_extra cte_ae
+        on(cte_ae.id_formulario_declaracion_jurada = pfdj.id_formulario_declaracion_jurada)
+        left join profesional_jubilado cte_pj
+        on(cte_pj.id_formulario_declaracion_jurada = pfdj.id_formulario_declaracion_jurada)
+        where pfdj.id_formulario_declaracion_jurada = $1
+        `;
+        const resultado = await manager.query(consulta, [idFormulario]);
+        return resultado[0]?.pdf ?? null;
+    }
+
+
+    async findPersona(ci: string): Promise<PsgPersona | null> {
+        return await this.personaRepository.findOne({
+            where: { ci: ci },
+            select: ['idPersona', 'ci', 'celular', 'celularReferencia', 'telefono', 'email']
+        });
+    }
+}

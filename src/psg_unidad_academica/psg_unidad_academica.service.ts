@@ -4,7 +4,7 @@ import { UpdatePsgUnidadAcademicaDto } from './dto/update-psg_unidad_academica.d
 import { InjectRepository } from '@nestjs/typeorm';
 import { PsgUnidadAcademica } from './entities/psg_unidad_academica.entity';
 import { Repository } from 'typeorm';
-import { PaginationDto } from 'src/common/dtos/pagination.dto';
+import { PaginationDto } from 'src/common/dto/PaginationParams.dto';
 
 @Injectable()
 export class PsgUnidadAcademicaService {
@@ -19,10 +19,10 @@ export class PsgUnidadAcademicaService {
   }
 
   async findAll(paginationDTO: PaginationDto) {
-    const { limit = 10, offset = 0, search = '' } = paginationDTO;
+    const { limit = 10, page = 1, search = '' } = paginationDTO;
     const unidad = await this.psgUnidadAcademicaRepository.find({
       take: limit,
-      skip: offset,
+      skip: (page - 1) * limit,
     });
 
     return unidad;

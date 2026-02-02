@@ -11,18 +11,18 @@ export class PsgFormulario {
     idFormulario: string;
 
     @Column({ name: 'numero_declaracion' })
-    numeroDeclaracion: string;
+    numeroDeclaracion: number;
 
     @Column({ name: 'mes_declaracion' })
     mesDeclaracion: string;
 
     @ManyToOne(() => PsgGestion, (gestion) => gestion.idFormulario)
     @JoinColumn({ name: 'id_gestion' })
-    idGestion: number;
+    idGestion: PsgGestion;
 
     @ManyToOne(() => PsgPersona, (persona) => persona.idFormulario)
     @JoinColumn({ name: 'id_persona' })
-    idPersona: number;
+    idPersona: PsgPersona;
 
     @Column({ name: 'sumatoria_total', type: 'decimal', precision: 10, scale: 2 })
     @Check(`"sumatoria_total" >= 0`)
@@ -33,7 +33,7 @@ export class PsgFormulario {
 
     @Column({ name: 'estado', type: 'varchar', length: 10 })
     @Check(`"estado" IN ('ANULADO', 'ASIGNADO', 'REGISTRADO', 'PRELLENADO')`)
-    estado: EstadoFormulario.PRELLENADO;
+    estado: EstadoFormulario;
 
     @ManyToMany(() => PsgActividadDocente, formulario => formulario.idFormulario)
     idActividadDocenteFK: PsgActividadDocente[];

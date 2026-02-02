@@ -19,12 +19,20 @@ export class DateFormatter {
         return `${day} de ${month}, ${year} Hrs: ${hours}:${minutes}:${seconds}`;
     }
 
-    static getDate(date: Date): string {
-        const day = date.getDate().toString().padStart(2, '0');
-        const month = (date.getMonth() + 1).toString().padStart(2, '0');
-        const year = date.getFullYear();
+    static getDate(date: Date | string | null | undefined): string {
+        if (!date) return '';
+
+        const parsedDate = date instanceof Date ? date : new Date(date);
+
+        if (isNaN(parsedDate.getTime())) return '';
+
+        const day = parsedDate.getDate().toString().padStart(2, '0');
+        const month = (parsedDate.getMonth() + 1).toString().padStart(2, '0');
+        const year = parsedDate.getFullYear();
+
         return `${day} / ${month} / ${year}`;
     }
+
 
     static getDateCabecera(date: Date): string {
         const day = date.getDate().toString().padStart(2, '0');
