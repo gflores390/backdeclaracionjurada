@@ -82,6 +82,24 @@ export class DeclaracionJuradaController {
             throw new HttpException(response, statusCode);
         }
     }
+
+    @Get('formularios/:ci/:gestion/:mes')
+    async formularios(
+        @Param('ci') ci: string,
+        @Param('gestion') gestion: number,
+        @Param('mes') mes: string
+    ): Promise<SuccessResponse<FormularioInterface[]>> {
+        try {
+            const pdf = await this.declaracionJuradaService.formulariosCiGestionMes(ci, gestion, mes);
+            return ResponseUtils.success(pdf, 'Formularios obtenidos con éxito');
+        } catch (error: unknown) {
+            const { statusCode, response } = ResponseUtils.fromError(
+                error,
+                'Error al generar el reporte de declaración jurada'
+            );
+            throw new HttpException(response, statusCode);
+        }
+    }
     // reporte
     @Get('reporte/:id')
     async pdfDeclaracionById(@Res() response: Response, @Param('id') id: string) {

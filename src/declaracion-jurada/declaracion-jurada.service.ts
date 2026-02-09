@@ -158,6 +158,16 @@ export class DeclaracionJuradaService {
         return pdfDoc;
     }
 
+    // Lista todos los formularios de una persona por CI, gestión y mes
+    async formulariosCiGestionMes(ci: string, idGestion: number, mes: string): Promise<FormularioInterface[]> {
+        const formularios = await this.declaracionJuradaRepository.obtenerFormulariosCiGestionMes(ci, idGestion, mes);
+        if (!formularios) {
+            throw new NotFoundException(`No se encontraron formularios para el CI ${ci} en la gestión ${idGestion} y mes ${mes}`);
+        }
+        return formularios;
+    }
+
+    // verificar que el número de celular coincida con el registrado para la persona y generar OTP
     async verificaCelularPersona(numeroPersona: string, personaCi: string): Promise<string> {
         const res = await this.declaracionJuradaRepository.personaCi(personaCi);
         if (res?.celular !== numeroPersona) {
