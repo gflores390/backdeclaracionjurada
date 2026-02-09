@@ -1,4 +1,4 @@
-import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
 import { PsgFormulario } from "./psg_formulario.entity";
 
 @Entity('psg_profesional_jubilado', { schema: 'declaracion_jurada' })
@@ -27,4 +27,10 @@ export class PsgProfesionalJubilado {
         inverseJoinColumn: { name: 'id_formulario_declaracion_jurada', referencedColumnName: 'idFormulario' }
     })
     idFormulario: PsgFormulario[];
+    @BeforeInsert()
+    @BeforeUpdate()
+    validacionEntidad() {
+        this.nombreInstitucion = this.nombreInstitucion.toUpperCase().trim();
+        this.nivelCargoOcupacional = this.nivelCargoOcupacional.toUpperCase().trim();
+    }
 }

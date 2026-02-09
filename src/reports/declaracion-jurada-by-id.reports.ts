@@ -1,6 +1,6 @@
 import type { StyleDictionary, TDocumentDefinitions, Content } from "pdfmake/interfaces";
 import { headerSection } from "./sections/header.sections";
-import { FormularioPdf } from "./declaracion-jurada.interface";
+import { FormularioInterface } from "./declaracion-jurada.interface";
 import { DateFormatter } from "src/helpers/date-formatter";
 import { footerSection } from "./sections/footer.sections";
 
@@ -847,7 +847,7 @@ const createInstructions = (texts: string[]) => {
 };
 
 // ==================== FUNCIÓN PRINCIPAL ====================
-export const declaracionByIDPDF = (values: FormularioPdf): TDocumentDefinitions => {
+export const declaracionByIDPDF = (values: FormularioInterface): TDocumentDefinitions => {
 
     const docDefinition: TDocumentDefinitions = {
         pageSize: 'LEGAL',

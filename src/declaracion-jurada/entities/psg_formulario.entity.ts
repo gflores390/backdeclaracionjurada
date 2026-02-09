@@ -1,6 +1,6 @@
 import { PsgPersona } from "src/psg_persona/entities/psg_persona.entity";
 import { PsgGestion } from "src/psg_unidad_academica/entities";
-import { Check, Column, Entity, JoinColumn, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Check, Column, Entity, JoinColumn, ManyToMany, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { PsgActividadAdministrativaPublicaPrivado, PsgActividadDocente, PsgActividadExtraUniversitaria, PsgProfesionalJubilado } from "src/declaracion-jurada/entities";
 
 @Entity('psg_formulario_declaracion_jurada', { schema: 'declaracion_jurada' })
@@ -47,6 +47,11 @@ export class PsgFormulario {
     @ManyToMany(() => PsgProfesionalJubilado, formulario => formulario.idFormulario)
     idProfesionalJubiladoFK: PsgProfesionalJubilado[];
 
+    @BeforeInsert()
+    @BeforeUpdate()
+    validacionEntidad() {
+        this.mesDeclaracion = this.mesDeclaracion.toUpperCase().trim();
+    }
 }
 
 enum EstadoFormulario {

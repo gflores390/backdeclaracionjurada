@@ -4,12 +4,13 @@ import {
     IsString,
     Matches
 } from 'class-validator';
+import { PsgDias } from '../entities';
 
 export class CreateHorarioDto {
 
     @IsNumber({}, { message: 'El ID del día debe ser un número' })
     @IsNotEmpty({ message: 'El ID del día es obligatorio' })
-    idDia: number;
+    idDia: PsgDias;
 
     @IsString({ message: 'La hora de inicio debe ser texto en formato HH:mm o HH:mm:ss' })
     @IsNotEmpty({ message: 'La hora de inicio es obligatoria' })

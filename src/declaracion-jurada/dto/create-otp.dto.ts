@@ -1,8 +1,8 @@
-import { IsOptional, IsString, IsEmail, Matches } from 'class-validator';
+import { IsOptional, IsString, IsEmail, Matches, Length } from 'class-validator';
 
 export class CreateOtpDto {
     @IsString()
-    @Matches(/^\d{7,15}$/, { message: 'El teléfono debe ser válido (solo números, 7 a 15 dígitos)' })
+    @Matches(/^\d{8}$/, { message: 'El código debe ser válido (solo números, 8 dígitos)' })
     celular: string;
 
     @IsOptional()
