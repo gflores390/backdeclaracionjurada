@@ -1,4 +1,4 @@
-import { Check, Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Check, Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
 import { PsgFormulario, PsgHorario } from "src/declaracion-jurada/entities";
 
 @Entity('psg_actividad_administrativa_publica_privado', { schema: 'declaracion_jurada' })
@@ -43,4 +43,15 @@ export class PsgActividadAdministrativaPublicaPrivado {
         inverseJoinColumn: { name: 'id_formulario_declaracion_jurada', referencedColumnName: 'idFormulario' }
     })
     idFormulario: PsgFormulario[];
+
+    @BeforeInsert()
+    @BeforeUpdate()
+    validacionEntidad() {
+        if (this.fechaFin < this.fechaInicio) {
+            throw new Error('La fecha de fin no puede ser anterior a la fecha de inicio.');
+        }
+        this.nombreInstitucion = this.nombreInstitucion.toUpperCase().trim();
+        this.nivelCargoOcupacional = this.nivelCargoOcupacional.toUpperCase().trim();
+        this.actividadPublicaPrivada = this.actividadPublicaPrivada.toUpperCase().trim();
+    }
 }

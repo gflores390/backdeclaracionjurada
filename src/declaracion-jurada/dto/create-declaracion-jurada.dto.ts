@@ -23,14 +23,15 @@ export class CreateFormularioDto {
     @IsNumber({}, { message: 'El ID de persona debe ser un número.' })
     idPersona: number;
 
-    @Min(0, { message: 'La sumatoria total no puede ser negativa.' })
+    @IsOptional()
     sumatoriaTotal: number;
 
     @IsDateString({}, { message: 'La fecha de declaración debe tener formato ISO (YYYY-MM-DDTHH:mm:ss)' })
     fechaDeclaracion: string;
 
+    @IsOptional()
     @IsEnum(EstadoFormulario, { message: 'El estado debe ser ANULADO, ASIGNADO, REGISTRADO o PRELLENADO.' })
-    estado: EstadoFormulario;
+    estado?: EstadoFormulario = EstadoFormulario.PRELLENADO;
 
     // TODO: Relaciones usando los DTOs que ya creamos
 

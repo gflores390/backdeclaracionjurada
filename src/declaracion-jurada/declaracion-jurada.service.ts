@@ -1,17 +1,18 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, UnauthorizedException, UnprocessableEntityException } from '@nestjs/common';
 import { PrinterService } from 'src/printer/printer.service';
-// import { getDeclaracionJuradaByIDReport } from 'src/reports';
 import { HttpService } from '@nestjs/axios';
 import { JwtService } from '@nestjs/jwt';
 import { DeclaracionJuradaRepository } from './declaracion-jurada.repository';
-import { CreateFormularioDto } from './dto/create-declaracion-jurada.dto';
-import { PsgFormulario } from './entities';
+import { CreateFormularioDto, EstadoFormulario } from './dto/create-declaracion-jurada.dto';
 import { CreateOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
+import { OtpInterface } from './interfaces/otp.interfaz';
 import * as speakeasy from 'speakeasy';
 import { randomBytes } from 'crypto';
 import { DataSource } from 'typeorm';
-import { FormularioPdf } from 'src/reports/declaracion-jurada.interface';
+import { FormularioInterface } from 'src/reports/declaracion-jurada.interface';
 import { declaracionByIDPDF } from 'src/reports';
+import { getDeclaracionJuradaByPdfBefore } from 'src/reports/declaracion-jurada.reporte.before';
+import { DeclaracionHelper } from 'src/helpers/fecha-validacion-formulario';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -24,156 +25,78 @@ export class DeclaracionJuradaService {
         private readonly dataSource: DataSource,
     ) { }
 
+
     // todo: ejemplo
     async create(createDeclaracionJuradaDto: string): Promise<{ saludo: string; }> {
         console.log('DTO recibido en el servicio:', createDeclaracionJuradaDto);
         return { saludo: `respuesta: ${createDeclaracionJuradaDto}` };
     }
 
-    private async obtenerCorrelativoFormulario(idGestion: number): Promise<number> {
-        const ultimoRecibo =
-            await this.declaracionJuradaRepository.obtenerCorrelativoFormulario(idGestion);
-        return ultimoRecibo.nroDeclaracion ? ultimoRecibo.nroDeclaracion + 1 : 1;
-    }
-
-    async crearFormulario(dto: CreateFormularioDto): Promise<void> {
+    async crearFormulario(dto: CreateFormularioDto): Promise<{ uuidFormulario: string }> {
+        this.validarMesYGestion(dto.mesDeclaracion, dto.idGestion);
         const queryRunner = this.dataSource.createQueryRunner();
         await queryRunner.connect();
         await queryRunner.startTransaction();
-        dto.numeroDeclaracion = await this.obtenerCorrelativoFormulario(dto.idGestion);
-        await this.declaracionJuradaRepository.crearFormulario(dto, queryRunner);
-        await queryRunner.commitTransaction();
-        await queryRunner.release();
+        try {
+            const nroCorrelativo = await this.declaracionJuradaRepository.obtenerCorrelativoFormulario(dto.idGestion, queryRunner);
+            dto.numeroDeclaracion = nroCorrelativo.nroDeclaracion;
+            const result = await this.declaracionJuradaRepository.crearFormulario(dto, queryRunner);
+            await queryRunner.commitTransaction();
+            return result;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
     }
 
 
-    //   // TODO: SI NO EXISTE LLENAR EL FORMULARIO.
-    //   async existeCarnet(ci: string): Promise<{
-    //     numero: string | null;
-    //     existe: boolean;
-    //     persona: string | any;
-    //     declaracion: string | any;
-    //   }> {
-    //     // Buscar en DB
-    //     let res = await this.datosPersonalesModel.findOne({
-    //       "documentoIdentidad.numero": ci,
-    //     }).exec();
+    async updateEstadoFormulario(idFormulario: string, nuevoEstado: string): Promise<void> {
+        const formulario = await this.declaracionJuradaRepository.existeFormulario(idFormulario);
+        if (!formulario.existe)
+            throw new NotFoundException(`Formulario con ID: ${idFormulario} no encontrado.`);
 
-    //     //  Si no está, consultar API y hacer upsert
-    //     if (!res) {
-    //       try {
-    //         const response = await this.httpService.axiosRef.get(
-    //           `${process.env.SERVICE_API_PERSONA}/${ci}`,
-    //           {
-    //             headers: { Authorization: `Bearer ${process.env.SERVICE_API_PERSONA_TOKEN}` },
-    //           }
-    //         );
+        if (formulario.existe === nuevoEstado)
+            throw new ConflictException(`El formulario ya se encuentra en ese estado ${nuevoEstado}.`);
 
-    //         await this.upsertDeclaracion({
-    //           datosPersonales: {
-    //             documentoIdentidad: {
-    //               tipo: response.data.data.tipo_documento,
-    //               numero: response.data.data.ci,
-    //               expedido: response.data.data.expedido,
-    //               id_api: response.data.data.id,
-    //             },
-    //             celular: response.data.data.celular,
-    //             correoElectronico: response.data.data.email,
-    //             fechaNacimiento: response.data.data.fecha_nacimiento,
-    //             materno: response.data.data.materno,
-    //             paterno: response.data.data.paterno,
-    //             nombres: response.data.data.nombre,
-    //             direccion: response.data.data.direccion,
-    //             apellidoCasada: response.data.data.apellido_casada,
-    //             telefonoDomicilio: response.data.data.telefono,
-    //           },
-    //           actividadDocente: [],
-    //           actividadExtraUniversitaria: [],
-    //           actividadAdministrativa: [],
-    //           profesionalJubilado: [],
-    //           otraInformacion: [],
-    //           compatibilidadSumatoria: {},
-    //           datosFormulario: {},
-    //         });
-
-    //         res = await this.datosPersonalesModel.findOne({
-    //           "documentoIdentidad.numero": ci,
-    //         }).exec();
-
-    //         if (!res) {
-    //           // Si sigue sin existir, lanzar NotFound
-    //           throw new NotFoundException(`No se pudo crear la persona con CI ${ci}`);
-    //         }
-
-    //       } catch (error) {
-    //         throw new NotFoundException(`No se encontró la persona con CI ${ci}`);
-    //       }
-    //     }
-
-    //     // Buscar la declaración
-    //     const declaracion = await this.declaracionModel
-    //       .findOne({ datosPersonales: res._id })
-    //       .sort({ _id: -1 })
-    //       .populate({ path: 'datosPersonales', select: '-__v -_id' })
-    //       .exec();
-
-    //     //  Retornar resultado
-    //     return {
-    //       numero: res.celular ? this.maskPhone(res.celular) : null,
-    //       existe: true,
-    //       persona: res._id || null,
-    //       declaracion: declaracion?._id || null,
-    //     };
-    //   }
-
-    //   // todo: generar JWT
-    //   async generateJwt(scope: string) {
-    //     return this.jwtService.sign(
-    //       {
-    //         data: {
-    //           dominio_origen: process.env.HOST_API, scope
-    //         },
-    //       },
-    //       {
-    //         jwtid: randomBytes(16).toString('base64'),
-    //         expiresIn: '10m',
-    //       },
-    //     );
-    //   }
-
-    //   // todo: VERIFICAR SI EL NÚMERO YA TIENE OTP VIGENTE
-    //   async soporteCelularCorreo(createOtpDto: OtpSoporteDto): Promise<boolean> {
-    //     const res = await this.datosPersonalesModel.findOne({
-    //       "documentoIdentidad.numero": createOtpDto.persona_ci,
-    //     }).exec();
-    //     if (!res) {
-    //       throw new NotFoundException(`No se encontró la persona con el Ci:  ${createOtpDto.persona_ci}.`);
-    //     }
-    //     let updateData: any;
-    //     let mensaje: string;
-
-    //     if (createOtpDto.celular) {
-    //       updateData = { celular: createOtpDto.celular };
-    //       mensaje = `La Dirección de *Posgrado UPEA* le informa que su número de contacto ha sido actualizado correctamente, pasando de ${res.celular} a ${createOtpDto.celular}.`;
-    //     }
-    //     else {
-    //       updateData = { correoElectronico: createOtpDto.correo };
-    //       mensaje = `La Dirección de *Posgrado UPEA* le informa que su correo electrónico ha sido actualizado correctamente, pasando de ${res.correoElectronico} a ${createOtpDto.correo}.`;
-    //     }
-    //     //! todo         
-    //     await this.datosPersonalesModel.updateOne(
-    //       { '_id': res._id },
-    //       { $set: updateData }
-    //     );
-    //     await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
-    //       sesion: String(process.env.SESSION_NAME),
-    //       numeroDestino: createOtpDto.celular || res.celular,
-    //       mensaje: mensaje
-    //     });
+        if (EstadoFormulario.ANULADO === nuevoEstado)
+            throw new UnprocessableEntityException(`Un formulario ${EstadoFormulario.ANULADO} no puede cambiar de estado.`);
+        await this.declaracionJuradaRepository.updateEstadoFormulario(idFormulario, nuevoEstado);
+    }
 
 
-    //     return true;
-    //   }
+    // TODO: SI NO EXISTE LLENAR EL FORMULARIO., validar el ultimo formulario
+    async existeCarnet(ci: string)
+        : Promise<{ declaracion: FormularioInterface | false }> {
+        const formulario = await this.declaracionJuradaRepository.formularioPersonaCi(ci);
+        if (!formulario?.formulario)
+            throw new NotFoundException(`No se encontró la persona con el Ci: ${ci}.`);
+        const form = formulario.formulario;
+        const id = form.idFormularioDeclaracionJurada;
+        if (!id) {
+            throw new NotFoundException('ID del formulario no recuperado');
+        }
+        const docente = await this.declaracionJuradaRepository.actividadDocenteFormularioId(id);
+        const administrativa = await this.declaracionJuradaRepository.actividadAdministrativaFormularioId(id);
+        const extrauniversitaria = await this.declaracionJuradaRepository.actividadExtraFormularioId(id);
+        const jubilado = await this.declaracionJuradaRepository.profesionalJubiladoFormularioId(id);
+        console.log(JSON.stringify({ docente: docente }));
+        const formularioRecuperado: FormularioInterface = {
+            numeroDeclaracion: form.numeroDeclaracion,
+            mesDeclaracion: form.mesDeclaracion,
+            idGestion: form.idGestion,
+            persona: form.persona,
+            sumatoriaTotal: form.sumatoriaTotal,
+            fechaDeclaracion: form.fechaDeclaracion,
+            estado: form.estado,
+            actividadesDocentes: docente.actividadDocente ?? [],
+            actividadesAdministrativa: administrativa.actividadAdministrativa ?? [],
+            actividadesExtra: extrauniversitaria.actividadExtra ?? [],
+            profesionalesJubilados: jubilado.profesionalJubilado ?? [],
+        }
+        return { declaracion: formularioRecuperado };
+    }
 
     private maskPhone(phone: string): string {
         if (!phone || phone.length < 4) return phone;
@@ -183,349 +106,42 @@ export class DeclaracionJuradaService {
         return first + second + '****' + last;
     }
 
-    // async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
-    //   const { limit = 10, offset = 1 } = paginationDTO;
-    //   const declaracion = await this.declaracionModel.find()
-    //     .populate({ path: "datosPersonales", select: "-__v -_id", })
-    //     .sort({ _id: -1 })
-    //     .skip((offset - 1) * limit)
-    //     .limit(limit).exec();
-    //   const count = await this.declaracionModel.countDocuments().exec();
-    //   const totalPages = Math.ceil(count / limit);
-    //   return { declaracion, totalPages };
-    // }
 
-    async enviaOtpWhatsapp(createOtpDto: CreateOtpDto) {
+    async enviaOtpWhatsapp(createOtpDto: CreateOtpDto): Promise<{ otp: OtpInterface }> {
         const step = Number(process.env.TIME_OTP) || 30; // duración en segundos
         const minutos = Math.ceil(step / 60);
-        const otp = await this.verificaNumero(createOtpDto.celular, createOtpDto.persona);
-        await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
-            sesion: String(process.env.SESSION_NAME),
-            numeroDestino: createOtpDto.celular,
-            // mensaje: `Tu código para verificar es: ${otp} Tiene una duración de ${step} segundos.`,
-            mensaje: `🎓La Dirección de *Posgrado UPEA* le informa
-
+        const otp = await this.verificaCelularPersona(createOtpDto.celular, createOtpDto.persona);
+        const mensaje = `🎓La Dirección de *Posgrado UPEA* le informa
             Estimado/a usuario/a,
-
             Su código de verificación es: *${otp}*
-
             Este código tiene una vigencia de *${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}*.
-            Por razones de seguridad, no comparta este código con terceros.`
-
-        });
+            Por razones de seguridad, no comparta este código con terceros.`;
+        await this.enviaMensaje(createOtpDto.celular, mensaje);
         const serverTime = Date.now();
         const expiresAt = serverTime + step * 1000;
         return {
-            mensaje: `OTP enviado correctamente al número ${createOtpDto.celular}`,
-            otpInfo: {
-                duracionSegundos: step,            // duración en segundos
-                expiracionTimestamp: expiresAt, // timestamp en ms
-                expiracionLegible: new Date(expiresAt).toLocaleTimeString('es-BO'), // hora legible en español
+            otp: {
+                celular: this.maskPhone(createOtpDto.celular),
+                duracionSegundos: step,
+                expiracionTimestamp: Math.floor(expiresAt / 1000),
+                expiracionCadena: new Date(expiresAt).toLocaleString(),
             }
+        };
+    }
+
+    private async enviaMensaje(celular: string, mensaje: string): Promise<void> {
+        try {
+            await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
+                sesion: String(process.env.SESSION_NAME),
+                numeroDestino: celular,
+                mensaje: mensaje,
+            });
+        } catch (error) {
+            throw new Error(`El servicio de WhatsApp (${process.env.SERVICE_WHAT}) no está disponible`);
         }
     }
 
-    //   ///nuevG
-    //   async findAll(paginationDTO: PaginationDto): Promise<{ declaracion: DeclaracionJurada[]; totalPages: number }> {
-    //     const { limit = 10, offset = 1 } = paginationDTO;
-
-    //     // FILTRO AGREGADO: Solo traer declaraciones con datosPersonales válidos
-    //     const declaracion = await this.declaracionModel.find({
-    //       datosPersonales: { $ne: null } // No sea null
-    //     })
-    //       .populate({
-    //         path: "datosPersonales",
-    //         select: "-__v -_id",
-    //         match: {
-    //           nombres: { $exists: true, $ne: null } // Asegurar que tenga nombres
-    //         }
-    //       })
-    //       .sort({ _id: -1 })
-    //       .skip((offset - 1) * limit)
-    //       .limit(limit)
-    //       .exec();
-
-    //     //  FILTRAR después del populate (por si populate devuelve null)
-    //     const declaracionesFiltradas = declaracion.filter(d => d.datosPersonales !== null);
-
-    //     //  CONTAR solo documentos válidos
-    //     const count = await this.declaracionModel.countDocuments({
-    //       datosPersonales: { $ne: null }
-    //     }).exec();
-
-    //     const totalPages = Math.ceil(count / limit);
-
-    //     return {
-    //       declaracion: declaracionesFiltradas,
-    //       totalPages
-    //     };
-    //   }
-
-    //   async findAllPersonas(paginationDTO: PaginationDto): Promise<{ personas: DatosPersonales[]; totalPages: number }> {
-    //     const { limit = 10, offset = 1 } = paginationDTO;
-    //     const personas = await this.datosPersonalesModel.find({}, { __v: false })
-    //       .sort({ _id: -1 })
-    //       .skip((offset - 1) * limit)
-    //       .limit(limit).exec();
-    //     const count = await this.datosPersonalesModel.countDocuments().exec();
-    //     const totalPages = Math.ceil(count / limit);
-    //     // if (personas.length === 0) {
-    //     //   throw new NotAcceptableException({
-    //     //     status: HttpStatus.NOT_FOUND,
-    //     //     message: 'No se pudo encontrar usuarios.'
-    //     //   });
-    //     // }
-    //     return { personas, totalPages };
-    //   }
-
-    //   async findAllExpedido(expedido: string): Promise<DatosPersonales[]> {
-    //     // Busca declaraciones juradas donde 'expedido' coincida exactamente (sin importar mayúsculas/minúsculas).
-    //     // Usa regex con ^ y $ para coincidencia exacta y 'i' para case-insensitive.
-    //     const declaracion = await this.datosPersonalesModel.find(
-    //       {
-    //         'documentoIdentidad.expedido': {
-    //           $regex: new RegExp(`^${expedido.trim().toUpperCase()}$`, 'i')
-    //         },
-    //       },
-    //       {
-    //         __v: 0
-    //       }
-    //     )
-    //       .exec();
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la declaración jurada.'
-    //       });
-    //     }
-    //     return declaracion;
-    //   }
-
-    //   async findPersona(parametro: string): Promise<DatosPersonales> {
-    //     // Busca declaraciones juradas donde 'parametro' coincida exactamente (sin importar mayúsculas/minúsculas).
-    //     // Usa regex con ^ y $ para coincidencia exacta y 'i' para case-insensitive.
-    //     const declaracion = await this.datosPersonalesModel.findOne({
-    //       $or: [
-    //         {
-    //           // Busca coincidencia exacta en número de documento (CI)
-    //           // ^ y $ aseguran que toda la cadena coincida exactamente
-    //           // flag 'i' hace la búsqueda insensible a mayúsculas/minúsculas
-    //           'documentoIdentidad.numero': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
-    //         },
-    //         {
-    //           // Busca que el parámetro aparezca en cualquier parte del nombre (LIKE)
-    //           // Sin ^ ni $ para permitir coincidencia parcial
-    //           // flag 'i' insensible a mayúsculas/minúsculas
-    //           'nombres': new RegExp(parametro.trim(), 'i')
-    //         },
-    //         {
-    //           // Busca coincidencia al inicio del apellido paterno
-    //           // ^ asegura que la cadena comience con el parámetro
-    //           // Sin $ permite que haya más texto después
-    //           // flag 'i' insensible a mayúsculas/minúsculas
-    //           'paterno': new RegExp(`^${parametro.trim().toUpperCase()}`, 'i')
-    //         },
-    //         {
-    //           // Busca coincidencia exacta en apellido materno
-    //           // ^ y $ aseguran que toda la cadena coincida exactamente
-    //           // flag 'i' insensible a mayúsculas/minúsculas
-    //           'materno': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
-    //         },
-    //         {
-    //           // Busca coincidencia exacta en apellido de casada
-    //           // ^ y $ aseguran que toda la cadena coincida exactamente
-    //           // flag 'i' insensible a mayúsculas/minúsculas
-    //           'apellidoCasada': new RegExp(`^${parametro.trim().toUpperCase()}$`, 'i')
-    //         },
-    //       ]
-    //     }, {
-    //       __v: 0
-    //     })
-    //       .exec();
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la persona.'
-    //       });
-    //     }
-    //     return declaracion;
-    //   }
-
-    //   async findOneCiFechas(id: string): Promise<DeclaracionJurada> {
-    //     const hoy = new Date();
-
-    //     // 1️⃣ Obtener el ID de DatosPersonales
-    //     const datosPersonales = await this.datosPersonalesModel
-    //       .findOne({ 'documentoIdentidad.numero': id })
-    //       .select('_id')
-    //       .exec();
-
-    //     if (!datosPersonales) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se encontró la persona con ese número de documento.',
-    //       });
-    //     }
-
-    //     // 2️⃣ Obtener la última declaración registrada
-    //     const declaracion = await this.declaracionModel
-    //       .findOne({ datosPersonales: datosPersonales._id })
-    //       .sort({ fechaRegistro: -1 })
-    //       .populate({ path: 'datosPersonales', select: '-__v -_id' })
-    //       .lean()
-    //       .exec();
-
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la declaración jurada.',
-    //       });
-    //     }
-
-    //     // 3️⃣ Filtrar subdocumentos por fechaFin
-    //     const filtrarVigentes = (arr?: any[]) =>
-    //       arr?.filter(item => !item.fechaFin || new Date(item.fechaFin) >= hoy) || [];
-
-    //     return {
-    //       ...declaracion,
-    //       actividadDocente: filtrarVigentes(declaracion.actividadDocente),
-    //       actividadAdministrativa: filtrarVigentes(declaracion.actividadAdministrativa),
-    //       actividadExtraUniversitaria: filtrarVigentes(declaracion.actividadExtraUniversitaria),
-    //       profesionalJubilado: filtrarVigentes(declaracion.profesionalJubilado),
-    //       otraInformacion: filtrarVigentes(declaracion.otraInformacion),
-    //     };
-    //   }
-
-    //   async findOne(id: string): Promise<DeclaracionJurada> {
-    //     const declaracion = await this.declaracionModel.findOne({ _id: id })
-    //       .populate({ path: "datosPersonales", select: "-__v -_id" })
-    //       .exec();
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la declaración jurada.'
-    //       });
-    //     }
-    //     return declaracion;
-    //   }
-
-    //   async findOneDeclaracion(ci: string): Promise<DeclaracionJurada> {
-    //     const persona = await this.datosPersonalesModel.findOne({
-    //       'documentoIdentidad.numero': ci.trim()
-    //     }).exec();
-
-    //     if (!persona) {
-    //       throw new NotFoundException({
-    //         status: HttpStatus.NOT_FOUND,
-    //         message: 'No se encontró la persona con ese CI.'
-    //       });
-    //     }
-    //     const declaracion = await this.declaracionModel
-    //       .findOne({ datosPersonales: persona._id })
-    //       .sort({ _id: -1 })
-    //       .populate({ path: 'datosPersonales', select: '-__v -_id' })
-    //       .exec();
-
-    //     if (!declaracion) {
-    //       throw new NotFoundException({
-    //         status: HttpStatus.NOT_FOUND,
-    //         message: `No se encontró la declaración jurada con el numero: ${ci}.`
-    //       });
-    //     }
-
-    //     return declaracion;
-    //   }
-
-
-    //   async findOnePersona(id: string): Promise<DatosPersonales> {
-    //     const declaracion = await this.datosPersonalesModel.findOne(
-    //       { _id: id },
-    //       {
-    //         datosPersonales: true,
-    //         __v: false,
-    //       }
-    //     )
-    //       .exec();
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la persona.'
-    //       });
-    //     }
-    //     return declaracion;
-    //   }
-
-    //   async update(id: string, updateDeclaracionJuradaDto: UpdateDeclaracionJuradaDto): Promise<DeclaracionJurada> {
-    //     updateDeclaracionJuradaDto.compatibilidadSumatoria = this.calcularCompatibilidadSumatoria(updateDeclaracionJuradaDto);
-    //     // buscar si existe la declaración
-    //     const declaracionExistente = await this.declaracionModel.findById(id).exec();
-    //     if (!declaracionExistente) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la declaración jurada.'
-    //       });
-    //     }
-
-    //     // referencia del id de datos personales
-    //     let datosPersonalesId: mongoose.Types.ObjectId | string =
-    //       (declaracionExistente.datosPersonales && (declaracionExistente.datosPersonales as any)._id)
-    //         ? (declaracionExistente.datosPersonales as any)._id
-    //         : declaracionExistente.datosPersonales;
-
-    //     // si el DTO trae datosPersonales, los actualizamos
-    //     if (updateDeclaracionJuradaDto.datosPersonales) {
-    //       const datosPersonales = await this.datosPersonalesModel.findOneAndUpdate(
-    //         { 'documentoIdentidad.numero': updateDeclaracionJuradaDto.datosPersonales.documentoIdentidad.numero },
-    //         updateDeclaracionJuradaDto.datosPersonales,
-    //         { new: true, upsert: true, setDefaultsOnInsert: true }
-    //       );
-
-    //       if (!datosPersonales) {
-    //         throw new BadRequestException({
-    //           status: HttpStatus.BAD_REQUEST,
-    //           message: 'No se pudo actualizar los datos personales.'
-    //         });
-    //       }
-
-    //       datosPersonalesId = datosPersonales._id as mongoose.Types.ObjectId;
-    //     }
-
-    //     // actualizar la declaración jurada
-    //     const declaracion = await this.declaracionModel.findByIdAndUpdate(
-    //       id,
-    //       {
-    //         $set: {
-    //           ...updateDeclaracionJuradaDto,
-    //           datosPersonales: datosPersonalesId,
-    //         }
-    //       },
-    //       { new: true }
-    //     ).populate({ path: "datosPersonales", select: "-__v -_id" });
-
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo actualizar la declaración jurada.'
-    //       });
-    //     }
-
-    //     return declaracion;
-    //   }
-
-    //   async remove(id: string) {
-    //     const declaracion = await this.declaracionModel.findOneAndDelete({ _id: id })
-    //       .populate({ path: "datosPersonales", select: "-__v -_id" })
-    //       .exec();
-    //     if (!declaracion) {
-    //       throw new BadRequestException({
-    //         status: HttpStatus.BAD_REQUEST,
-    //         message: 'No se pudo encontrar la declaración jurada.'
-    //       });
-    //     }
-    //     return declaracion;
-    //   }
-
-    async formularioById(id: string): Promise<FormularioPdf> {
+    async formularioById(id: string): Promise<FormularioInterface> {
         const declaracion = await this.declaracionJuradaRepository.obtenerFormularioPdf(id);
         if (!declaracion) {
             throw new NotFoundException(`No existe una declaración jurada con el ID ${id}`);
@@ -536,12 +152,95 @@ export class DeclaracionJuradaService {
     // reporte
     async pdfFormularioById(id: string) {
         const declaracion = await this.formularioById(id);
-        const docDefinition = declaracionByIDPDF(declaracion);
+        const docDefinition = getDeclaracionJuradaByPdfBefore(declaracion);
+        // const docDefinition = declaracionByIDPDF(declaracion);
         const pdfDoc = this.printerService.createdPdf(docDefinition);
         return pdfDoc;
     }
 
+    // Lista todos los formularios de una persona por CI, gestión y mes
+    async formulariosCiGestionMes(ci: string, idGestion: number, mes: string): Promise<FormularioInterface[]> {
+        const formularios = await this.declaracionJuradaRepository.obtenerFormulariosCiGestionMes(ci, idGestion, mes);
+        if (!formularios) {
+            throw new NotFoundException(`No se encontraron formularios para el CI ${ci} en la gestión ${idGestion} y mes ${mes}`);
+        }
+        return formularios;
+    }
 
+    // verificar que el número de celular coincida con el registrado para la persona y generar OTP
+    async verificaCelularPersona(numeroPersona: string, personaCi: string): Promise<string> {
+        const res = await this.declaracionJuradaRepository.personaCi(personaCi);
+        if (res?.celular !== numeroPersona) {
+            throw new BadRequestException('El número de celular no coincide con el registrado.');
+        }
+        return this.generaOtp();
+    }
+
+    // aquí generamos un OTP temporal 
+    private generaOtp(): speakeasy.TotpOptions {
+        const token = speakeasy.totp({
+            secret: process.env.OTP_SECRET || 'default-secret', // clave base32
+            encoding: 'base32',
+            step: process.env.TIME_OTP || 30, // tiempo en segundos
+        });
+
+        return token;
+    }
+
+    // validar el OTP que el usuario manda
+    verificaOtp(userToken: string): boolean {
+        const verified = speakeasy.totp.verify({
+            secret: process.env.OTP_SECRET || 'default-secret',
+            encoding: 'base32',
+            token: userToken,
+            step: process.env.TIME_OTP || 30,
+            window: process.env.OTP_WINDOW || 1, // permite +-30s de tolerancia
+        });
+
+        if (!verified) throw new UnauthorizedException('Código OTP inválido o expirado');
+        return verified;
+    }
+
+    private validarMesYGestion(mesDeclaracion: string, idGestion: number): void {
+        const hoy = new Date();
+        // Inicio del mes actual
+        const inicioMesActual = new Date(
+            hoy.getFullYear(),
+            hoy.getMonth(),
+            1
+        );
+        // Mes declarado
+        const mes = DeclaracionHelper.meses[mesDeclaracion.toUpperCase()];
+        if (mes === undefined) {
+            throw new BadRequestException(
+                `Mes declarado "${mesDeclaracion}" no es válido`
+            );
+        }
+        // Año declarado (20XX)
+        const anio = 2000 + idGestion;
+        // Fecha declarada (primer día del mes)
+        const fechaDeclarada = new Date(anio, mes, 1);
+        // No permitir mes actual ni futuros
+        if (fechaDeclarada >= inicioMesActual) {
+            throw new BadRequestException(
+                'No puede declarar el mes actual ni meses futuros'
+            );
+        }
+    }
+    // generar JWT
+    async generateJwt(scope: string) {
+        return this.jwtService.sign(
+            {
+                data: {
+                    dominio_origen: process.env.HOST_API, scope
+                },
+            },
+            {
+                jwtid: randomBytes(16).toString('base64'),
+                expiresIn: '10m',
+            },
+        );
+    }
 
     // private calcularCompatibilidadSumatoria(dto: CreateDeclaracionJuradaDto | UpdateDeclaracionJuradaDto) {
     //     const { datosFormulario = { remuneracionSector: 20000 } } = dto;
@@ -648,37 +347,35 @@ export class DeclaracionJuradaService {
     //     return true; // sin choques
     // }
 
-    async verificaNumero(numero: string, persona: string): Promise<string> {
-        const res = await this.declaracionJuradaRepository.findPersona(persona);
-        if (res?.celular !== numero) {
-            throw new BadRequestException('El número de celular no coincide con el registrado.');
-        }
-        return this.generaOtp();
-    }
+    //   // todo: VERIFICAR SI EL NÚMERO YA TIENE OTP VIGENTE
+    //   async soporteCelularCorreo(createOtpDto: OtpSoporteDto): Promise<boolean> {
+    //     const res = await this.datosPersonalesModel.findOne({
+    //       "documentoIdentidad.numero": createOtpDto.persona_ci,
+    //     }).exec();
+    //     if (!res) {
+    //       throw new NotFoundException(`No se encontró la persona con el Ci:  ${createOtpDto.persona_ci}.`);
+    //     }
+    //     let updateData: any;
+    //     let mensaje: string;
 
-    // aquí generamos un OTP temporal 
-    generaOtp(): speakeasy.TotpOptions {
-        const token = speakeasy.totp({
-            secret: process.env.OTP_SECRET || 'default-secret', // clave base32
-            encoding: 'base32',
-            step: process.env.TIME_OTP || 30, // tiempo en segundos
-        });
-
-        return token;
-    }
-
-    // validar el OTP que el usuario manda
-    verificaOtp(userToken: string): boolean {
-        const verified = speakeasy.totp.verify({
-            secret: process.env.OTP_SECRET || 'default-secret',
-            encoding: 'base32',
-            token: userToken,
-            step: process.env.TIME_OTP || 30,
-            window: process.env.OTP_WINDOW || 1, // permite +-30s de tolerancia
-        });
-
-        if (!verified) throw new UnauthorizedException('Código OTP inválido o expirado');
-        return verified;
-    }
-
+    //     if (createOtpDto.celular) {
+    //       updateData = { celular: createOtpDto.celular };
+    //       mensaje = `La Dirección de *Posgrado UPEA* le informa que su número de contacto ha sido actualizado correctamente, pasando de ${res.celular} a ${createOtpDto.celular}.`;
+    //     }
+    //     else {
+    //       updateData = { correoElectronico: createOtpDto.correo };
+    //       mensaje = `La Dirección de *Posgrado UPEA* le informa que su correo electrónico ha sido actualizado correctamente, pasando de ${res.correoElectronico} a ${createOtpDto.correo}.`;
+    //     }
+    //     //! todo         
+    //     await this.datosPersonalesModel.updateOne(
+    //       { '_id': res._id },
+    //       { $set: updateData }
+    //     );
+    //     await this.httpService.axiosRef.post(`${process.env.SERVICE_WHAT}/enviar-mensaje`, {
+    //       sesion: String(process.env.SESSION_NAME),
+    //       numeroDestino: createOtpDto.celular || res.celular,
+    //       mensaje: mensaje
+    //     });
+    //     return true;
+    //   }
 }

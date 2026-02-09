@@ -1,3 +1,5 @@
+import { EstadoFormulario } from "src/declaracion-jurada/dto/create-declaracion-jurada.dto";
+
 // Definimos los tipos para los horarios
 export interface Horario {
     horaInicio: string;
@@ -66,14 +68,15 @@ export interface PersonaPDF {
 }
 
 // Interfaz principal del PDF
-export interface FormularioPdf {
-    numeroDeclaracion: string;
+export interface FormularioInterface {
+    idFormularioDeclaracionJurada?: string;
+    numeroDeclaracion: number;
     mesDeclaracion: string;
-    gestion: number;
+    idGestion: number;
     persona: PersonaPDF;
     sumatoriaTotal: number;
-    fechaDeclaracion: string;
-    estado: string;
+    fechaDeclaracion: Date;
+    estado: EstadoFormulario;
     actividadesDocentes: ActividadDocente[];
     actividadesAdministrativa: ActividadAdministrativa[];
     actividadesExtra: ActividadExtra[];

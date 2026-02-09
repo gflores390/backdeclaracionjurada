@@ -10,7 +10,7 @@ export class PsgHorario {
 
     @ManyToOne(() => PsgDias, (dias) => dias.idHorarios, { cascade: true })
     @JoinColumn({ name: 'id_dia' })
-    idDia: number;
+    idDia: PsgDias;
 
     @Column({ name: 'hora_inicio', type: 'time' })
     horaInicio: Date;
