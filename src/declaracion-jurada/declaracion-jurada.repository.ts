@@ -663,6 +663,7 @@ export class DeclaracionJuradaRepository {
         const docente = await this.actividadDocenteRepository
             .createQueryBuilder('padau')
             .select([
+                'padau.id_actividad_docente_administrativa_upea AS idActividadDocente',
                 'padau.dependencia_decanatura_area AS dependenciaDecanaturaArea',
                 'padau.carrera_instituto AS carreraInstituto',
                 'padau.materia_sigla AS materiaSigla',
@@ -707,6 +708,7 @@ export class DeclaracionJuradaRepository {
         const adminisrativa = await this.actividadAdministrativaRepository
             .createQueryBuilder('paapp')
             .select([
+                'paapp.id_actividad_administrativa_publica_privado as idActividadAdministrativa',
                 'paapp.nombre_institucion as nombreInstitucion',
                 'paapp.nivel_cargo_ocupacional as nivelCargoOcupacional',
                 'paapp.id_actividad_administrativa_publica_privado as actividadPublicaPrivada',
@@ -741,6 +743,7 @@ export class DeclaracionJuradaRepository {
         const extra = await this.actividadExtraRepository
             .createQueryBuilder('paeu').
             select([
+                'paeu.id_actividad_extra_universitaria as idActividadExtraUniversitaria',
                 'paeu.nombre_institucion as nombreInstitucion',
                 'paeu.nivel_cargo_ocupacional as nivelCargoOcupacional',
                 'paeu.categoria_docente as categoriaDocente',
@@ -773,6 +776,7 @@ export class DeclaracionJuradaRepository {
         const jubilado = await this.profesionalJubiladoRepository
             .createQueryBuilder('ppj').
             select([
+                'ppj.id_profesional_jubilado as idProfesionalJubilado',
                 'ppj.nombre_institucion as nombreInstitucion',
                 'ppj.nivel_cargo_ocupacional as nivelCargoOcupacional',
                 'ppj.fecha_jubilacion as fechaJubilacion',
