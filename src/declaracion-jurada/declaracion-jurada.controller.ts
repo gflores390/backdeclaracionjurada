@@ -54,12 +54,12 @@ export class DeclaracionJuradaController {
         }
     }
 
-    @Get("existe/:ci")
-    async existeCarnet(@Param('ci') ci: string): Promise<SuccessResponse<{ declaracion: FormularioInterface | false }>> {
+    @Get("persona/:ci/existe")
+    async personaCarnetExiste(@Param('ci') ci: string) {
         try {
-            const existe = await this.declaracionJuradaService.existeCarnet(ci);
-            return ResponseUtils.success(existe, `Verificación de existencia del carnet ${ci} realizada con éxito`
-            );
+            const existe = await this.declaracionJuradaService.existePersonaCarnet(ci);
+            const data = existe.declaracion ? (({ persona, ...decla }) => decla)(existe) : (({ declaracion, ...decla }) => decla)(existe);
+            return ResponseUtils.success(data, `Verificación de existencia del carnet ${ci} realizada con éxito`);
         } catch (error: unknown) {
             const { statusCode, response } = ResponseUtils.fromError(
                 error,
@@ -68,6 +68,22 @@ export class DeclaracionJuradaController {
             throw new HttpException(response, statusCode);
         }
     }
+
+    // todo: en observacion
+    // @Get("existe/:ci")
+    // async existeCarnet(@Param('ci') ci: string): Promise<SuccessResponse<{ declaracion: FormularioInterface | false }>> {
+    //     try {
+    //         const existe = await this.declaracionJuradaService.existeCarnet(ci);
+    //         return ResponseUtils.success(existe, `Verificación de existencia del carnet ${ci} realizada con éxito`
+    //         );
+    //     } catch (error: unknown) {
+    //         const { statusCode, response } = ResponseUtils.fromError(
+    //             error,
+    //             `Error al verificar la existencia del carnet ${ci}`
+    //         );
+    //         throw new HttpException(response, statusCode);
+    //     }
+    // }
 
     @Get('reporte/json/:id')
     async declaracionJuradaById(@Param('id') id: string): Promise<SuccessResponse<FormularioInterface>> {

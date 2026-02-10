@@ -13,6 +13,8 @@ import { declaracionByIDPDF } from 'src/reports';
 import { getDeclaracionJuradaByPdfBefore } from 'src/reports/declaracion-jurada.reporte.before';
 import { DeclaracionHelper } from 'src/helpers/fecha-validacion-formulario';
 import { randomBytes, randomInt } from 'crypto';
+import { stringify } from 'querystring';
+import { PersonaFormulario } from './interfaces/persona-declaracion.interface';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -65,38 +67,89 @@ export class DeclaracionJuradaService {
         await this.declaracionJuradaRepository.updateEstadoFormulario(idFormulario, nuevoEstado);
     }
 
-
-    // TODO: SI NO EXISTE LLENAR EL FORMULARIO., validar el ultimo formulario
-    async existeCarnet(ci: string)
-        : Promise<{ declaracion: FormularioInterface | false }> {
-        const formulario = await this.declaracionJuradaRepository.formularioPersonaCi(ci);
-        if (!formulario?.formulario)
+    private async existeCiPersona(ci: string): Promise<PersonaFormulario> {
+        const personaFormulario = await this.declaracionJuradaRepository.PersonaCiformulario(ci);
+        if (!personaFormulario) {
             throw new NotFoundException(`No se encontró la persona con el Ci: ${ci}.`);
-        const form = formulario.formulario;
-        const id = form.idFormularioDeclaracionJurada;
-        if (!id) {
-            throw new NotFoundException('ID del formulario no recuperado');
         }
-        const docente = await this.declaracionJuradaRepository.actividadDocenteFormularioId(id);
-        const administrativa = await this.declaracionJuradaRepository.actividadAdministrativaFormularioId(id);
-        const extrauniversitaria = await this.declaracionJuradaRepository.actividadExtraFormularioId(id);
+        return personaFormulario;
+    }
+
+    private makeDateFechaDeclaracion(
+        mesDeclaracion: string,
+        anio: number,
+        dia: number = 15
+    ): Date {
+        const mes = DeclaracionHelper.meses[mesDeclaracion?.toUpperCase()];
+        if (mes === undefined) {
+            throw new Error(`Mes de declaración inválido: ${mesDeclaracion}`);
+        }
+        return new Date(anio, mes, dia);
+    }
+
+    async existePersonaCarnet(ci: string): Promise<{ declaracion: FormularioInterface | null; persona: PersonaFormulario | null }> {
+        const personaFormulario = await this.existeCiPersona(ci);
+        const declaracion = personaFormulario.declaracionJurada;
+        if (!declaracion?.idFormularioDeclaracionJurada)
+            return { declaracion: null, persona: personaFormulario };
+
+        const anio = 2000 + declaracion?.idGestion!;
+        const fechaDeclaracion = this.makeDateFechaDeclaracion(declaracion?.mesDeclaracion!, anio);
+        console.log('Fecha de declaración calculada:', anio, declaracion?.mesDeclaracion!);
+        const id = declaracion.idFormularioDeclaracionJurada;
+        const docente = await this.declaracionJuradaRepository.actividadDocenteFormularioId(id, fechaDeclaracion);
+        const administrativa = await this.declaracionJuradaRepository.actividadAdministrativaFormularioId(id, fechaDeclaracion);
+        const extrauniversitaria = await this.declaracionJuradaRepository.actividadExtraFormularioId(id, fechaDeclaracion);
         const jubilado = await this.declaracionJuradaRepository.profesionalJubiladoFormularioId(id);
         console.log(JSON.stringify({ docente: docente }));
         const formularioRecuperado: FormularioInterface = {
-            numeroDeclaracion: form.numeroDeclaracion,
-            mesDeclaracion: form.mesDeclaracion,
-            idGestion: form.idGestion,
-            persona: form.persona,
-            sumatoriaTotal: form.sumatoriaTotal,
-            fechaDeclaracion: form.fechaDeclaracion,
-            estado: form.estado,
+            numeroDeclaracion: declaracion.numeroDeclaracion!,
+            mesDeclaracion: declaracion.mesDeclaracion!,
+            idGestion: declaracion.idGestion!,
+            persona: personaFormulario!,
+            sumatoriaTotal: declaracion.sumatoriaTotal!,
+            fechaDeclaracion: declaracion.fechaDeclaracion!,
+            estado: declaracion.estado!,
             actividadesDocentes: docente.actividadDocente ?? [],
             actividadesAdministrativa: administrativa.actividadAdministrativa ?? [],
             actividadesExtra: extrauniversitaria.actividadExtra ?? [],
             profesionalesJubilados: jubilado.profesionalJubilado ?? [],
         }
-        return { declaracion: formularioRecuperado };
+
+        return { declaracion: formularioRecuperado, persona: null };
     }
+
+    // todo: en observacion
+    // async existeCarnet(ci: string)
+    //     : Promise<{ declaracion: FormularioInterface | false }> {
+    //     const personaFormulario = await this.declaracionJuradaRepository.formularioPersonaCi(ci);
+    //     if (!personaFormulario?.formulario)
+    //         throw new NotFoundException(`No se encontró la persona con el Ci: ${ci}.`);
+    //     const form = personaFormulario.formulario;
+    //     const id = form.idFormularioDeclaracionJurada;
+    //     if (!id) {
+    //         throw new NotFoundException('No se encontró un formulario asociado a la persona con CI: ' + ci);
+    //     }
+    //     const docente = await this.declaracionJuradaRepository.actividadDocenteFormularioId(id);
+    //     const administrativa = await this.declaracionJuradaRepository.actividadAdministrativaFormularioId(id);
+    //     const extrauniversitaria = await this.declaracionJuradaRepository.actividadExtraFormularioId(id);
+    //     const jubilado = await this.declaracionJuradaRepository.profesionalJubiladoFormularioId(id);
+    //     console.log(JSON.stringify({ docente: docente }));
+    //     const formularioRecuperado: FormularioInterface = {
+    //         numeroDeclaracion: form.numeroDeclaracion,
+    //         mesDeclaracion: form.mesDeclaracion,
+    //         idGestion: form.idGestion,
+    //         persona: form.persona,
+    //         sumatoriaTotal: form.sumatoriaTotal,
+    //         fechaDeclaracion: form.fechaDeclaracion,
+    //         estado: form.estado,
+    //         actividadesDocentes: docente.actividadDocente ?? [],
+    //         actividadesAdministrativa: administrativa.actividadAdministrativa ?? [],
+    //         actividadesExtra: extrauniversitaria.actividadExtra ?? [],
+    //         profesionalesJubilados: jubilado.profesionalJubilado ?? [],
+    //     }
+    //     return { declaracion: formularioRecuperado };
+    // }
 
     private maskPhone(phone: string): string {
         if (!phone || phone.length < 4) return phone;

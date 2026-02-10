@@ -10,6 +10,7 @@ import { PsgGestion } from "src/psg_unidad_academica/entities";
 import { PsgPersona } from "src/psg_persona/entities/psg_persona.entity";
 import { CreateFormularioDto, EstadoFormulario } from "./dto/create-declaracion-jurada.dto";
 import { ActividadAdministrativa, ActividadDocente, ActividadExtra, FormularioInterface, ProfesionalJubilado } from "src/reports/declaracion-jurada.interface";
+import { PersonaFormulario } from "./interfaces/persona-declaracion.interface";
 
 @Injectable()
 export class DeclaracionJuradaRepository {
@@ -659,7 +660,7 @@ export class DeclaracionJuradaRepository {
         });
     }
 
-    async actividadDocenteFormularioId(idFormulario: string): Promise<{ actividadDocente: ActividadDocente[] | null }> {
+    async actividadDocenteFormularioId(idFormulario: string, fecha: Date): Promise<{ actividadDocente: ActividadDocente[] | null }> {
         const docente = await this.actividadDocenteRepository
             .createQueryBuilder('padau')
             .select([
@@ -697,14 +698,14 @@ export class DeclaracionJuradaRepository {
                 'padf.id_actividad_docente_administrativa_upea = padau.id_actividad_docente_administrativa_upea'
             )
             .where('padf.id_formulario_declaracion_jurada = :idFormulario', { idFormulario })
-            .andWhere('CURRENT_DATE BETWEEN padau.fecha_inicio AND padau.fecha_fin')
+            .andWhere(':fecha BETWEEN padau.fecha_inicio AND padau.fecha_fin', { fecha })
             .getRawMany();
 
         return { actividadDocente: docente };
     }
 
 
-    async actividadAdministrativaFormularioId(idFormulario: string): Promise<{ actividadAdministrativa: ActividadAdministrativa[] | null }> {
+    async actividadAdministrativaFormularioId(idFormulario: string, fecha: Date): Promise<{ actividadAdministrativa: ActividadAdministrativa[] | null }> {
         const adminisrativa = await this.actividadAdministrativaRepository
             .createQueryBuilder('paapp')
             .select([
@@ -733,13 +734,13 @@ export class DeclaracionJuradaRepository {
             .innerJoin('psg_actividad_administrativa_formulario', 'paaf',
                 'paapp.id_actividad_administrativa_publica_privado=paaf.id_actividad_administrativa_publica_privado')
             .where('paaf.id_formulario_declaracion_jurada=:idFormulario', { idFormulario })
-            .andWhere('current_date between paapp.fecha_inicio and paapp.fecha_fin')
+            .andWhere(':fecha between paapp.fecha_inicio and paapp.fecha_fin', { fecha })
             .getRawMany();
         return { actividadAdministrativa: adminisrativa };
     }
 
 
-    async actividadExtraFormularioId(idFormulario: string): Promise<{ actividadExtra: ActividadExtra[] | null }> {
+    async actividadExtraFormularioId(idFormulario: string, fecha: Date): Promise<{ actividadExtra: ActividadExtra[] | null }> {
         const extra = await this.actividadExtraRepository
             .createQueryBuilder('paeu').
             select([
@@ -767,7 +768,7 @@ export class DeclaracionJuradaRepository {
             }, 'horarios')
             .innerJoin('psg_actividad_extra_formulario', 'paef', 'paeu.id_actividad_extra_universitaria= paef.id_actividad_extra_universitaria')
             .where('paef.id_formulario_declaracion_jurada = :idFormulario', { idFormulario })
-            .andWhere('current_date between  paeu.fecha_inicio and paeu.fecha_fin')
+            .andWhere(':fecha between  paeu.fecha_inicio and paeu.fecha_fin', { fecha })
             .getRawMany();
         return { actividadExtra: extra };
     }
@@ -788,6 +789,46 @@ export class DeclaracionJuradaRepository {
         return { profesionalJubilado: jubilado };
     }
 
+    async PersonaCiformulario(ciPersona: string): Promise<PersonaFormulario> {
+        const personaFormulario = await this.personaRepository
+            .createQueryBuilder('pp')
+            .select([
+                `concat(pp.nombre, ' ',pp.paterno, ' ',pp.materno,
+				case when pp.apellido_casada is not null and length(trim(pp.apellido_casada)) > 0
+					then concat(' de ', pp.apellido_casada)												
+				end) as "nombresApellidos",
+				concat(pp.ci,' ',pp.expedido) as ci,
+				pp."tipo_documento" as "tipoDocumento",
+				pp."fecha_nacimiento" as "fechaNacimiento",
+				pp.celular,
+				pp.telefono,
+				pp."celular_referencia" as "celularReferencia",
+				pp."email" as "correo",
+				pp.domicilio,
+				case 
+					when pfdj.id_formulario_declaracion_jurada is null
+					then json_build_object('mensaje', 'NO TIENE DECLARACIÓN JURADA')			
+				else
+					json_build_object(
+					'idFormularioDeclaracionJurada', pfdj.id_formulario_declaracion_jurada,
+					'numeroDeclaracion', pfdj.numero_declaracion,
+					'mesDeclaracion', pfdj.mes_declaracion,
+					'idGestion', pfdj.id_gestion,
+					'sumatoriaTotal', pfdj.sumatoria_total,
+					'fechaDeclaracion', pfdj.fecha_declaracion,
+					'estado', pfdj.estado
+					) 
+				end as "declaracionJurada"`
+            ])
+            .leftJoin('psg_formulario_declaracion_jurada', 'pfdj', 'pfdj.id_persona=pp.id_persona')
+            .where('pp.ci = :ci', { ci: ciPersona })
+            .orderBy('pfdj.numero_declaracion', 'DESC')
+            .getRawOne();
+        return personaFormulario;
+    }
+
+
+    // todo: en observacion
     async formularioPersonaCi(ciPersona: string): Promise<{ formulario: FormularioInterface }> {
         const formulario = await this.formularioRepository
             .createQueryBuilder('pfdj')
