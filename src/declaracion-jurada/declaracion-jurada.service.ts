@@ -14,7 +14,7 @@ import { getDeclaracionJuradaByPdfBefore } from 'src/reports/declaracion-jurada.
 import { DeclaracionHelper } from 'src/helpers/fecha-validacion-formulario';
 import { randomBytes, randomInt } from 'crypto';
 import { stringify } from 'querystring';
-import { PersonaFormulario } from './interfaces/persona-declaracion.interface';
+import { PersonaFormulario, personaFormularioInterface } from './interfaces/declaracion-jurada-persona.intreface';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -87,7 +87,7 @@ export class DeclaracionJuradaService {
         return new Date(anio, mes, dia);
     }
 
-    async existePersonaCarnet(ci: string): Promise<{ declaracion: FormularioInterface | null; persona: PersonaFormulario | null }> {
+    async existePersonaCarnet(ci: string): Promise<{ declaracion: personaFormularioInterface | null; persona: PersonaFormulario | null }> {
         const personaFormulario = await this.existeCiPersona(ci);
         const declaracion = personaFormulario.declaracionJurada;
         if (!declaracion?.idFormularioDeclaracionJurada)
@@ -102,14 +102,8 @@ export class DeclaracionJuradaService {
         const extrauniversitaria = await this.declaracionJuradaRepository.actividadExtraFormularioId(id, fechaDeclaracion);
         const jubilado = await this.declaracionJuradaRepository.profesionalJubiladoFormularioId(id);
         console.log(JSON.stringify({ docente: docente }));
-        const formularioRecuperado: FormularioInterface = {
-            numeroDeclaracion: declaracion.numeroDeclaracion!,
-            mesDeclaracion: declaracion.mesDeclaracion!,
-            idGestion: declaracion.idGestion!,
-            persona: personaFormulario!,
-            sumatoriaTotal: declaracion.sumatoriaTotal!,
-            fechaDeclaracion: declaracion.fechaDeclaracion!,
-            estado: declaracion.estado!,
+        const formularioRecuperado: personaFormularioInterface = {
+            persona: personaFormulario,
             actividadesDocentes: docente.actividadDocente ?? [],
             actividadesAdministrativa: administrativa.actividadAdministrativa ?? [],
             actividadesExtra: extrauniversitaria.actividadExtra ?? [],

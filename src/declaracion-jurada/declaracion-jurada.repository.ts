@@ -10,7 +10,8 @@ import { PsgGestion } from "src/psg_unidad_academica/entities";
 import { PsgPersona } from "src/psg_persona/entities/psg_persona.entity";
 import { CreateFormularioDto, EstadoFormulario } from "./dto/create-declaracion-jurada.dto";
 import { ActividadAdministrativa, ActividadDocente, ActividadExtra, FormularioInterface, ProfesionalJubilado } from "src/reports/declaracion-jurada.interface";
-import { PersonaFormulario } from "./interfaces/persona-declaracion.interface";
+import { PersonaFormulario } from "./interfaces/declaracion-jurada-persona.intreface";
+
 
 @Injectable()
 export class DeclaracionJuradaRepository {
