@@ -6,13 +6,13 @@ import { DeclaracionJuradaRepository } from './declaracion-jurada.repository';
 import { CreateFormularioDto, EstadoFormulario } from './dto/create-declaracion-jurada.dto';
 import { CreateOtpDto, OtpSoporteDto } from './dto/create-otp.dto';
 import { OtpInterface } from './interfaces/otp.interfaz';
-import * as speakeasy from 'speakeasy';
-import { randomBytes } from 'crypto';
 import { DataSource } from 'typeorm';
+import { redis } from 'src/redis/redis.client';
 import { FormularioInterface } from 'src/reports/declaracion-jurada.interface';
 import { declaracionByIDPDF } from 'src/reports';
 import { getDeclaracionJuradaByPdfBefore } from 'src/reports/declaracion-jurada.reporte.before';
 import { DeclaracionHelper } from 'src/helpers/fecha-validacion-formulario';
+import { randomBytes, randomInt } from 'crypto';
 
 @Injectable()
 export class DeclaracionJuradaService {
@@ -167,38 +167,43 @@ export class DeclaracionJuradaService {
         return formularios;
     }
 
-    // verificar que el número de celular coincida con el registrado para la persona y generar OTP
+    // Verificar número de celular y generar OTP
     async verificaCelularPersona(numeroPersona: string, personaCi: string): Promise<string> {
+        const TTL_SEGUNDOS = Number(process.env.OTP_TTL_SEGUNDOS) || 180;
         const res = await this.declaracionJuradaRepository.personaCi(personaCi);
-        if (res?.celular !== numeroPersona) {
+        if (!res) throw new NotFoundException('Persona no encontrada');
+        if (res.celular !== numeroPersona) {
             throw new BadRequestException('El número de celular no coincide con el registrado.');
         }
-        return this.generaOtp();
+        // Generar OTP
+        const otp = randomInt(100000, 999999).toString();
+        const key = `otp:${personaCi}`;
+        const redisObj = { otp, intentos: 0 };
+        await redis.set(key, JSON.stringify(redisObj), 'EX', TTL_SEGUNDOS);
+
+        return otp;
     }
 
-    // aquí generamos un OTP temporal 
-    private generaOtp(): speakeasy.TotpOptions {
-        const token = speakeasy.totp({
-            secret: process.env.OTP_SECRET || 'default-secret', // clave base32
-            encoding: 'base32',
-            step: process.env.TIME_OTP || 30, // tiempo en segundos
-        });
-
-        return token;
-    }
-
-    // validar el OTP que el usuario manda
-    verificaOtp(userToken: string): boolean {
-        const verified = speakeasy.totp.verify({
-            secret: process.env.OTP_SECRET || 'default-secret',
-            encoding: 'base32',
-            token: userToken,
-            step: process.env.TIME_OTP || 30,
-            window: process.env.OTP_WINDOW || 1, // permite +-30s de tolerancia
-        });
-
-        if (!verified) throw new UnauthorizedException('Código OTP inválido o expirado');
-        return verified;
+    // Validar OTP
+    async verificaOtp(personaCi: string, userOtp: string): Promise<boolean> {
+        const MAX_INTENTOS = Number(process.env.OTP_MAX_INTENTOS) || 3;
+        const key = `otp:${personaCi}`;
+        const storedRaw = await redis.get(key);
+        if (!storedRaw) throw new UnauthorizedException('OTP expirado o inexistente');
+        const stored = JSON.parse(storedRaw);
+        if (stored.otp !== userOtp) {
+            stored.intentos += 1;
+            if (stored.intentos >= MAX_INTENTOS) {
+                await redis.del(key);
+                throw new UnauthorizedException(`OTP inválido. Superó los ${MAX_INTENTOS} intentos permitidos.`);
+            }
+            const ttl = await redis.ttl(key);
+            await redis.set(key, JSON.stringify(stored), 'EX', ttl);
+            throw new UnauthorizedException(`OTP inválido. Intento ${stored.intentos} de ${MAX_INTENTOS}.`);
+        }
+        // OTP correcto → eliminar
+        await redis.del(key);
+        return true;
     }
 
     private validarMesYGestion(mesDeclaracion: string, idGestion: number): void {

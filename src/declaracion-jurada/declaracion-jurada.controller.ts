@@ -136,9 +136,8 @@ export class DeclaracionJuradaController {
     @Post('otp/verificar')
     async verificarOtp(@Body() CheckOtpDto: CheckOtpDto): Promise<SuccessResponse<{ valido: boolean }>> {
         try {
-            const valido = this.declaracionJuradaService.verificaOtp(CheckOtpDto.codigo);
+            const valido = await this.declaracionJuradaService.verificaOtp(CheckOtpDto.persona_ci, CheckOtpDto.codigo);
             return ResponseUtils.success({ valido }, `OTP verificado correctamente, válido: ${valido}`);
-            // return { status: valido ? 'ok' : 'error' };
         } catch (error: unknown) {
             const { statusCode, response } = ResponseUtils.fromError(
                 error,

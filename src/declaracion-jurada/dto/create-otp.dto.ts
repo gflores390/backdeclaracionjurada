@@ -22,6 +22,9 @@ export class CheckOtpDto {
     @IsString()
     @Matches(/^\d{6}$/, { message: 'El código debe ser válido (solo números, 6 dígitos)' })
     codigo: string;
+
+    @IsString({ message: 'El campo persona_ci es obligatorio' })
+    persona_ci: string;
 }
 
 export class OtpSoporteDto {
@@ -34,7 +37,6 @@ export class OtpSoporteDto {
     @IsEmail({}, { message: 'El correo debe ser válido' })
     correo?: string;
 
-    @IsString()
     @IsString({ message: 'El campo persona debe ser una cadena de texto' })
     persona_ci: string;
 }
