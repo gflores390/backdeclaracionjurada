@@ -37,7 +37,7 @@ import { PsgPersonaModule } from './psg_persona/psg_persona.module';
       password: process.env.DB_PASSWORD,
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       autoLoadEntities: true,
-      synchronize: false,
+      synchronize: process.env.TYPEORM_SYNC === 'true',
       logging: true,
     }),
     DeclaracionJuradaModule,

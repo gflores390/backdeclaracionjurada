@@ -1,6 +1,6 @@
 import Redis from 'ioredis';
 
-const REDIS_HOST = process.env.REDIS_HOST || 'psg-redis';
+const REDIS_HOST = process.env.REDIS_HOST || 'redis-db';
 const REDIS_PORT = parseInt(process.env.REDIS_PORT || '6379', 10); // forzamos string a number
 
 export const redis = new Redis({
