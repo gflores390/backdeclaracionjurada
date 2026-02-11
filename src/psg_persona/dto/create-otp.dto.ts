@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsEmail, Matches, Length } from 'class-validator';
+import { IsOptional, IsString, IsEmail, Matches } from 'class-validator';
 
 export class CreateOtpDto {
     @IsString()

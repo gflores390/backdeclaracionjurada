@@ -1,9 +1,16 @@
 
-export class DeclaracionHelper {
-    static meses: Record<string, number> = {
-        ENERO: 0, FEBRERO: 1, MARZO: 2, ABRIL: 3,
-        MAYO: 4, JUNIO: 5, JULIO: 6, AGOSTO: 7,
-        SEPTIEMBRE: 8, OCTUBRE: 9, NOVIEMBRE: 10, DICIEMBRE: 11
-    };
-
+export enum Mes {
+    ENERO = 1,
+    FEBRERO = 2,
+    MARZO = 3,
+    ABRIL = 4,
+    MAYO = 5,
+    JUNIO = 6,
+    JULIO = 7,
+    AGOSTO = 8,
+    SEPTIEMBRE = 9,
+    OCTUBRE = 10,
+    NOVIEMBRE = 11,
+    DICIEMBRE = 12,
 }
+

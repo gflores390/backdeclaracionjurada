@@ -9,6 +9,7 @@ export interface Horario {
 
 // Actividades docentes
 export interface ActividadDocente {
+    idActividadDocente: string;
     dependenciaDecanaturaArea: string;
     carreraInstituto: string;
     materiaSigla: string;

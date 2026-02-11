@@ -10,7 +10,7 @@ import { PsgGestion } from "src/psg_unidad_academica/entities";
 import { PsgPersona } from "src/psg_persona/entities/psg_persona.entity";
 import { CreateFormularioDto, EstadoFormulario } from "./dto/create-declaracion-jurada.dto";
 import { ActividadAdministrativa, ActividadDocente, ActividadExtra, FormularioInterface, ProfesionalJubilado } from "src/reports/declaracion-jurada.interface";
-import { PersonaFormulario } from "./interfaces/declaracion-jurada-persona.intreface";
+import { Mes } from "src/helpers/fecha-validacion-formulario";
 
 
 @Injectable()
@@ -35,9 +35,6 @@ export class DeclaracionJuradaRepository {
 
         @InjectRepository(PsgGestion)
         private readonly gestionRepository: Repository<PsgGestion>,
-
-        @InjectRepository(PsgPersona)
-        private readonly personaRepository: Repository<PsgPersona>,
 
     ) { }
 
@@ -79,7 +76,7 @@ export class DeclaracionJuradaRepository {
         return { total: sumaTotal };
     }
 
-    async crearFormulario(dto: CreateFormularioDto, queryRunner?: QueryRunner): Promise<{ uuidFormulario: string }> {
+    async crearFormulario(dto: CreateFormularioDto, queryRunner?: QueryRunner): Promise<{ idFormulario: string, numeroDeclaracion: number }> {
         const manager = queryRunner ? queryRunner.manager : this.formularioRepository.manager;
         const formulario = this.formularioRepository.create({
             numeroDeclaracion: dto.numeroDeclaracion,
@@ -301,7 +298,7 @@ export class DeclaracionJuradaRepository {
                     .add(savedFormulario.idFormulario);
             }
         }
-        return { uuidFormulario: savedFormulario.idFormulario };
+        return { idFormulario: savedFormulario.idFormulario, numeroDeclaracion: savedFormulario.numeroDeclaracion };
     }
 
     // CONULTA PARA EL REPORTE PDF
@@ -648,12 +645,7 @@ export class DeclaracionJuradaRepository {
             .execute();
     }
 
-    async personaCi(ci: string): Promise<PsgPersona | null> {
-        return await this.personaRepository.findOne({
-            where: { ci: ci },
-            // select: ['idPersona', 'ci', 'celular', 'celularReferencia', 'telefono', 'email']
-        });
-    }
+
 
     async formularioId(idFormulario: string): Promise<PsgFormulario | null> {
         return await this.formularioRepository.findOne({
@@ -661,20 +653,20 @@ export class DeclaracionJuradaRepository {
         });
     }
 
-    async actividadDocenteFormularioId(idFormulario: string, fecha: Date): Promise<{ actividadDocente: ActividadDocente[] | null }> {
+    async actividadDocenteFormularioFecha(mes: string, anio: number): Promise<ActividadDocente[] | null> {
         const docente = await this.actividadDocenteRepository
             .createQueryBuilder('padau')
             .select([
-                'padau.id_actividad_docente_administrativa_upea AS idActividadDocente',
-                'padau.dependencia_decanatura_area AS dependenciaDecanaturaArea',
-                'padau.carrera_instituto AS carreraInstituto',
-                'padau.materia_sigla AS materiaSigla',
-                'padau.categoria_docente AS categoriaDocente',
-                'padau.cargo AS cargo',
-                'padau.carga_horaria AS cargaHoraria',
-                'padau.fecha_inicio AS fechaInicio',
-                'padau.fecha_fin AS fechaFin',
-                'padau.total_ganado AS totalGanado',
+                'padau."id_actividad_docente_administrativa_upea" AS "idActividadDocente"',
+                'padau."dependencia_decanatura_area" AS "dependenciaDecanaturaArea"',
+                'padau."carrera_instituto" AS "carreraInstituto"',
+                'padau."materia_sigla" AS "materiaSigla"',
+                'padau."categoria_docente" AS "categoriaDocente"',
+                'padau."cargo" AS "cargo"',
+                'padau."carga_horaria" AS "cargaHoraria"',
+                'padau."fecha_inicio" AS "fechaInicio"',
+                'padau."fecha_fin" AS "fechaFin"',
+                'padau."total_ganado" AS "totalGanado"',
             ])
             .addSelect(subQuery => {
                 return subQuery
@@ -698,26 +690,25 @@ export class DeclaracionJuradaRepository {
                 'padf',
                 'padf.id_actividad_docente_administrativa_upea = padau.id_actividad_docente_administrativa_upea'
             )
-            .where('padf.id_formulario_declaracion_jurada = :idFormulario', { idFormulario })
-            .andWhere(':fecha BETWEEN padau.fecha_inicio AND padau.fecha_fin', { fecha })
+            .where('make_date(:anio, :mes, 15) BETWEEN padau."fecha_inicio" AND padau."fecha_fin"', { mes: Mes[mes], anio: Number(`20${anio}`) })
             .getRawMany();
 
-        return { actividadDocente: docente };
+        return docente;
     }
 
 
-    async actividadAdministrativaFormularioId(idFormulario: string, fecha: Date): Promise<{ actividadAdministrativa: ActividadAdministrativa[] | null }> {
+    async actividadAdministrativaFormularioFecha(mes: string, anio: number): Promise<ActividadAdministrativa[] | null> {
         const adminisrativa = await this.actividadAdministrativaRepository
             .createQueryBuilder('paapp')
             .select([
-                'paapp.id_actividad_administrativa_publica_privado as idActividadAdministrativa',
-                'paapp.nombre_institucion as nombreInstitucion',
-                'paapp.nivel_cargo_ocupacional as nivelCargoOcupacional',
-                'paapp.id_actividad_administrativa_publica_privado as actividadPublicaPrivada',
-                'paapp.fecha_inicio as fechaInicio',
-                'paapp.fecha_fin as fechaFin',
-                'paapp.carga_horaria as cargaHoraria',
-                'paapp.total_ganado as totalGanado',
+                'paapp."id_actividad_administrativa_publica_privado" as "idActividadAdministrativa"',
+                'paapp."nombre_institucion" as "nombreInstitucion"',
+                'paapp."nivel_cargo_ocupacional" as "nivelCargoOcupacional"',
+                'paapp."id_actividad_administrativa_publica_privado" as "actividadPublicaPrivada"',
+                'paapp."fecha_inicio" as "fechaInicio"',
+                'paapp."fecha_fin" as "fechaFin"',
+                'paapp."carga_horaria" as "cargaHoraria"',
+                'paapp."total_ganado" as "totalGanado"',
             ])
             .addSelect(subQuery => {
                 return subQuery
@@ -734,26 +725,25 @@ export class DeclaracionJuradaRepository {
             }, 'horarios')
             .innerJoin('psg_actividad_administrativa_formulario', 'paaf',
                 'paapp.id_actividad_administrativa_publica_privado=paaf.id_actividad_administrativa_publica_privado')
-            .where('paaf.id_formulario_declaracion_jurada=:idFormulario', { idFormulario })
-            .andWhere(':fecha between paapp.fecha_inicio and paapp.fecha_fin', { fecha })
+            .where('make_date(:anio, :mes, 15) between paapp.fecha_inicio and paapp.fecha_fin', { mes: Mes[mes], anio: Number(`20${anio}`) })
             .getRawMany();
-        return { actividadAdministrativa: adminisrativa };
+        return adminisrativa;
     }
 
 
-    async actividadExtraFormularioId(idFormulario: string, fecha: Date): Promise<{ actividadExtra: ActividadExtra[] | null }> {
+    async actividadExtraFormularioFecha(mes: string, anio: number): Promise<ActividadExtra[] | null> {
         const extra = await this.actividadExtraRepository
             .createQueryBuilder('paeu').
             select([
-                'paeu.id_actividad_extra_universitaria as idActividadExtraUniversitaria',
-                'paeu.nombre_institucion as nombreInstitucion',
-                'paeu.nivel_cargo_ocupacional as nivelCargoOcupacional',
-                'paeu.categoria_docente as categoriaDocente',
-                'paeu.actividad_publica_privada as actividadPublicaPrivada',
-                'paeu.carga_horaria as cargaHoraria',
-                'paeu.fecha_inicio as fechaInicio',
-                'paeu.fecha_fin as fechaFin',
-                'paeu.total_ganado as totalGanado',
+                'paeu."id_actividad_extra_universitaria" as "idActividadExtraUniversitaria"',
+                'paeu."nombre_institucion" as "nombreInstitucion"',
+                'paeu."nivel_cargo_ocupacional" as "nivelCargoOcupacional"',
+                'paeu."categoria_docente" as "categoriaDocente"',
+                'paeu."actividad_publica_privada" as "actividadPublicaPrivada"',
+                'paeu."carga_horaria" as "cargaHoraria"',
+                'paeu."fecha_inicio" as "fechaInicio"',
+                'paeu."fecha_fin" as "fechaFin"',
+                'paeu."total_ganado" as "totalGanado"',
             ]).addSelect(subQuery => {
                 return subQuery
                     .select(`json_agg(
@@ -768,98 +758,24 @@ export class DeclaracionJuradaRepository {
                     .where('pheu.id_actividad_extra_universitaria = paeu.id_actividad_extra_universitaria')
             }, 'horarios')
             .innerJoin('psg_actividad_extra_formulario', 'paef', 'paeu.id_actividad_extra_universitaria= paef.id_actividad_extra_universitaria')
-            .where('paef.id_formulario_declaracion_jurada = :idFormulario', { idFormulario })
-            .andWhere(':fecha between  paeu.fecha_inicio and paeu.fecha_fin', { fecha })
+            .where('make_date(:anio, :mes, 15) between paeu.fecha_inicio and paeu.fecha_fin', { mes: Mes[mes], anio: Number(`20${anio}`) })
             .getRawMany();
-        return { actividadExtra: extra };
+        return extra;
     }
 
-    async profesionalJubiladoFormularioId(idFormulario: string): Promise<{ profesionalJubilado: ProfesionalJubilado[] | null }> {
+    async profesionalJubiladoFormularioId(idFormulario: string): Promise<ProfesionalJubilado[] | null> {
         const jubilado = await this.profesionalJubiladoRepository
             .createQueryBuilder('ppj').
             select([
-                'ppj.id_profesional_jubilado as idProfesionalJubilado',
-                'ppj.nombre_institucion as nombreInstitucion',
-                'ppj.nivel_cargo_ocupacional as nivelCargoOcupacional',
-                'ppj.fecha_jubilacion as fechaJubilacion',
-                'ppj.monto_titular as montoTitular'
+                'ppj."id_profesional_jubilado" as "idProfesionalJubilado"',
+                'ppj."nombre_institucion" as "nombreInstitucion"',
+                'ppj."nivel_cargo_ocupacional" as "nivelCargoOcupacional"',
+                'ppj."fecha_jubilacion" as "fechaJubilacion"',
+                'ppj."monto_titular" as "montoTitular"'
             ])
             .innerJoin('psg_profesional_jubilado_formulario', 'ppjf', 'ppjf.id_profesional_jubilado =ppj.id_profesional_jubilado')
             .where('ppjf.id_formulario_declaracion_jurada =:idFormulario', { idFormulario })
             .getRawMany();
-        return { profesionalJubilado: jubilado };
-    }
-
-    async PersonaCiformulario(ciPersona: string): Promise<PersonaFormulario> {
-        const personaFormulario = await this.personaRepository
-            .createQueryBuilder('pp')
-            .select([
-                `concat(pp.nombre, ' ',pp.paterno, ' ',pp.materno,
-				case when pp.apellido_casada is not null and length(trim(pp.apellido_casada)) > 0
-					then concat(' de ', pp.apellido_casada)												
-				end) as "nombresApellidos",
-				concat(pp.ci,' ',pp.expedido) as ci,
-				pp."tipo_documento" as "tipoDocumento",
-				pp."fecha_nacimiento" as "fechaNacimiento",
-				pp.celular,
-				pp.telefono,
-				pp."celular_referencia" as "celularReferencia",
-				pp."email" as "correo",
-				pp.domicilio,
-				case 
-					when pfdj.id_formulario_declaracion_jurada is null
-					then json_build_object('mensaje', 'NO TIENE DECLARACIÓN JURADA')			
-				else
-					json_build_object(
-					'idFormularioDeclaracionJurada', pfdj.id_formulario_declaracion_jurada,
-					'numeroDeclaracion', pfdj.numero_declaracion,
-					'mesDeclaracion', pfdj.mes_declaracion,
-					'idGestion', pfdj.id_gestion,
-					'sumatoriaTotal', pfdj.sumatoria_total,
-					'fechaDeclaracion', pfdj.fecha_declaracion,
-					'estado', pfdj.estado
-					) 
-				end as "declaracionJurada"`
-            ])
-            .leftJoin('psg_formulario_declaracion_jurada', 'pfdj', 'pfdj.id_persona=pp.id_persona')
-            .where('pp.ci = :ci', { ci: ciPersona })
-            .orderBy('pfdj.numero_declaracion', 'DESC')
-            .getRawOne();
-        return personaFormulario;
-    }
-
-
-    // todo: en observacion
-    async formularioPersonaCi(ciPersona: string): Promise<{ formulario: FormularioInterface }> {
-        const formulario = await this.formularioRepository
-            .createQueryBuilder('pfdj')
-            .select([
-                `pfdj."id_formulario_declaracion_jurada" AS "idFormularioDeclaracionJurada"`,
-                `pfdj."numero_declaracion" AS "numeroDeclaracion"`,
-                `pfdj."mes_declaracion" AS "mesDeclaracion"`,
-                `pfdj."id_gestion" AS "idGestion"`,
-                `json_build_object(
-                        'nombresApellidos', concat(pp.nombre, ' ', pp.paterno, ' ', pp.materno,
-											case when pp.apellido_casada is not null and length(trim(pp.apellido_casada)) > 0
-												then concat(' de ', pp.apellido_casada)												
-											end),
-                        'ci', concat(pp.ci, ' ', pp.expedido),
-                        'tipoDocumento', pp.tipo_documento,
-                        'fechaNacimiento', pp.fecha_nacimiento,
-                        'celular', pp.celular,
-                        'telefono', pp.telefono,
-                        'celularReferencia', pp.celular_referencia,
-                        'correo', pp.email,
-                        'domicilio', pp.domicilio
-                    ) AS persona `,
-                `pfdj."sumatoria_total" AS "sumatoriaTotal"`,
-                `pfdj."fecha_declaracion" AS "fechaDeclaracion"`,
-                `pfdj."estado" AS "estado"`
-            ])
-            .leftJoin('psg_persona', 'pp', 'pfdj.id_persona=pp.id_persona')
-            .where('pp.ci = :ci', { ci: ciPersona })
-            .orderBy('pfdj.numero_declaracion', 'DESC')
-            .getRawOne();
-        return { formulario: formulario };
+        return jubilado;
     }
 }
