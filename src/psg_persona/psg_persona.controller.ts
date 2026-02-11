@@ -1,11 +1,13 @@
-import { Controller, Get, Post, Body, Param, HttpException, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, HttpException, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
 import { PsgPersonaService } from './psg_persona.service';
 import { ResponseUtils } from 'src/common/utils/Response.utils';
 import { SuccessResponse } from 'src/common/interfaces/CustomResponse.interface';
-import { PersonaInterface } from './interfaces/persona.interface';
-import { OtpInterface } from './interfaces/otp.interfaz';
+import { PersonaContactoRespuestaInterface, PersonaInterface } from './interfaces/persona.interface';
+import { CodigoInterface, verificaCodigo } from './interfaces/otp.interfaz';
 import { CreateOtpDto, CheckOtpDto } from './dto/create-otp.dto';
 import { personaFormularioInterface } from './interfaces/declaracion-jurada-persona.intreface';
+import { AuthGuard } from '@nestjs/passport';
+import { ScopeGuard } from 'src/auth/guards/scope.guard';
 
 @Controller('persona')
 export class PsgPersonaController {
@@ -39,12 +41,13 @@ export class PsgPersonaController {
     }
   }
 
+  @UseGuards(AuthGuard('jwt'), new ScopeGuard('persona'))
   @Get("declaracion-jurada/:ci/:mes/:anio")
   async obtenerSugerenciasDeclaracionJurada(
     @Param('ci') ci: string,
     @Param('mes') mes: string,
     @Param('anio') anio: number
-  ): Promise<SuccessResponse<personaFormularioInterface>> {
+  ): Promise<SuccessResponse<personaFormularioInterface | PersonaInterface>> {
     try {
       const sugerencias = await this.psgPersonaService.obtenerSugerenciasDeclaracionJurada(ci, mes, anio);
       return ResponseUtils.success(sugerencias, `Sugerencias de declaración jurada obtenidas exitosamente para CI ${ci}, mes ${mes} y año ${anio}`);
@@ -58,31 +61,46 @@ export class PsgPersonaController {
   }
 
   //TODO: Debemos separarlo
-  @Post('otp/enviar')
-  @HttpCode(HttpStatus.OK)
-  async enviarOtp(@Body() createOtpDto: CreateOtpDto): Promise<SuccessResponse<{ otp: OtpInterface }>> {
+
+  @Get("codigo/:ci")
+  async obtenerPersonaContactoParaOtp(@Param('ci') ci: string): Promise<SuccessResponse<PersonaContactoRespuestaInterface>> {
     try {
-      const otp = await this.psgPersonaService.enviaOtpWhatsapp(createOtpDto);
-      return ResponseUtils.success(otp, `OTP enviado correctamente al número ${createOtpDto.celular}`);
+      const personaContacto = await this.psgPersonaService.obtenerPersonaCodigo(ci);
+      return ResponseUtils.success(personaContacto, `Información de contacto para código obtenida exitosamente para CI ${ci}`);
     } catch (error: unknown) {
       const { statusCode, response } = ResponseUtils.fromError(
         error,
-        `Error al enviar el OTP al número ${createOtpDto.celular}`
+        `Error al obtener la información de contacto para código para CI ${ci}`
       );
       throw new HttpException(response, statusCode);
     }
   }
 
-  @Post('otp/verificar')
+  @Post('codigo/enviar')
   @HttpCode(HttpStatus.OK)
-  async verificarOtp(@Body() CheckOtpDto: CheckOtpDto): Promise<SuccessResponse<{ valido: boolean }>> {
+  async enviarOtp(@Body() createOtpDto: CreateOtpDto): Promise<SuccessResponse<CodigoInterface>> {
     try {
-      const valido = await this.psgPersonaService.verificaOtp(CheckOtpDto.persona_ci, CheckOtpDto.codigo);
-      return ResponseUtils.success({ valido }, `OTP verificado correctamente, válido: ${valido}`);
+      const otp = await this.psgPersonaService.enviaOtpWhatsapp(createOtpDto);
+      return ResponseUtils.success(otp, `Código enviado correctamente al número`);
     } catch (error: unknown) {
       const { statusCode, response } = ResponseUtils.fromError(
         error,
-        `Error al verificar el OTP ${CheckOtpDto.codigo}`
+        `Error al enviar el código al número ${createOtpDto.celular}`
+      );
+      throw new HttpException(response, statusCode);
+    }
+  }
+
+  @Post('codigo/verificar')
+  @HttpCode(HttpStatus.OK)
+  async verificarOtp(@Body() CheckOtpDto: CheckOtpDto): Promise<SuccessResponse<verificaCodigo>> {
+    try {
+      const valido = await this.psgPersonaService.verificaCodigo(CheckOtpDto.personaCi, CheckOtpDto.codigo);
+      return ResponseUtils.success(valido, `Código verificado correctamente para CI ${CheckOtpDto.personaCi}`);
+    } catch (error: unknown) {
+      const { statusCode, response } = ResponseUtils.fromError(
+        error,
+        `Error al verificar el código ${CheckOtpDto.codigo}`
       );
       throw new HttpException(response, statusCode);
     }

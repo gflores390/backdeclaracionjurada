@@ -1,6 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { PrinterService } from 'src/printer/printer.service';
-import { JwtService } from '@nestjs/jwt';
 import { DeclaracionJuradaRepository } from './declaracion-jurada.repository';
 import { CreateFormularioDto, EstadoFormulario } from './dto/create-declaracion-jurada.dto';
 import { DataSource } from 'typeorm';
@@ -13,7 +12,6 @@ import { Mes } from 'src/helpers/fecha-validacion-formulario';
 export class DeclaracionJuradaService {
     constructor(
         private readonly printerService: PrinterService,
-        private readonly jwtService: JwtService,
 
         private readonly declaracionJuradaRepository: DeclaracionJuradaRepository,
         private readonly dataSource: DataSource,
@@ -135,20 +133,5 @@ export class DeclaracionJuradaService {
         }
     }
 
-
-    // generar JWT
-    async generateJwt(scope: string) {
-        return this.jwtService.sign(
-            {
-                data: {
-                    dominio_origen: process.env.HOST_API, scope
-                },
-            },
-            {
-                jwtid: randomBytes(16).toString('base64'),
-                expiresIn: '10m',
-            },
-        );
-    }
 
 }

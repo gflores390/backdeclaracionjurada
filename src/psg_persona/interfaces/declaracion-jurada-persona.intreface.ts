@@ -2,11 +2,13 @@ import { ActividadAdministrativa, ActividadDocente, ActividadExtra, ProfesionalJ
 import { PersonaInterface } from "./persona.interface";
 
 
-
-export interface personaFormularioInterface {
-    persona: PersonaInterface;
+export interface sugerenciaDeclaracionJuradaInterface {
     actividadesDocentes: ActividadDocente[];
     actividadesAdministrativas: ActividadAdministrativa[];
     actividadesExtras: ActividadExtra[];
     profesionalesJubilados: ProfesionalJubilado[];
+}
+export interface personaFormularioInterface {
+    persona: PersonaInterface;
+    sugerenciasDeclaracionJurada: sugerenciaDeclaracionJuradaInterface;
 }

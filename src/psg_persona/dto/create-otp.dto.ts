@@ -11,7 +11,7 @@ export class CreateOtpDto {
 
     @IsString()
     @IsString({ message: 'El campo persona debe ser una cadena de texto' })
-    persona: string;
+    personaCi: string;
 
     @IsOptional()
     @IsString({ message: 'El campo persona debe ser una cadena de texto' })
@@ -24,7 +24,7 @@ export class CheckOtpDto {
     codigo: string;
 
     @IsString({ message: 'El campo persona_ci es obligatorio' })
-    persona_ci: string;
+    personaCi: string;
 }
 
 export class OtpSoporteDto {

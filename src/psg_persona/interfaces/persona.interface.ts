@@ -10,3 +10,17 @@ export interface PersonaInterface {
     correo: string | null;
     domicilio: string | null;
 }
+
+export interface PersonaContactoInterface {
+    idPersona: number;
+    ci: string;
+    celular: string;
+    celularEnmascarado: string;
+    correo: string;
+    correoEnmascarado: string;
+}
+export interface PersonaContactoRespuestaInterface {
+    ci: string;
+    celularEnmascarado?: string;
+    correoEnmascarado?: string;
+}

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PsgPersona } from "./entities/psg_persona.entity";
 import { Repository } from "typeorm";
-import { PersonaInterface } from "./interfaces/persona.interface";
+import { PersonaContactoInterface, PersonaInterface } from "./interfaces/persona.interface";
 
 @Injectable()
 export class PsgPersonaRepository {
@@ -31,6 +31,22 @@ export class PsgPersonaRepository {
             ])
             .where('pp.ci = :ci', { ci })
             .getRawOne<PersonaInterface>();
+        return persona ?? null;
+    }
+
+    async obtenerPersonaContactoParaOtp(ci: string): Promise<PersonaContactoInterface | null> {
+        const persona = await this.personaRepository
+            .createQueryBuilder('pp')
+            .select([
+                'pp."id_persona" as "idPersona"',
+                `concat(pp.ci, ' ', pp.expedido) as ci`,
+                'pp."celular" as "celular"',
+                `concat(left(pp.celular, 2), repeat('*', length(pp.celular) - 4), right(pp.celular, 2)) as "celularEnmascarado"`,
+                'pp."email" as "correo"',
+                `concat(left(pp.email, 2), repeat('*', (position('@' in pp.email) - 1) - 2), substring(pp.email from position('@' in pp.email))) as "correoEnmascarado"`
+            ])
+            .where('pp.ci = :ci', { ci })
+            .getRawOne<PersonaContactoInterface>();
         return persona ?? null;
     }
 

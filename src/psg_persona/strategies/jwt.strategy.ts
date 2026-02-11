@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtPayload } from '../interfaces/jwt-payload.interface';
 
 
+
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
     constructor(
