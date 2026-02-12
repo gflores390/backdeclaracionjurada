@@ -1,9 +1,13 @@
+import { Type } from 'class-transformer';
 import {
+    IsArray,
     IsDateString,
     IsNotEmpty,
     IsNumber,
+    IsOptional,
     IsString,
     Min,
+    ValidateNested,
 } from 'class-validator';
 
 export class CreatePsgProfesionalJubiladoDto {
@@ -24,4 +28,17 @@ export class CreatePsgProfesionalJubiladoDto {
     @Min(0, { message: 'El monto titular no puede ser negativo' })
     montoTitular: number;
 
+}
+
+export class CreateActividadJubiladoAnteriorNuevoDto {
+
+    @IsOptional()
+    @IsArray({ message: 'El ID de profesionalesJubiladosId debe ser un número.' })
+    anterior: number[]
+
+    @IsOptional()
+    @IsArray({ message: 'Los profesionales jubilados deben ser un array.' })
+    @ValidateNested({ message: 'Elementos de profesionales jubilados inválidos.' })
+    @Type(() => CreatePsgProfesionalJubiladoDto)
+    nuevo: CreatePsgProfesionalJubiladoDto[];
 }

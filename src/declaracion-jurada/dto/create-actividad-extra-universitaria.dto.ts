@@ -4,6 +4,7 @@ import {
     IsDateString,
     IsNotEmpty,
     IsNumber,
+    IsOptional,
     IsPositive,
     IsString,
     Min,
@@ -47,4 +48,17 @@ export class CreateActividadExtraUniversitariaDto {
     @ValidateNested({ message: 'Elementos inválidos.' })
     @Type(() => CreateHorarioDto)
     horarios: CreateHorarioDto[];
+}
+
+export class CreateActividadExtraAnteriorNuevoDto {
+
+    @IsOptional()
+    @IsArray({ message: 'El ID de actividadesExtraId debe ser un número.' })
+    anterior: number[]
+
+    @IsOptional()
+    @IsArray({ message: 'La actividad extra universitaria debe ser un array.' })
+    @ValidateNested({ message: 'Elementos de actividad extra universitaria inválidos.' })
+    @Type(() => CreateActividadExtraUniversitariaDto)
+    nuevo: CreateActividadExtraUniversitariaDto[];
 }

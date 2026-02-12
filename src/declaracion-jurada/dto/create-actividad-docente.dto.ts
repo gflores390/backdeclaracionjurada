@@ -3,10 +3,10 @@ import {
     IsDateString,
     IsNotEmpty,
     IsNumber,
+    IsOptional,
     IsPositive,
     IsString,
     Min,
-    ArrayNotEmpty,
     ValidateNested
 } from 'class-validator';
 import { CreateHorarioDto } from './create-horario.dto';
@@ -52,4 +52,17 @@ export class CreateActividadDocenteDto {
     @ValidateNested({ message: 'Elementos inválidos.' })
     @Type(() => CreateHorarioDto)
     horarios: CreateHorarioDto[];
+}
+
+export class CreateActividadDocenteAnteriorNuevoDto {
+
+    @IsOptional()
+    @IsArray({ message: 'El ID de actividadesDocentesId debe ser un número.' })
+    anterior: number[]
+
+    @IsOptional()
+    @IsArray({ message: 'La actividad docente debe ser un array.' })
+    @ValidateNested({ message: 'Elementos de actividad docente inválidos.' })
+    @Type(() => CreateActividadDocenteDto)
+    nuevo: CreateActividadDocenteDto[];
 }

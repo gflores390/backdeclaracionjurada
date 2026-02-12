@@ -7,7 +7,6 @@ import {
     PsgFormulario, PsgHorario, PsgProfesionalJubilado
 } from "src/declaracion-jurada/entities";
 import { PsgGestion } from "src/psg_unidad_academica/entities";
-import { PsgPersona } from "src/psg_persona/entities/psg_persona.entity";
 import { CreateFormularioDto, EstadoFormulario } from "./dto/create-declaracion-jurada.dto";
 import { ActividadAdministrativa, ActividadDocente, ActividadExtra, FormularioInterface, ProfesionalJubilado } from "src/reports/declaracion-jurada.interface";
 import { Mes } from "src/helpers/fecha-validacion-formulario";
@@ -51,29 +50,102 @@ export class DeclaracionJuradaRepository {
         return { nroDeclaracion: ultimoCorrelativo.nroDeclaracion + 1 };
     }
 
-    private sumatoriaTotalActividades(dto: CreateFormularioDto): { total: number } {
+    private async sumatoriaTotalActividades(dto: CreateFormularioDto): Promise<{ total: number; }> {
         let sumaTotal: number = 0;
-        if (dto.actividadesDocentes?.length) {
-            for (const actividadDocente of dto.actividadesDocentes) {
+        if (dto.actividadesDocentes.nuevo?.length) {
+            for (const actividadDocente of dto.actividadesDocentes.nuevo) {
                 sumaTotal += Number(actividadDocente.totalGanado);
             }
         }
-        if (dto.actividadesExtra?.length) {
-            for (const actividadExtra of dto.actividadesExtra) {
+        if (dto.actividadesDocentes.anterior?.length) {
+            for (const idActividadDocente of dto.actividadesDocentes.anterior) {
+                sumaTotal += Number(await this.obtenerTotalDocente(idActividadDocente));
+            }
+        }
+
+        if (dto.actividadesExtra.nuevo?.length) {
+            for (const actividadExtra of dto.actividadesExtra.nuevo) {
                 sumaTotal += Number(actividadExtra.totalGanado);
             }
         }
-        if (dto.actividadesAdministrativa?.length) {
-            for (const actividadAdministrativa of dto.actividadesAdministrativa) {
-                sumaTotal += Number(actividadAdministrativa.totalGanado);
-            }
-            if (dto.profesionalesJubilados?.length) {
-                for (const profesionalJubilado of dto.profesionalesJubilados) {
-                    sumaTotal += Number(profesionalJubilado.montoTitular);
-                }
+        if (dto.actividadesExtra.anterior?.length) {
+            for (const actividadExtra of dto.actividadesExtra.anterior) {
+                sumaTotal += Number(await this.obtenerTotalExtra(actividadExtra));
             }
         }
+
+        if (dto.actividadesAdministrativa.nuevo?.length) {
+            for (const actividadAdministrativa of dto.actividadesAdministrativa.nuevo) {
+                sumaTotal += Number(actividadAdministrativa.totalGanado);
+            }
+        }
+
+        if (dto.actividadesAdministrativa.anterior?.length) {
+            for (const actividadAdministrativa of dto.actividadesAdministrativa.anterior) {
+                sumaTotal += Number(await this.obtenerTotalAdministrativa(actividadAdministrativa));
+            }
+        }
+
+        if (dto.profesionalesJubilados.nuevo?.length) {
+            for (const jubilado of dto.profesionalesJubilados.nuevo) {
+                sumaTotal += Number(jubilado.montoTitular);
+            }
+        }
+        if (dto.profesionalesJubilados.anterior?.length) {
+            for (const profesionalJubilado of dto.profesionalesJubilados.anterior) {
+                sumaTotal += Number(await this.obtenerMontoJubilacion(profesionalJubilado));
+            }
+        }
+
         return { total: sumaTotal };
+    }
+
+    async obtenerTotalDocente(idDocente: number): Promise<number> {
+        const total = await this.actividadDocenteRepository
+            .createQueryBuilder("padau")
+            .select([
+                'padau."id_actividad_docente_administrativa_upea" as "idActividadDocente"',
+                'padau."total_ganado" as "totalGanado"'
+            ])
+            .where("padau.id_actividad_docente_administrativa_upea=:idDocente", { idDocente })
+            .getRawOne();
+        return total.totalGanado;
+    }
+
+    async obtenerTotalAdministrativa(idAdministrativa: number): Promise<number> {
+        const total = await this.actividadAdministrativaRepository
+            .createQueryBuilder("paapp")
+            .select([
+                'paapp."id_actividad_administrativa_publica_privado" as "idActividadAdministrativa"',
+                'paapp."total_ganado" as "totalGanado"'
+            ])
+            .where("paapp.id_actividad_administrativa_publica_privado=:idAdministrativa", { idAdministrativa })
+            .getRawOne();
+        return total.totalGanado;
+    }
+
+    async obtenerTotalExtra(idExtra: number): Promise<number> {
+        const total = await this.actividadExtraRepository
+            .createQueryBuilder("paeu")
+            .select([
+                'paeu.id_actividad_extra_universitaria as "idActividadExtraUniversitaria"',
+                'paeu."total_ganado" as "totalGanado"'
+            ])
+            .where("paeu.id_actividad_extra_universitaria=:idExtra", { idExtra })
+            .getRawOne();
+        return total.totalGanado;
+    }
+
+    async obtenerMontoJubilacion(idProfesionalJubilado: number): Promise<number> {
+        const total = await this.profesionalJubiladoRepository
+            .createQueryBuilder("ppj")
+            .select([
+                'ppj."id_profesional_jubilado" as "idProfesionalJubilado"',
+                'ppj."monto_titular" as "montoTitular"'
+            ])
+            .where('ppj.id_profesional_jubilado = :idProfesionalJubilado', { idProfesionalJubilado })
+            .getRawOne();
+        return total.montoTitular;
     }
 
     async crearFormulario(dto: CreateFormularioDto, queryRunner?: QueryRunner): Promise<{ idFormulario: string, numeroDeclaracion: number }> {
@@ -83,7 +155,7 @@ export class DeclaracionJuradaRepository {
             mesDeclaracion: dto.mesDeclaracion,
             idGestion: { idGestion: dto.idGestion },
             idPersona: { idPersona: dto.idPersona },
-            sumatoriaTotal: this.sumatoriaTotalActividades(dto).total,
+            sumatoriaTotal: (await this.sumatoriaTotalActividades(dto)).total,
             fechaDeclaracion: dto.fechaDeclaracion,
             estado: dto.estado
         });
@@ -93,8 +165,8 @@ export class DeclaracionJuradaRepository {
             : await this.formularioRepository.save(formulario);
 
         // Actividades Docentes
-        if (dto.actividadesDocentesId?.length) {
-            for (const actividadDocente of dto.actividadesDocentesId) {
+        if (dto.actividadesDocentes.anterior?.length) {
+            for (const actividadDocente of dto.actividadesDocentes.anterior) {
                 // Relacionar con el formulario
                 await manager.createQueryBuilder()
                     .relation(PsgActividadDocente, "idFormulario")
@@ -103,8 +175,8 @@ export class DeclaracionJuradaRepository {
             }
         }
 
-        if (dto.actividadesDocentes?.length) {
-            for (const actividadDocente of dto.actividadesDocentes) {
+        if (dto.actividadesDocentes.nuevo?.length) {
+            for (const actividadDocente of dto.actividadesDocentes.nuevo) {
                 let savedHorariosDocente: number[] = [];
                 const actividad = this.actividadDocenteRepository.create({
                     dependenciaDecanaturaArea: actividadDocente.dependenciaDecanaturaArea,
@@ -153,8 +225,8 @@ export class DeclaracionJuradaRepository {
             }
         }
         // Actividades Extrauniversitarias
-        if (dto.actividadesExtraId?.length) {
-            for (const actividadExtra of dto.actividadesExtraId) {
+        if (dto.actividadesExtra.anterior?.length) {
+            for (const actividadExtra of dto.actividadesExtra.anterior) {
                 // Relacionar con el formulario
                 await manager.createQueryBuilder()
                     .relation(PsgActividadExtraUniversitaria, "idFormulario")
@@ -162,8 +234,8 @@ export class DeclaracionJuradaRepository {
                     .add(savedFormulario);
             }
         }
-        if (dto.actividadesExtra?.length) {
-            for (const actividaExtraUni of dto.actividadesExtra) {
+        if (dto.actividadesExtra.nuevo?.length) {
+            for (const actividaExtraUni of dto.actividadesExtra.nuevo) {
                 let savedHorariosExtra: number[] = [];
                 const actividad = this.actividadExtraRepository.create({
                     nombreInstitucion: actividaExtraUni.nombreInstitucion,
@@ -213,8 +285,8 @@ export class DeclaracionJuradaRepository {
         }
 
         // Actividades Administrativas
-        if (dto.actividadesAdministrativaId?.length) {
-            for (const actividadAdministrativa of dto.actividadesAdministrativaId) {
+        if (dto.actividadesAdministrativa.anterior?.length) {
+            for (const actividadAdministrativa of dto.actividadesAdministrativa.anterior) {
                 // Relacionar con el formulario
                 await manager.createQueryBuilder()
                     .relation(PsgActividadAdministrativaPublicaPrivado, "idFormulario")
@@ -222,8 +294,8 @@ export class DeclaracionJuradaRepository {
                     .add(savedFormulario);
             }
         }
-        if (dto.actividadesAdministrativa?.length) {
-            for (const actividadAdministrativa of dto.actividadesAdministrativa) {
+        if (dto.actividadesAdministrativa.nuevo?.length) {
+            for (const actividadAdministrativa of dto.actividadesAdministrativa.nuevo) {
                 let savedHorariosAdministrativa: number[] = [];
                 const actividad = this.actividadAdministrativaRepository.create({
                     nombreInstitucion: actividadAdministrativa.nombreInstitucion,
@@ -270,8 +342,8 @@ export class DeclaracionJuradaRepository {
         }
 
         //  Profesionales Jubilados
-        if (dto.profesionalesJubiladosId?.length) {
-            for (const profesionalJubilado of dto.profesionalesJubiladosId) {
+        if (dto.profesionalesJubilados.anterior?.length) {
+            for (const profesionalJubilado of dto.profesionalesJubilados.anterior) {
                 // Relacionar con el formulario
                 await manager.createQueryBuilder()
                     .relation(PsgProfesionalJubilado, "idFormulario")
@@ -279,8 +351,8 @@ export class DeclaracionJuradaRepository {
                     .add(savedFormulario);
             }
         }
-        if (dto.profesionalesJubilados?.length) {
-            for (const profDto of dto.profesionalesJubilados) {
+        if (dto.profesionalesJubilados.nuevo?.length) {
+            for (const profDto of dto.profesionalesJubilados.nuevo) {
                 const profesional = this.profesionalJubiladoRepository.create({
                     nombreInstitucion: profDto.nombreInstitucion,
                     nivelCargoOcupacional: profDto.nivelCargoOcupacional,

@@ -3,6 +3,7 @@ import {
     IsDateString,
     IsNotEmpty,
     IsNumber,
+    IsOptional,
     IsPositive,
     IsString,
     Min,
@@ -43,4 +44,17 @@ export class CreateActividadAdministrativaDto {
     @ValidateNested({ message: 'Elementos inválidos.' })
     @Type(() => CreateHorarioDto)
     horarios: CreateHorarioDto[];
+}
+
+export class CreateActividadAdministrativaAnteriorNuevoDto {
+
+    @IsOptional()
+    @IsArray({ message: 'El ID de actividadesAdministrativaId debe ser un número.' })
+    anterior: number[]
+
+    @IsOptional()
+    @IsArray({ message: 'La actividad administrativa debe ser un array.' })
+    @ValidateNested({ message: 'Elementos de actividad administrativa inválidos.' })
+    @Type(() => CreateActividadAdministrativaDto)
+    nuevo: CreateActividadAdministrativaDto[];
 }
